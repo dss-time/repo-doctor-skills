@@ -64,7 +64,7 @@ Document Data Doctor 的 3 个 Basic Skill 会进入 7 个常规平台构建，�
 Codex 使用仓库已验证的两条路径之一：
 
 1. 从固定 tag 的 marketplace source 安装完整插件；
-2. checkout 可信 tag，运行 `npm run build`，再按宿主文档从 `dist/codex-zh-CN/skills/<slug>/` 使用生成的单 Skill 目录。
+2. checkout 可信 tag，运行 `npm run build`，再按宿主文档从 `dist/codex-en/skills/<slug>/` 使用生成的单 Skill 目录。旧 tag 的目录为 `dist/codex-zh-CN/`。
 
 稳定版 marketplace source：
 

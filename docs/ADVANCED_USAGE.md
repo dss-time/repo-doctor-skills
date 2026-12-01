@@ -69,7 +69,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 
 See [Legacy Codex Plugin](LEGACY_CODEX_PLUGIN.md) for the compatibility path and host-specific notes.
 
-Current source contains 34 Skills: Repo Doctor has 27 and the three plugins contain 34 together. A Full source installation includes all 34. Release 0.11.0 distributes 34 Skills and 34 ChatGPT ZIPs, including the six PDF/Word/Excel removals and two requirements/planning consolidations.
+Current source contains 37 Skills: Repo Doctor has 30 and the three plugins contain 37 together. A Full source installation includes all 37. Release 0.11.0 distributes 34 Skills and 34 ChatGPT ZIPs, including the six PDF/Word/Excel removals and two requirements/planning consolidations.
 
 ## 3. ChatGPT single-Skill ZIPs
 
@@ -89,7 +89,7 @@ Prefixes identify the source library:
 | `pt-*` | Productivity Toolkit | `pt-report-writer.zip` |
 | `sm-*` | Skill Maintainer | `sm-skill-quality-audit.zip` |
 
-The `$slug` syntax is not guaranteed for personally uploaded ChatGPT Skills. All 34 current source Skills have standalone ChatGPT ZIPs.
+The `$slug` syntax is not guaranteed for personally uploaded ChatGPT Skills. All 37 current source Skills have standalone ChatGPT ZIPs.
 
 ## 4. Other platform outputs
 
@@ -102,7 +102,7 @@ The generated Codex target contains a combined `AGENTS.md` plus sibling resource
 The generated structure is:
 
 ```text
-dist/claude-code-zh-CN/.claude/skills/<skill-name>/SKILL.md
+dist/claude-code-en/.claude/skills/<skill-name>/SKILL.md
 ```
 
 Copy `.claude/skills/` into the supported target context. Discovery and explicit command syntax depend on the host version; the reliable fallback is the Skill slug plus a natural-language task.
@@ -116,14 +116,14 @@ WorkBuddy support uses the project's standard Skill directories (`SKILL.md` plus
 The generated structure is:
 
 ```text
-dist/cursor-zh-CN/.cursor/rules/<skill-name>.mdc
+dist/cursor-en/.cursor/rules/<skill-name>.mdc
 ```
 
 Copy `.cursor/rules/` into the target project. Automatic loading and scope depend on Cursor configuration. This project does not claim that this target also installs per-Skill `$` invocation.
 
 ### Qwen, Kimi, and portable prompts
 
-The `qwen-zh-CN`, `kimi-zh-CN`, `generic-zh-CN`, and `generic-en` targets are Markdown prompts, not native packages verified by this project. Put the complete target in a host-supported instruction context, or paste a self-contained prompt. Do not assume `$`, `@`, or slash-command support.
+The `qwen-en`, `kimi-en`, and `generic-en` targets are Markdown prompts, not native packages verified by this project. Put the complete target in a host-supported instruction context, or paste a self-contained prompt. Do not assume `$`, `@`, or slash-command support.
 
 ## 5. Source installer, validation, and build
 
@@ -145,12 +145,11 @@ Build one regular target when you do not need the full distribution:
 
 ```bash
 node scripts/build-skills.mjs --target generic-en
-node scripts/build-skills.mjs --target generic-zh-CN
-node scripts/build-skills.mjs --target codex-zh-CN
-node scripts/build-skills.mjs --target claude-code-zh-CN
-node scripts/build-skills.mjs --target cursor-zh-CN
-node scripts/build-skills.mjs --target qwen-zh-CN
-node scripts/build-skills.mjs --target kimi-zh-CN
+node scripts/build-skills.mjs --target codex-en
+node scripts/build-skills.mjs --target claude-code-en
+node scripts/build-skills.mjs --target cursor-en
+node scripts/build-skills.mjs --target qwen-en
+node scripts/build-skills.mjs --target kimi-en
 ```
 
 Generated regular outputs and ChatGPT packages are written under `dist/`.
@@ -192,7 +191,7 @@ The source and distribution layers have different responsibilities:
 | `skills/` | Generated skills.sh compatibility output for all active Skills | Regenerate; never edit directly |
 | `dist/` | Generated cross-platform and ZIP output | Never edit directly |
 
-The repository keeps canonical slugs, permissions, security gates, execution profiles, workflows, schemas, Pack/Plugin/Adapter/Build architecture, bilingual parity, and release machinery aligned through validation and generation.
+The repository keeps canonical slugs, permissions, security gates, execution profiles, workflows, schemas, Pack/Plugin/Adapter/Build architecture, source localization, and release machinery aligned through validation and generation.
 
 Maintainer entry points:
 
@@ -226,9 +225,8 @@ npm run quality:check
 
 ```bash
 npx repo-doctor-skills install --skill safe-code-review
-npx repo-doctor-skills install --language en
 ```
 
-`--skill` and `--preset` are mutually exclusive. Choose en, zh-CN, or bilingual (default) for the body, with resources included. Reinstalling replaces selected same-name Skill directories in place, including local edits and old resources. Identical content is skipped, and other Skills remain installed. `--force` is accepted for compatibility. Failed installations attempt to restore the previous directories and report the backup location if recovery is incomplete.
+`--skill` and `--preset` are mutually exclusive. The installer defaults to English. `--language zh-CN` installs the same English rules with Chinese activation metadata, offline and without an API key. The `bilingual` option is retired. Reinstalling replaces selected same-name Skill directories in place, including local edits and old resources. Identical content is skipped, and other Skills remain installed. `--force` is accepted for compatibility. Failed installations attempt to restore the previous directories and report the backup location if recovery is incomplete.
 
 Project Release Version and Plugin / Pack Component Version are independent; see [version policy](VERSIONING.md).

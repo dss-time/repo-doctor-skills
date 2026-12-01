@@ -1,6 +1,6 @@
 # Repo Doctor 0.12.0 发布草案
 
-[English](RELEASE_NOTES_0.12.0_DRAFT.md)
+[English](RELEASE_NOTES_0.12.0_PRE_RELEASE_HISTORY.md)
 
 **发布判定为 NO-GO。** 包元数据与稳定版安装指引仍指向 0.11.1。
 

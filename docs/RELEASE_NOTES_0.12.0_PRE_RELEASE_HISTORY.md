@@ -1,6 +1,6 @@
 # Repo Doctor 0.12.0 release draft
 
-[简体中文](RELEASE_NOTES_0.12.0_DRAFT.zh-CN.md)
+[简体中文](RELEASE_NOTES_0.12.0_PRE_RELEASE_HISTORY.zh-CN.md)
 
 **Release decision: NO-GO.** Package metadata and stable installation instructions still point to 0.11.1.
 

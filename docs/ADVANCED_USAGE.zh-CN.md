@@ -69,7 +69,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 
 兼容路径和宿主差异见[历史 Codex 插件说明](LEGACY_CODEX_PLUGIN.zh-CN.md)。
 
-当前源码包含 34 个 Skill：Repo Doctor 为 27 个，三个插件合计 34 个。源码 Full 安装包含全部 34 个。0.11.0 分发 34 个 Skill 和 34 个 ChatGPT ZIP，包含删除 6 个 PDF、Word、Excel Skill 及合并两组需求/规划入口的变更。
+当前源码包含 37 个 Skill：Repo Doctor 为 30 个，三个插件合计 37 个。源码 Full 安装包含全部 37 个。0.11.0 分发 34 个 Skill 和 34 个 ChatGPT ZIP，包含删除 6 个 PDF、Word、Excel Skill 及合并两组需求/规划入口的变更。
 
 ## 3. ChatGPT 单 Skill ZIP
 
@@ -89,7 +89,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 | `pt-*` | Productivity Toolkit | `pt-report-writer.zip` |
 | `sm-*` | Skill Maintainer | `sm-skill-quality-audit.zip` |
 
-个人上传的 ChatGPT Skill 不保证支持 `$slug`。当前源码的 34 个 Skill 均有独立 ChatGPT ZIP。
+个人上传的 ChatGPT Skill 不保证支持 `$slug`。当前源码的 37 个 Skill 均有独立 ChatGPT ZIP。
 
 ## 4. 其他平台产物
 
@@ -102,7 +102,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 生成结构为：
 
 ```text
-dist/claude-code-zh-CN/.claude/skills/<skill-name>/SKILL.md
+dist/claude-code-en/.claude/skills/<skill-name>/SKILL.md
 ```
 
 把 `.claude/skills/` 复制到宿主支持的位置。发现机制和显式命令取决于宿主版本；可靠后备方式是 Skill slug 加自然语言任务。
@@ -116,14 +116,14 @@ WorkBuddy 支持通过本地技能导入使用本项目的标准 Skill 目录（
 生成结构为：
 
 ```text
-dist/cursor-zh-CN/.cursor/rules/<skill-name>.mdc
+dist/cursor-en/.cursor/rules/<skill-name>.mdc
 ```
 
 把 `.cursor/rules/` 复制到目标项目。自动加载和作用范围取决于 Cursor 配置。本项目不声称该目标同时提供逐 Skill 的 `$` 调用。
 
 ### Qwen、Kimi 与 portable prompts
 
-`qwen-zh-CN`、`kimi-zh-CN`、`generic-zh-CN` 和 `generic-en` 是 Markdown Prompt，不是本项目能够核验的原生安装包。把完整目标放到宿主支持的指令位置，或粘贴自包含 Prompt。不要假设宿主支持 `$`、`@` 或 slash command。
+`qwen-en`、`kimi-en`、`generic-en` 是 Markdown Prompt，不是本项目能够核验的原生安装包。把完整目标放到宿主支持的指令位置，或粘贴自包含 Prompt。不要假设宿主支持 `$`、`@` 或 slash command。
 
 ## 5. 源码安装、校验与构建
 
@@ -145,12 +145,11 @@ npm run build
 
 ```bash
 node scripts/build-skills.mjs --target generic-en
-node scripts/build-skills.mjs --target generic-zh-CN
-node scripts/build-skills.mjs --target codex-zh-CN
-node scripts/build-skills.mjs --target claude-code-zh-CN
-node scripts/build-skills.mjs --target cursor-zh-CN
-node scripts/build-skills.mjs --target qwen-zh-CN
-node scripts/build-skills.mjs --target kimi-zh-CN
+node scripts/build-skills.mjs --target codex-en
+node scripts/build-skills.mjs --target claude-code-en
+node scripts/build-skills.mjs --target cursor-en
+node scripts/build-skills.mjs --target qwen-en
+node scripts/build-skills.mjs --target kimi-en
 ```
 
 生成的常规目标和 ChatGPT 包都写入 `dist/`。
@@ -192,7 +191,7 @@ npx repo-doctor-skills install
 | `skills/` | 全部 active Skill 的 skills.sh 生成式兼容输出 | 重新生成，绝不直接维护 |
 | `dist/` | 生成的跨平台和 ZIP 产物 | 绝不直接修改 |
 
-仓库通过校验与生成保持 canonical slug、权限、安全门禁、execution profiles、workflows、Schema、Pack / Plugin / Adapter / Build 架构、双语同步和发布体系一致。
+仓库通过校验与生成保持 canonical slug、权限、安全门禁、execution profiles、workflows、Schema、Pack / Plugin / Adapter / Build 架构、源码本地化和发布体系一致。
 
 维护者入口：
 
@@ -226,9 +225,8 @@ npm run quality:check
 
 ```bash
 npx repo-doctor-skills install --skill safe-code-review
-npx repo-doctor-skills install --language zh-CN
 ```
 
-`--skill` 与 `--preset` 互斥。语言可选 en、zh-CN、bilingual（默认），资源随正文一起安装。重复安装会原位替换选中的同名 Skill 目录，包括本地修改和旧资源；相同内容跳过，其他 Skill 保留。`--force` 参数继续兼容。安装失败时会尝试恢复原目录，恢复不完整时会报告备份位置。
+`--skill` 与 `--preset` 互斥。安装器默认提供英文 Skill。`--language zh-CN` 离线安装同一份英文规则及中文触发摘要，无需 API Key。`bilingual` 选项已退役。重复安装会原位替换选中的同名 Skill 目录，包括本地修改和旧资源；相同内容跳过，其他 Skill 保留。`--force` 参数继续兼容。安装失败时会尝试恢复原目录，恢复不完整时会报告备份位置。
 
 Project Release Version（项目发布版本）与 Plugin / Pack Component Version（组件版本）独立管理，详见[版本策略](VERSIONING.zh-CN.md)。

@@ -64,7 +64,7 @@ The versioned ZIP assets are ChatGPT upload packages. Do not pass a ZIP filename
 For Codex, use one of the repository-supported paths:
 
 1. install a complete plugin from the tagged marketplace source; or
-2. check out the trusted tag, run `npm run build`, and use the generated `dist/codex-zh-CN/skills/<slug>/` directory through the host's documented Skills installation path.
+2. check out the trusted tag, run `npm run build`, and use the generated `dist/codex-en/skills/<slug>/` directory on current source (older tags used `dist/codex-zh-CN/`) through the host's documented Skills installation path.
 
 Stable marketplace source:
 

@@ -44,6 +44,11 @@ export const catalogOutputFiles = Object.freeze({
   "zh-CN": "docs/SKILL_CATALOG.zh-CN.md",
 });
 
+const readmeZhMarkers = Object.freeze({
+  start: "<!-- SKILL_CATALOG_ZH_START -->",
+  end: "<!-- SKILL_CATALOG_ZH_END -->",
+});
+
 function readYaml(filename) {
   return parseYamlSubset(readFileSync(filename, "utf8"));
 }
@@ -125,9 +130,9 @@ function activationNeighbors(skill, activationCases, activeSlugs) {
     }
   }
 
-  const descriptions = `${skill.metadata.description.en}\n${skill.metadata.description["zh-CN"]}`;
+  const description = skill.metadata.description.en;
   for (const candidate of activeSlugs) {
-    if (candidate !== skill.slug && descriptions.includes(candidate)) neighbors.add(candidate);
+    if (candidate !== skill.slug && description.includes(candidate)) neighbors.add(candidate);
   }
   return neighbors;
 }
@@ -228,6 +233,43 @@ function renderTools(skill) {
     .join(", ");
 }
 
+function renderReadmeZhQuickReference(model) {
+  const permission = (skill) => {
+    const read = skill.metadata.permissions?.read_files === true;
+    const write = skill.metadata.permissions?.write_files === true;
+    return read && write ? "可写" : read ? "只读" : "无文件访问";
+  };
+  const rows = model.packs.flatMap(pack => [
+    `| **${pack.metadata.name["zh-CN"] ?? pack.metadata.name.en}** | | |`,
+    ...pack.skills.map(skill => `| \`${skill.slug}\` | ${skill.metadata.summary?.["zh-CN"] ?? skill.metadata.name.en} | ${permission(skill)} |`),
+  ]);
+  return [
+    readmeZhMarkers.start,
+    "<details>",
+    "<summary>全部专项 Skill 速查（按场景）</summary>",
+    "",
+    "以下清单由 `skill.yaml` 的中文摘要自动生成；权限是 Skill 声明，实际仍受宿主和用户授权约束。",
+    "",
+    "| Skill | 中文作用 | 文件权限 |",
+    "| --- | --- | --- |",
+    ...rows,
+    "",
+    "</details>",
+    readmeZhMarkers.end,
+  ].join("\n");
+}
+
+function updateReadmeZh(root, model) {
+  const filename = path.join(root, "README.zh-CN.md");
+  if (!existsSync(filename)) throw new Error("README.zh-CN.md: missing generated quick-reference target");
+  const content = readFileSync(filename, "utf8");
+  const start = content.indexOf(readmeZhMarkers.start);
+  const end = content.indexOf(readmeZhMarkers.end);
+  if (start < 0 || end < start) throw new Error("README.zh-CN.md: missing Skill quick-reference markers");
+  const after = end + readmeZhMarkers.end.length;
+  return content.slice(0, start) + renderReadmeZhQuickReference(model) + content.slice(after);
+}
+
 function renderDistribution(skill, locale) {
   if (!skill.interface) {
     return locale === "zh-CN"
@@ -243,7 +285,7 @@ function renderDistribution(skill, locale) {
 
 function renderSkill(skill, locale) {
   const zh = locale === "zh-CN";
-  const name = `${skill.metadata.name.en}（${skill.metadata.name["zh-CN"]}）`;
+  const name = skill.metadata.name.en;
   const neighbors = skill.neighbors.length
     ? skill.neighbors.map((slug) => `\`${slug}\``).join(zh ? "、" : ", ")
     : (zh ? "无" : "none");
@@ -271,8 +313,8 @@ function renderSkill(skill, locale) {
         ]
       : []),
     zh
-      ? `- **Canonical 用途与边界：** ${skill.metadata.description[locale]}`
-      : `- **Canonical purpose and boundary:** ${skill.metadata.description[locale]}`,
+      ? `- **中文作用：** ${skill.metadata.summary?.["zh-CN"] ?? skill.metadata.name.en}\n- **Canonical 用途与边界（英文）：** ${skill.metadata.description.en}`
+      : `- **Canonical purpose and boundary:** ${skill.metadata.description.en}`,
     zh
       ? `- **适合使用的例子：** ${skill.examples[locale]}`
       : `- **Use example:** ${skill.examples[locale]}`,
@@ -363,7 +405,7 @@ export function renderCatalog(model, locale) {
     "",
     zh
       ? "- **Canonical 用途与边界** 原样复用 canonical 双语 description；**适合使用 / 不应使用的例子** 来自双语 activation contract，并明确显示应转交的 Skill。"
-      : "- **Canonical purpose and boundary** reproduces the localized canonical description; **use / do-not-use examples** come from bilingual activation contracts and show the expected handoff.",
+      : "- **Canonical purpose and boundary** reproduces the English canonical description; **use / do-not-use examples** come from bilingual activation contracts and show the expected handoff.",
     zh
       ? "- **Activation contract 相邻 Skill** 是当前 Skill 的测试用例会转交、明确排除，或 description 明确引用的 Skill；它不是对所有可能路由关系的推测。"
       : "- **Activation-contract neighbors** are Skills to which the current Skill's cases route, explicitly exclude, or name in its description; this is not a guess at every possible routing relationship.",
@@ -379,18 +421,20 @@ export function renderCatalog(model, locale) {
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
-export function generatedCatalogs(model = collectCatalogModel()) {
-  return Object.fromEntries(
+export function generatedCatalogs(model = collectCatalogModel(), root = repositoryRoot) {
+  const catalogs = Object.fromEntries(
     Object.entries(catalogOutputFiles).map(([locale, filename]) => [
       filename,
       renderCatalog(model, locale),
     ]),
   );
+  catalogs["README.zh-CN.md"] = updateReadmeZh(root, model);
+  return catalogs;
 }
 
 export function checkCatalogs(root = repositoryRoot) {
   const mismatches = [];
-  for (const [filename, expected] of Object.entries(generatedCatalogs(collectCatalogModel(root)))) {
+  for (const [filename, expected] of Object.entries(generatedCatalogs(collectCatalogModel(root), root))) {
     const target = path.join(root, filename);
     if (!existsSync(target)) mismatches.push(`${filename}: missing`);
     else if (readFileSync(target, "utf8") !== expected) mismatches.push(`${filename}: stale`);
