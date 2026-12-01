@@ -677,10 +677,10 @@ function installBaselineSkills(tempRoot, ref = baselineRef) {
 }
 
 function installOptimizedSkills(tempRoot) {
-  runCommand("node", ["scripts/build-skills.mjs", "--target", "codex-zh-CN"], { cwd: root });
+  runCommand("node", ["scripts/build-skills.mjs", "--target", "codex-en"], { cwd: root });
   const home = path.join(tempRoot, "codex-home");
   mkdirSync(home, { recursive: true });
-  cpSync(path.join(root, "dist", "codex-zh-CN", "skills"), path.join(home, "skills"), { recursive: true });
+  cpSync(path.join(root, "dist", "codex-en", "skills"), path.join(home, "skills"), { recursive: true });
   return home;
 }
 

@@ -655,8 +655,8 @@ function validateDiscovery(entry) {
   }
   if (entry.errors.length > 0) issues.push(`skills/list errors=${entry.errors.length}`);
   for (const skill of installed) {
-    if (!/[A-Za-z]/.test(skill.description) || !/[\u3400-\u9fff]/.test(skill.description)) {
-      issues.push(`${skill.name} description is not bilingual`);
+    if (!/[A-Za-z]/.test(skill.description) || /\p{Script=Han}/u.test(skill.description)) {
+      issues.push(`${skill.name} description is not English`);
     }
   }
   return {
@@ -669,8 +669,8 @@ function validateDiscovery(entry) {
       sha256: sha256(skill.path),
       enabled: skill.enabled,
       scope: skill.scope,
-      bilingual_description: /[A-Za-z]/.test(skill.description)
-        && /[\u3400-\u9fff]/.test(skill.description),
+      english_description: /[A-Za-z]/.test(skill.description)
+        && !/\p{Script=Han}/u.test(skill.description),
     })),
     errors: entry.errors,
     issues,

@@ -96,7 +96,7 @@
     "docs:check": "node scripts/check-user-docs.mjs",
     "release:check": "node scripts/release-metadata.mjs --check",
     "release:inventory": "node scripts/release-validation-reports.mjs inventory",
-    "release:bilingual": "node scripts/release-validation-reports.mjs bilingual",
+    "release:localization": "node scripts/release-validation-reports.mjs localization",
     "release:artifacts": "node scripts/release-validation-reports.mjs artifacts",
     "release:reports": "node scripts/release-validation-reports.mjs all",
     "release:verify-remote": "node scripts/verify-release-assets.mjs",

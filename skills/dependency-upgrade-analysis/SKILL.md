@@ -1,27 +1,19 @@
 ---
 name: dependency-upgrade-analysis
-description: "Explicit-invocation analysis of one defined dependency upgrade using manifests, lockfiles, repository usage, and verified official release evidence, covering compatibility, security, licensing, validation, and rollback. Do not trigger for ordinary code changes or modify manifests or lockfiles. 仅显式调用：基于 manifest、锁文件、仓库用法和已验证官方发布资料分析一个已定义的依赖升级，覆盖兼容、安全、许可证、验证和回滚。不得因普通代码变更而触发，也不修改 manifest 或锁文件。"
+description: "Explicit-invocation analysis of one defined dependency upgrade using manifests, lockfiles, repository usage, and verified official release evidence, covering compatibility, security, licensing, validation, and rollback. Do not trigger for ordinary code changes or modify manifests or lockfiles. 中文触发：分析依赖升级的兼容性、破坏性变化与回滚方案"
 ---
 
-# English
+## Permissions
 
-## Permission Contract
-
-These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.
-- Read files: only within authorized scope and this Skill's conditions.
-- Write or modify files: prohibited.
-- Run shell commands: prohibited.
-- Access the network: prohibited.
-- Perform destructive actions: prohibited.
-An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.
+Read: authorized-scope only | Write: prohibited | Shell: prohibited | Network: prohibited | Destructive: prohibited.
+These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.
 
 ## Execution Contract
 
-Default to `standard`; explicit invocation is required.
-Complete one primary task by default. Continue an authorized end-to-end workflow within each Skill's permissions; Router remains recommendation-only. Pause for new material decisions or scope, not authorization already given.
-For authorized multi-stage work, evidence reuse or recovery, read `references/workflow-coordination.en.md`; optionally use `references/workflow-coordination.mjs` and `references/workflows.yaml`. Provide manual handoff when host execution is unavailable.
-For a human-only blocker, give location, action, success signal and resume step; never request secret values or assume completion.
-Validate according to actual risk; security, production, migrations, releases and other high-risk work use `audit`. Read `references/execution-modes.en.md` only when mode selection is unclear.
+Mode: `standard` (explicit invocation only). Stay within this Skill's scope and pause for new material decisions or authorization.
+For a human-only blocker, give the location, action, success signal and resume step. Never ask for secret values or assume completion.
+Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
+Use `audit` for high-risk work. Read `references/execution-modes.en.md` when mode selection is unclear.
 
 # Dependency Upgrade Analysis
 
@@ -51,52 +43,3 @@ Read [execution boundaries](references/execution-boundaries.en.md). For code ana
 5. Runtime, API, security, license, and ecosystem risks
 6. Staged recommendation, validation, and rollback
 7. Unknowns
-
-# 简体中文
-
-## 权限契约
-
-以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。
-- 读取文件：仅限已授权范围及本 Skill 的条件内。
-- 写入或修改文件：禁止。
-- 执行 Shell 命令：禁止。
-- 访问网络：禁止。
-- 执行破坏性操作：禁止。
-正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。
-
-## 执行契约
-
-默认使用 `standard`；仅允许用户显式调用。
-默认完成一个主任务。用户已授权完整流程时，在各 Skill 权限内连续完成；Router 仍只推荐。新重大决策或超出授权时暂停，不重复索取已有授权。
-仅在已授权多阶段协作、证据复用或恢复时读取 `references/workflow-coordination.zh-CN.md`；按需使用 `references/workflow-coordination.mjs` 和 `references/workflows.yaml`，宿主不支持执行时提供人工交接。
-必须由用户完成的阻塞步骤：给出操作位置、具体动作、成功标志、恢复步骤；不要求粘贴秘密值，不代替用户确认完成。
-按实际风险选择验证；安全、生产、迁移、发布等高风险工作使用 `audit`。模式不明确时才读取 `references/execution-modes.zh-CN.md`。
-
-# 依赖升级分析
-
-分析一个明确的依赖升级，保持 manifest、锁文件、代码、配置和 CI 不变。
-
-## 职责边界
-- 广泛影响交给 `change-impact-analysis`，实施交给 `safe-fix-implementation`。
-- 识别当前与目标版本、直接/间接依赖、包管理器、manifest、锁文件、运行时、编译器和平台约束。
-- 仅在允许且必要时联网；优先官方文档、发布说明、安全公告、标准和原始资料，记录 URL 与访问日期。无法访问时标为未验证。
-- 不得编造发布说明、漏洞、许可证或兼容性结论。
-
-## 工作流程
-1. 明确升级目标及当前解析版本和用法的仓库证据。
-2. 映射导入 API、插件、peer、构建工具、生成代码、配置、部署和间接依赖。
-3. 比较破坏性变更、API 行为、运行时/编译器要求、安全公告、许可证变化和生态兼容性。
-4. 将主张分类为仓库证据、已验证官方证据、推断或未知。
-5. 评估构建、测试、配置、部署和回滚影响。
-6. 不修改文件，给出分阶段升级、聚焦验证、兼容控制、回滚点和停止条件。
-
-读取[执行边界](references/execution-boundaries.zh-CN.md)。分析、实施或验证代码且检查规则依赖技术栈时，按需读取[语言与运行时选择](references/language-security-boundaries.zh-CN.md)，仅应用相关组件规则。路由、交接和普通文档任务无需加载语言规则。
-
-# 输出契约
-1. 范围与版本
-2. 证据及来源和访问日期
-3. 直接、间接依赖与用法映射
-4. 发现、严重度、影响、置信度和变更类型
-5. 运行时、API、安全、许可证和生态风险
-6. 分阶段建议、验证和回滚
-7. 未知项

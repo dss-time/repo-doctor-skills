@@ -1,19 +1,16 @@
 ---
 name: content-consistency-check
-description: "Compare one or more artifacts for conflicting terminology, figures, dates, units, people, versions, links, and conclusions, reporting both locations, severity, conflict type, and a recommended authority. Use when reconciliation across content is primary; do not select a correct value without authoritative evidence or claim unsupported file-format checks. 对一个或多个材料中的术语、数字、日期、单位、人物、版本、链接和结论进行对照，报告冲突两侧位置、严重度、类型和建议权威基准。主要任务是跨内容核对时使用；没有权威证据时不得擅选正确值，也不得声称完成不受支持的文件格式检查。"
+description: "Compare one or more artifacts for conflicting terminology, figures, dates, units, people, versions, links, and conclusions, reporting both locations, severity, conflict type, and a recommended authority. Use when reconciliation across content is primary; do not select a correct value without authoritative evidence or claim unsupported file-format checks. 中文触发：检查多个材料之间的事实与术语一致性"
 ---
 
-# English
+## Permissions
 
-## Permission Contract
+Read: authorized-scope only | Write: prohibited | Shell: authorized-scope only | Network: authorized-scope only | Destructive: prohibited.
+These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.
 
-These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.
-- Read files: only within authorized scope and this Skill's conditions.
-- Write or modify files: prohibited.
-- Run shell commands: only within authorized scope and this Skill's conditions.
-- Access the network: only within authorized scope and this Skill's conditions.
-- Perform destructive actions: prohibited.
-An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.
+## Execution Contract
+
+Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
 
 # Content Consistency Check
 
@@ -35,36 +32,3 @@ Requests primarily about structure, logic, grammar, and completeness within one 
 3. Conflict type, severity, impact, and confidence
 4. Recommended authority and evidence status
 5. Systemic patterns, unresolved items, and reconciliation order
-
-# 简体中文
-
-## 权限契约
-
-以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。
-- 读取文件：仅限已授权范围及本 Skill 的条件内。
-- 写入或修改文件：禁止。
-- 执行 Shell 命令：仅限已授权范围及本 Skill 的条件内。
-- 访问网络：仅限已授权范围及本 Skill 的条件内。
-- 执行破坏性操作：禁止。
-正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。
-
-# 内容一致性检查
-
-读取 `references/productivity-evidence-and-file-safety.md` 和 `references/consistency-dimensions.md`。
-
-1. 确认材料、比较范围、已有权威来源、生效日期和对比维度。
-2. 盘点真实格式能力；对 Markdown、文本、文档、表格、PDF 或演示材料只提取工具支持的内容，并报告不可访问的文件、工作表、幻灯片、页码、公式或视觉内容。
-3. 为术语、数字、日期、单位、人物、版本、链接和结论建立规范化比较层，同时保留原值和位置。
-4. 把差异分类为真实冲突、纯格式差异、单位换算、舍入差异、时间口径差异、版本/生效日期差异或未知。
-5. 报告冲突两侧、上下文、影响、严重度、置信度和建议权威基准；不得静默选择正确值，只有权威证据明确时才能选定。
-6. 总结系统性模式和协调顺序，保持原材料只读。
-
-主要任务是单份文档的结构、逻辑、语法和完整性时，不属于本 Skill 的适用范围。
-
-# 输出契约
-
-1. 范围、材料清单和能力状态
-2. 含两侧位置与原值的冲突矩阵
-3. 冲突类型、严重度、影响和置信度
-4. 建议权威基准与证据状态
-5. 系统性模式、未解决项和协调顺序

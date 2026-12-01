@@ -19,26 +19,11 @@ const generatedAt = new Date().toISOString();
 const requiredSkillFiles = Object.freeze([
   "skill.yaml",
   "instructions.en.md",
-  "instructions.zh-CN.md",
   "output.en.md",
-  "output.zh-CN.md",
   "examples.en.md",
-  "examples.zh-CN.md",
   "tests/case-001.en.yaml",
   "tests/case-001.zh-CN.yaml",
 ]);
-const modeNames = Object.freeze([
-  "fast",
-  "standard",
-  "audit",
-  "documented",
-  "logic-prototype",
-  "ui-prototype",
-  "test_first",
-  "regression_after_fix",
-  "characterization",
-]);
-const evidenceNames = Object.freeze(["Observed", "Reproduced", "Inferred", "Unverified", "Blocked"]);
 const absoluteMachinePath = /(?:\/Users\/[^/\s]+|\/home\/[^/\s]+|[A-Za-z]:\\Users\\[^\\\s]+)/;
 const forbiddenArtifactNames = new Set([".DS_Store", "node_modules"]);
 
@@ -137,43 +122,7 @@ function resourceLinks(skillRoot, filename, content) {
   return issues;
 }
 
-function headingShape(content) {
-  return [...content.matchAll(/^(#{1,6})\s+/gm)].map((match) => match[1].length);
-}
-
-function backtickedSet(content, names) {
-  return names.filter((name) => content.includes(`\`${name}\``)).sort(compareNames);
-}
-
-function referencedSkills(content, slugs) {
-  return slugs.filter((slug) => new RegExp(`(?:\\$|\\x60)?${slug}(?:\\x60|\\b)`).test(content)).sort(compareNames);
-}
-
-function semanticParity(skill, skillRoot, allSlugs) {
-  const enInstructions = readFileSync(path.join(skillRoot, "instructions.en.md"), "utf8");
-  const zhInstructions = readFileSync(path.join(skillRoot, "instructions.zh-CN.md"), "utf8");
-  const enOutput = readFileSync(path.join(skillRoot, "output.en.md"), "utf8");
-  const zhOutput = readFileSync(path.join(skillRoot, "output.zh-CN.md"), "utf8");
-  const enExamples = readFileSync(path.join(skillRoot, "examples.en.md"), "utf8");
-  const zhExamples = readFileSync(path.join(skillRoot, "examples.zh-CN.md"), "utf8");
-  const checks = [];
-  const compare = (name, left, right) => {
-    if (JSON.stringify(left) !== JSON.stringify(right)) {
-      checks.push(`${name} differs: en=${JSON.stringify(left)} zh-CN=${JSON.stringify(right)}`);
-    }
-  };
-  compare("instruction heading structure", headingShape(enInstructions), headingShape(zhInstructions));
-  compare("output heading structure", headingShape(enOutput), headingShape(zhOutput));
-  compare("declared modes", backtickedSet(enInstructions, modeNames), backtickedSet(zhInstructions, modeNames));
-  compare("evidence states", backtickedSet(`${enInstructions}\n${enOutput}`, evidenceNames), backtickedSet(`${zhInstructions}\n${zhOutput}`, evidenceNames));
-  compare("Skill handoffs", referencedSkills(`${enInstructions}\n${enOutput}`, allSlugs), referencedSkills(`${zhInstructions}\n${zhOutput}`, allSlugs));
-  const enExampleItems = (enExamples.match(/^\s*[-*]\s+/gm) ?? []).length;
-  const zhExampleItems = (zhExamples.match(/^\s*[-*]\s+/gm) ?? []).length;
-  if (enExampleItems !== zhExampleItems) checks.push(`example intent count differs: en=${enExampleItems} zh-CN=${zhExampleItems}`);
-  return { passed: checks.length === 0, issues: checks };
-}
-
-function validateBilingual(inventory) {
+function validateLocalization(inventory) {
   const allSlugs = inventory.active_skills.map((skill) => skill.slug);
   const slugCounts = new Map();
   for (const slug of allSlugs) slugCounts.set(slug, (slugCounts.get(slug) ?? 0) + 1);
@@ -188,11 +137,11 @@ function validateBilingual(inventory) {
       if (!existsSync(path.join(skillRoot, required))) issues.push(`missing ${required}`);
     }
     const metadata = readYaml(path.join(skillRoot, "skill.yaml"));
-    const descriptions = [metadata.description?.en, metadata.description?.["zh-CN"]];
+    const description = metadata.description?.en;
     if (slugCounts.get(skill.slug) !== 1) issues.push("canonical slug is not unique");
-    if (!metadata.name?.en || !metadata.name?.["zh-CN"]) issues.push("localized name is incomplete");
-    if (descriptions.some((description) => !description?.trim())) issues.push("localized description is empty");
-    if (descriptions.some((description) => /^\s*(?:TODO|TBD)\s*$/i.test(description))) issues.push("localized description is only a placeholder");
+    if (!metadata.name?.en || metadata.default_locale !== "en" || JSON.stringify(metadata.supported_locales) !== '["en"]') issues.push("English canonical metadata is incomplete");
+    if (!description?.trim()) issues.push("English description is empty");
+    if (/^\s*(?:TODO|TBD)\s*$/i.test(description)) issues.push("English description is only a placeholder");
     const enPositive = activationCases.some((testCase) =>
       testCase.subject_skill === skill.slug && testCase.locale === "en" && testCase.expected_skill === skill.slug);
     const zhPositive = activationCases.some((testCase) =>
@@ -215,14 +164,12 @@ function validateBilingual(inventory) {
         brokenLinks.push(...resourceLinks(skillRoot, filename, content));
       }
     }
-    const parity = semanticParity(skill, skillRoot, allSlugs);
-    issues.push(...parity.issues);
     return {
       skill: skill.slug,
       files_complete: requiredSkillFiles.every((required) => existsSync(path.join(skillRoot, required))),
       metadata_complete: issues.every((issue) =>
         !/(?:slug|name|description|placeholder|positive-use fixture|boundary fixture)/.test(issue)),
-      semantic_parity: parity.passed,
+      activation_coverage: enPositive && zhPositive && enBoundary && zhBoundary,
       broken_links: [...new Set(brokenLinks)].sort(compareNames),
       issues: [...new Set([...issues, ...brokenLinks])].sort(compareNames),
     };
@@ -248,35 +195,35 @@ function validateBilingual(inventory) {
   const report = {
     generated_at: generatedAt,
     project_version: inventory.project_version,
-    semantic_parity_method: "Deterministic comparison of localized heading structure, declared backticked modes, evidence states, active-Skill handoffs, and example intent counts. Live Codex semantic review is reported separately.",
+    scope: "English Skill source and activation fixtures in English and Chinese. Generated translations are tested at the installer boundary.",
     summary: {
       active_skills: results.length,
       files_complete: results.filter((result) => result.files_complete).length,
       metadata_complete: results.filter((result) => result.metadata_complete).length,
-      semantic_parity: results.filter((result) => result.semantic_parity).length,
+      activation_coverage: results.filter((result) => result.activation_coverage).length,
       passed: results.filter((result) => result.issues.length === 0).length,
     },
     skills: results,
     documentation: documentPairs,
   };
-  writeJson("bilingual-skill-validation.json", report);
+  writeJson("skill-localization-validation.json", report);
   const lines = [
-    "# Bilingual Skill Validation",
+    "# Skill Localization Validation",
     "",
     `Generated: ${generatedAt}`,
     "",
-    `Result: ${report.summary.passed}/${report.summary.active_skills} Skills passed all deterministic bilingual checks.`,
+    `Result: ${report.summary.passed}/${report.summary.active_skills} Skills passed all localization checks.`,
     "",
-    "| Skill | Files | Metadata | Semantic parity | Issues |",
+    "| Skill | Files | Metadata | Activation coverage | Issues |",
     "|---|---:|---:|---:|---|",
     ...results.map((result) =>
-      `| \`${result.skill}\` | ${result.files_complete ? "PASS" : "FAIL"} | ${result.metadata_complete ? "PASS" : "FAIL"} | ${result.semantic_parity ? "PASS" : "FAIL"} | ${result.issues.length ? result.issues.join("; ") : "none"} |`),
+      `| \`${result.skill}\` | ${result.files_complete ? "PASS" : "FAIL"} | ${result.metadata_complete ? "PASS" : "FAIL"} | ${result.activation_coverage ? "PASS" : "FAIL"} | ${result.issues.length ? result.issues.join("; ") : "none"} |`),
     "",
     "## Documentation pairs",
     "",
     ...documentPairs.map((pair) => `- ${pair.passed ? "PASS" : "FAIL"}: \`${pair.en}\` / \`${pair["zh-CN"]}\`${pair.issues.length ? ` — ${pair.issues.join("; ")}` : ""}`),
   ];
-  writeFileSync(path.join(reportsDir, "bilingual-skill-validation.md"), `${lines.join("\n")}\n`);
+  writeFileSync(path.join(reportsDir, "skill-localization-validation.md"), `${lines.join("\n")}\n`);
   return report;
 }
 
@@ -335,9 +282,6 @@ function validateTarget(target, inventory) {
         for (const slug of discovered) {
           const content = readFileSync(path.join(skillsRoot, slug, "SKILL.md"), "utf8");
           if (!/^---\n[\s\S]*?\n---/.test(content)) issues.push(`${slug}: unparseable Codex SKILL.md frontmatter`);
-          if (!content.includes("# English") || !content.includes("# 简体中文")) {
-            issues.push(`${slug}: Codex SKILL.md is not bilingual`);
-          }
         }
       }
       if (existsSync(agents)) {
@@ -360,6 +304,12 @@ function validateTarget(target, inventory) {
       issues.push(`Skill set differs: expected ${expectedSlugs.length}, found ${discovered.length}`);
     }
     issues.push(...scanArtifactTree(directory));
+    for (const filename of artifactFiles(directory)) {
+      if (filename.endsWith(".zh-CN.md")) issues.push(`${relative(filename)} ships a Chinese source reference`);
+      if (/\.(?:md|mdc)$/i.test(filename) && /\p{Script=Han}/u.test(readFileSync(filename, "utf8"))) {
+        issues.push(`${relative(filename)} contains Chinese text in an English artifact`);
+      }
+    }
     if (artifactFiles(directory).some((filename) => filename.endsWith("skill.yaml"))) {
       issues.push("canonical skill.yaml leaked into generated target");
     }
@@ -425,7 +375,7 @@ function validateArtifacts(inventory) {
 
 function main() {
   const mode = process.argv[2] ?? "all";
-  if (!["inventory", "bilingual", "artifacts", "all"].includes(mode)) {
+  if (!["inventory", "localization", "artifacts", "all"].includes(mode)) {
     throw new Error(`unsupported report mode: ${mode}`);
   }
   const inventory = activeModel();
@@ -438,9 +388,9 @@ function main() {
       + `${inventory.activation_contract_count} activation contracts.`,
     );
   }
-  if (mode === "bilingual" || mode === "all") {
-    const report = validateBilingual(inventory);
-    console.log(`Bilingual validation: ${report.summary.passed}/${report.summary.active_skills} passed.`);
+  if (mode === "localization" || mode === "all") {
+    const report = validateLocalization(inventory);
+    console.log(`Localization validation: ${report.summary.passed}/${report.summary.active_skills} passed.`);
     if (report.summary.passed !== report.summary.active_skills) process.exitCode = 1;
   }
   if (mode === "artifacts" || mode === "all") {

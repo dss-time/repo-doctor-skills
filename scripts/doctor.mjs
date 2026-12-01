@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildTargets } from "./build-skills.mjs";
 import { discoverActivePackSkills, discoverPackRoots } from "./sync-pack-plugin.mjs";
 import { sortedDirectoryEntries } from "./deterministic-files.mjs";
 import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
@@ -10,7 +11,6 @@ import { validateWorkflowRegistry } from "./validate-workflows.mjs";
 import { catalogDistributionRegistry } from "./generate-skill-catalog.mjs";
 
 const scriptRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const targets = ["generic-zh-CN", "generic-en", "codex-zh-CN", "claude-code-zh-CN", "cursor-zh-CN", "qwen-zh-CN", "kimi-zh-CN"];
 
 function sameFile(left, right) {
   return existsSync(left) && existsSync(right) && readFileSync(left).equals(readFileSync(right));
@@ -106,15 +106,15 @@ export function inspectDoctor(root = scriptRoot) {
   let localeMissing = 0;
   for (const { packRoot, skills } of packSkills) for (const slug of skills) {
     const base = path.join(packRoot, "skills", slug);
-    for (const file of ["instructions.en.md", "instructions.zh-CN.md", "examples.en.md", "examples.zh-CN.md", "output.en.md", "output.zh-CN.md"]) if (!existsSync(path.join(base, file))) localeMissing += 1;
+    for (const file of ["instructions.en.md", "examples.en.md", "output.en.md"]) if (!existsSync(path.join(base, file))) localeMissing += 1;
   }
-  record("locale-completeness", localeMissing === 0, localeMissing ? `${localeMissing} bilingual files missing` : "all active Skills have required bilingual files");
+  record("locale-completeness", localeMissing === 0, localeMissing ? `${localeMissing} English source files missing` : "all active Skills have required English source files");
 
   const workflow = validateWorkflowRegistry({ root });
   record("workflow-registry", workflow.errors.length === 0, workflow.errors.length ? workflow.errors.join("; ") : `${Object.keys(workflow.registry.workflows).length} workflows valid with active references`);
   const canonicalRegistry = path.join(root, "packs", "engineering", "repo-doctor", "workflows.yaml");
   record("plugin-workflow-projection", sameFile(canonicalRegistry, path.join(root, "plugins", "repo-doctor", "workflows.yaml")), "plugin registry matches canonical");
-  for (const target of targets) record("dist-workflow-" + target, sameFile(canonicalRegistry, path.join(root, "dist", target, "workflows.yaml")), "dist registry matches canonical after build", "warning");
+  for (const target of buildTargets) record("dist-workflow-" + target, sameFile(canonicalRegistry, path.join(root, "dist", target, "workflows.yaml")), "dist registry matches canonical after build", "warning");
 
   const activation = runNode(root, "scripts/test-skill-activation.mjs");
   record("activation-contracts", activation.status === 0, activation.status === 0 ? activation.stdout.trim() : (activation.stderr || activation.stdout).trim());
@@ -166,7 +166,7 @@ export function inspectDoctor(root = scriptRoot) {
     read_only: true,
     network_called: false,
     environment: { node: process.versions.node, branch, workspace_clean: workspace === "", head },
-    inventory: { packs: packRoots.length, active_skills: activeSkills, repo_doctor_skills: repoSkills, plugin_skills: pluginSkills, expected_chatgpt_zips: inventory.expectedZips.length, actual_chatgpt_zips: zipCount, platform_targets: targets.length },
+    inventory: { packs: packRoots.length, active_skills: activeSkills, repo_doctor_skills: repoSkills, plugin_skills: pluginSkills, expected_chatgpt_zips: inventory.expectedZips.length, actual_chatgpt_zips: zipCount, platform_targets: buildTargets.length },
     workflow: { registry_id: workflow.registry?.registry_id ?? null, version: workflow.registry?.version ?? null, count: workflow.registry ? Object.keys(workflow.registry.workflows).length : 0 },
     release: {
       current_project_version: packageJson?.version ?? null,

@@ -247,7 +247,7 @@ try {
     mkdirSync(path.dirname(skillRoot), { recursive: true });
     cpSync(sourceRiskSkill, skillRoot, { recursive: true });
     mkdirSync(path.join(packRoot, "references"), { recursive: true });
-    for (const locale of ["en", "zh-CN"]) {
+    for (const locale of ["en"]) {
       for (const name of ["language-security-boundaries", "execution-boundaries", "user-workspace-safety"]) {
         const resource = `${name}.${locale}.md`;
         cpSync(path.join(sourceRiskSkill, "..", "..", "references", resource), path.join(packRoot, "references", resource));

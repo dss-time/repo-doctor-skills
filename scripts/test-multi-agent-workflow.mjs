@@ -15,6 +15,12 @@ const baseline = JSON.parse(read("tests/skill-quality/single-agent-compatibility
 // The historical inventory and hashes stay available for comparison.
 function baselineBytes(filename) {
   const bytes = readFileSync(path.join(root, filename));
+  if (filename.endsWith("/skill.yaml")) {
+    const content = bytes.toString("utf8");
+    assert.match(content, /^default_locale: en$/m, `${filename}: English must be the default`);
+    // Compare established Skill behavior against the original locale metadata.
+    return Buffer.from(content.replace(/^default_locale: en$/m, "default_locale: zh-CN"));
+  }
   const addition = baseline.reference_additions?.[path.basename(filename)];
   if (!addition || !filename.includes('/references/')) return bytes;
   const content = bytes.toString('utf8');
@@ -28,7 +34,14 @@ function baselineBytes(filename) {
   return Buffer.from(content.slice(0, start) + content.slice(end + 1));
 }
 
-const reviewedTrees = { ...baseline.change_safety_upgrade?.trees, ...baseline.change_guard_integration?.trees };
+const reviewedTrees = {
+  ...baseline.change_safety_upgrade?.trees,
+  ...baseline.change_guard_integration?.trees,
+  ...baseline.english_distribution?.trees,
+  ...baseline.guarded_workflow?.trees,
+  ...baseline.english_canonical?.trees,
+  ...baseline.chinese_experience?.trees,
+};
 assert.ok(Object.keys(reviewedTrees).every(group => Object.hasOwn(baseline.trees, group)), "Upgrade pins must refer to historical groups");
 for (const [group, expected] of Object.entries(baseline.trees)) {
   const current = reviewedTrees[group] ?? expected;
@@ -45,8 +58,8 @@ for (const [group, expected] of Object.entries(baseline.trees)) {
 }
 
 assert.deepEqual(recommendedSkills, [
-  "repo-doctor-router", "requirements-clarification", "bug-root-cause-analysis",
-  "safe-fix-implementation", "safe-test-implementation", "safe-code-review", "decision-prototype",
+  "debug-and-fix", "scan-and-fix", "review-and-harden", "bug-root-cause-analysis",
+  "change-impact-analysis", "safe-fix-implementation", "safe-code-review",
 ]);
 
 const skill = "packs/engineering/repo-doctor/skills/multi-agent-workflow";
@@ -68,10 +81,7 @@ for (const folder of ["skills", "plugins/repo-doctor/skills"]) {
   const rendered = read(`${folder}/multi-agent-workflow/SKILL.md`);
   assert.ok(rendered.includes("selected_mode"));
   assert.ok(rendered.includes("single") && rendered.includes("multi"));
-  for (const locale of ["en", "zh-CN"]) {
-    const protocol = read(`${folder}/multi-agent-workflow/references/worker-protocol.${locale}.md`);
-    assert.ok(protocol.includes("task_id"));
-  }
+  assert.ok(read(`${folder}/multi-agent-workflow/references/worker-protocol.en.md`).includes("task_id"));
 }
 
-console.log(`Multi-agent integration contracts passed: ${Object.keys(baseline.trees).length} baseline groups checked, ${Object.keys(reviewedTrees).length} explicit upgrade pins, Recommended 7 unchanged, distribution and bilingual activation boundaries.`);
+console.log(`Multi-agent integration contracts passed: ${Object.keys(baseline.trees).length} baseline groups checked, ${Object.keys(reviewedTrees).length} explicit upgrade pins, 7 focused default Skills, distribution and bilingual activation boundaries.`);

@@ -100,23 +100,18 @@ const files = {
   "skill.yaml": `id: ${id}
 name:
   en: ${title}
-  zh-CN: ${zhTitle}
 category: ${category}
 visibility: public
 version: 0.1.0
 status: draft
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
   en: Describe what this public-safe skill does.
-  zh-CN: 描述这个公开安全 Skill 的用途。
 triggers:
   en:
     - ${name}
-  zh-CN:
-    - ${zhTitle}
 tool_requirements:
   filesystem: read
   git: none
@@ -134,8 +129,6 @@ output_schema:
   type: ${name.replaceAll("-", "_")}_report
 localization:
   en:
-    status: complete
-  zh-CN:
     status: complete
 `,
   "instructions.en.md": `# ${title}
@@ -155,23 +148,6 @@ Describe the workflow this skill should follow.
 3. Apply the skill-specific review or generation process.
 4. Return the result with limitations and manual confirmation items.
 `,
-  "instructions.zh-CN.md": `# ${zhTitle}
-
-描述这个 Skill 应遵循的工作流程。
-
-## 安全边界
-
-- 保持公开安全。
-- 不包含私有数据、客户案例、凭证或内部流程。
-- 除非该 Skill 明确需要写权限，否则不要修改文件。
-
-## 工作流程
-
-1. 重述用户请求。
-2. 识别可用证据或来源材料。
-3. 执行该 Skill 对应的审查或生成流程。
-4. 输出结果，并说明限制和人工确认项。
-`,
   "output.en.md": `# Output Format
 
 1. Request summary
@@ -180,25 +156,11 @@ Describe the workflow this skill should follow.
 4. Limitations
 5. Manual confirmation items
 `,
-  "output.zh-CN.md": `# 输出格式
-
-1. 请求摘要
-2. 证据或来源材料
-3. 发现或结果
-4. 限制
-5. 人工确认项
-`,
   "examples.en.md": `# Examples
 
 User: "Use ${name} on this public-safe example."
 
 Expected behavior: follow the skill workflow, cite available evidence, and avoid unsupported claims.
-`,
-  "examples.zh-CN.md": `# 示例
-
-用户：“请对这个公开安全示例使用 ${zhTitle}。”
-
-预期行为：遵循 Skill 工作流，引用可用证据，避免无依据结论。
 `,
   "tests/case-001.en.yaml": `input: "Use ${name} on this public-safe example."
 expected:

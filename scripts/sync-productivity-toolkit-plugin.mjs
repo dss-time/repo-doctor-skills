@@ -4,24 +4,24 @@ import { syncPackPlugin } from "./sync-pack-plugin.mjs";
 const root = process.cwd();
 const interfaces = {
   "report-writer": {
-    shortDescription: "基于目标、读者和证据撰写结构化报告并保持引用一致",
-    defaultPrompt: "使用 $report-writer 根据这些材料撰写一份有证据边界的结构化报告。",
+    shortDescription: "Draft a structured, evidence-based report.",
+    defaultPrompt: "Use $report-writer. Draft a report from this material and distinguish evidence from inference.",
   },
   "research-brief": {
-    shortDescription: "围绕研究问题建立来源台账、交叉验证并输出简报",
-    defaultPrompt: "使用 $research-brief 有来源地研究这个问题；无法联网时明确降级。",
+    shortDescription: "Cross-check sources and produce a research brief.",
+    defaultPrompt: "Use $research-brief. Research this question, cite sources, and flag any evidence gaps.",
   },
   "meeting-notes-to-actions": {
-    shortDescription: "将会议记录整理成决定、行动项、负责人、日期和待确认项",
-    defaultPrompt: "使用 $meeting-notes-to-actions 提取会议决定和行动项，缺失负责人或日期标记 TBD。",
+    shortDescription: "Extract decisions, actions, owners, and due dates.",
+    defaultPrompt: "Use $meeting-notes-to-actions. Extract decisions and actions. Mark unassigned owners and dates TBD.",
   },
   "presentation-outline": {
-    shortDescription: "根据受众和目标设计故事线与逐页演示大纲",
-    defaultPrompt: "使用 $presentation-outline 设计逐页演示大纲；未经授权不要生成 PPTX。",
+    shortDescription: "Outline a presentation for a specific audience and goal.",
+    defaultPrompt: "Use $presentation-outline. Create a slide-by-slide outline for this audience.",
   },
   "content-consistency-check": {
-    shortDescription: "核对多个材料中的术语、数字、日期、版本、链接和结论",
-    defaultPrompt: "使用 $content-consistency-check 对比这些材料并报告冲突两侧和权威证据状态。",
+    shortDescription: "Compare facts, figures, terms, and links across materials.",
+    defaultPrompt: "Use $content-consistency-check. Compare these materials and report discrepancies with the source evidence.",
   },
 };
 

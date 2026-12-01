@@ -115,7 +115,7 @@ for (const { packRoot, pluginRoot, prefix } of pluginBuilds) {
     expect(renderedDocument.body === sourceDocument.body, `${prefix}-${slug} should preserve the plugin body`);
   }
 }
-expect(pluginSkillCount === 34, `ChatGPT source coverage should include 34 plugin Skills, received ${pluginSkillCount}`);
+expect(pluginSkillCount === 37, `ChatGPT source coverage should include 37 plugin Skills, received ${pluginSkillCount}`);
 
 const repoDoctorPack = path.join(root, "packs", "engineering", "repo-doctor");
 
@@ -145,7 +145,7 @@ function writeBuildSkill(skillRoot, slug) {
       "",
     ].join("\n"),
   );
-  for (const locale of ["en", "zh-CN"]) {
+  for (const locale of ["en"]) {
     writeFileSync(path.join(skillRoot, `instructions.${locale}.md`), `# ${slug} instructions ${locale}\n`);
     writeFileSync(path.join(skillRoot, `output.${locale}.md`), `# ${slug} output ${locale}\n`);
   }
@@ -170,7 +170,7 @@ function writeBuildFixture(fixtureRoot, reverseCreation) {
 }
 
 function runIsolatedBuild(fixtureRoot) {
-  return spawnSync(process.execPath, [buildScript, "--target", "codex-zh-CN"], {
+  return spawnSync(process.execPath, [buildScript, "--target", "codex-en"], {
     cwd: fixtureRoot,
     encoding: "utf8",
   });
@@ -188,7 +188,7 @@ try {
     const interfacePath = path.join(
       canonicalBuildRoot,
       "dist",
-      "codex-zh-CN",
+      "codex-en",
       "skills",
       slug,
       "agents",
@@ -221,8 +221,8 @@ try {
     expect(build.status === 0, `isolated build should pass: ${build.stderr}`);
   }
 
-  const firstAgents = readFileSync(path.join(firstBuildRoot, "dist", "codex-zh-CN", "AGENTS.md"), "utf8");
-  const secondAgents = readFileSync(path.join(secondBuildRoot, "dist", "codex-zh-CN", "AGENTS.md"), "utf8");
+  const firstAgents = readFileSync(path.join(firstBuildRoot, "dist", "codex-en", "AGENTS.md"), "utf8");
+  const secondAgents = readFileSync(path.join(secondBuildRoot, "dist", "codex-en", "AGENTS.md"), "utf8");
   expect(firstAgents === secondAgents, "filesystem creation order must not change the Codex aggregate output");
   let previousIndex = -1;
   for (const slug of expectedSkillOrder) {
@@ -234,7 +234,7 @@ try {
   const repeatedBuild = runIsolatedBuild(firstBuildRoot);
   expect(repeatedBuild.status === 0, `repeated isolated build should pass: ${repeatedBuild.stderr}`);
   expect(
-    digest(readFileSync(path.join(firstBuildRoot, "dist", "codex-zh-CN", "AGENTS.md"))) === firstFingerprint,
+    digest(readFileSync(path.join(firstBuildRoot, "dist", "codex-en", "AGENTS.md"))) === firstFingerprint,
     "repeated isolated builds should be byte-for-byte stable",
   );
 
@@ -292,4 +292,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("Build integrity tests passed for descriptions, 34 plugin Skills, manifest ordering, filesystem perturbation, and ZIP determinism.");
+console.log("Build integrity tests passed for descriptions, 37 plugin Skills, manifest ordering, filesystem perturbation, and ZIP determinism.");

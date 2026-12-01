@@ -12,11 +12,8 @@ const packsDir = path.join(root, "packs");
 const requiredFiles = [
   "skill.yaml",
   "instructions.en.md",
-  "instructions.zh-CN.md",
   "output.en.md",
-  "output.zh-CN.md",
   "examples.en.md",
-  "examples.zh-CN.md",
   "tests/case-001.en.yaml",
   "tests/case-001.zh-CN.yaml"
 ];
@@ -70,7 +67,7 @@ const pluginSkills = Object.fromEntries(
     discoverActivePackSkills(path.join(packsDir, ...segments)),
   ]),
 );
-const conditionallyWritableReviewSkills = new Set();
+const conditionallyWritableReviewSkills = new Set(["review-and-harden"]);
 
 function walk(dir, predicate, results = []) {
   return walkFiles(dir, predicate, results);
@@ -116,11 +113,11 @@ function validateSkill(skillDir) {
     errors.push(`${rel}: visibility must be public in this repository`);
   }
 
-  if (!Array.isArray(metadata.supported_locales) || !metadata.supported_locales.includes("en")) {
-    errors.push(`${rel}: supported_locales must include en`);
+  if (metadata.default_locale !== "en" || JSON.stringify(metadata.supported_locales) !== '["en"]') {
+    errors.push(`${rel}: the only canonical Skill locale must be en`);
   }
-  if (!Array.isArray(metadata.supported_locales) || !metadata.supported_locales.includes("zh-CN")) {
-    errors.push(`${rel}: supported_locales must include zh-CN`);
+  for (const file of walk(skillDir, (name) => name.endsWith(".zh-CN.md"))) {
+    errors.push(`${path.relative(root, file)}: Chinese Skill text is generated at installation`);
   }
 
   for (const permission of [
@@ -190,6 +187,11 @@ const skillDirs = skillYamlFiles
   .filter((file) => file.includes(`${path.sep}skills${path.sep}`))
   .map((file) => path.dirname(file));
 const errors = skillDirs.flatMap(validateSkill);
+for (const file of walk(packsDir, (filename) =>
+  filename.endsWith(".zh-CN.md") && filename.includes(`${path.sep}references${path.sep}`)
+    && !filename.includes(`${path.sep}skills${path.sep}`))) {
+  errors.push(`${path.relative(root, file)}: Chinese reference text is generated at installation`);
+}
 for (const [pluginName, skills] of Object.entries(pluginSkills)) {
   for (const skillName of skills) errors.push(...validatePluginSkill(pluginName, skillName));
 }

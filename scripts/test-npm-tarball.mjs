@@ -69,6 +69,7 @@ try {
   for (const required of [
     "package/bin/repo-doctor-skills.mjs",
     "package/scripts/install.mjs",
+    "package/scripts/translate-skills.mjs",
     "package/scripts/change-guard.mjs",
     "package/scripts/verification-receipt.mjs",
     "package/scripts/skill-lint.mjs",
@@ -148,17 +149,17 @@ try {
   assert.equal(installedCount(recommendedTarget), 7);
   assert.match(recommended.stdout, /Installed: 7 Skills/);
   assert.match(recommended.stdout, /Preset: Recommended/);
-  assert.match(recommended.stdout, /\$repo-doctor-router/);
+  assert.match(recommended.stdout, /\$debug-and-fix/);
 
   const fullTarget = path.join(tempRoot, "full");
   const full = runNpx(tarball, ["install", "--preset", "full", "--target-dir", fullTarget]);
   assert.equal(full.status, 0, full.stderr || full.stdout);
-  assert.equal(installedCount(fullTarget), 34);
-  assert.match(full.stdout, /Installed: 34 Skills/);
+  assert.equal(installedCount(fullTarget), 37);
+  assert.match(full.stdout, /Installed: 37 Skills/);
   assert.match(full.stdout, /Preset: Full/);
   const installedState = runState(["installations", "check", "--target-dir", fullTarget]);
   assert.equal(installedState.targets[0].ledger_status, "valid");
-  assert.equal(installedState.targets[0].records.length, 34);
+  assert.equal(installedState.targets[0].records.length, 37);
 
   const collision = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
   assert.equal(collision.status, 0, collision.stderr);
@@ -210,4 +211,4 @@ try {
 }
 
 assert.ok(!existsSync(tempRoot), "npm tarball test temp directory was not cleaned");
-console.log("npm tarball tests passed: minimal contents, isolated CLI, Recommended 7/7, Full 34/34, options, safety, and cleanup.");
+console.log("npm tarball tests passed: minimal contents, isolated CLI, Recommended 7/7, Full 37/37, options, safety, and cleanup.");

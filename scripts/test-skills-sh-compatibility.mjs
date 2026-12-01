@@ -29,7 +29,7 @@ const canonicalDirs = discoverCanonicalSkillDirs(path.join(root, "packs"));
 for (const directory of canonicalDirs.filter(directory => directory.includes(`${path.sep}repo-doctor${path.sep}`))) {
   const metadata = parseYamlSubset(readFileSync(path.join(directory, "skill.yaml"), "utf8"));
   if (!metadata.permissions.write_files) continue;
-  for (const [locale, heading] of [["en", "## 5. Adapt to project conventions within the edit scope"], ["zh-CN", "## 5. 按修改范围适配项目规范"]]) {
+  for (const [locale, heading] of [["en", "## 5. Adapt to project conventions within the edit scope"]]) {
     const resource = `user-workspace-safety.${locale}.md`;
     assert.ok(readFileSync(path.join(directory, `instructions.${locale}.md`), "utf8").includes(`references/${resource}`),
       `${metadata.id}: direct invocation cannot reach convention guidance`);

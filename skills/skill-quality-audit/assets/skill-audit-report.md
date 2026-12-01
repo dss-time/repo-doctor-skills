@@ -1,6 +1,6 @@
-# Skill Quality Audit / Skill 质量审计
+# Skill Quality Audit
 
-Use the labels matching the user's language. 使用与用户输入语言一致的标签。
+Use labels that match the user's language.
 
 ## Overall Conclusion
 
@@ -19,6 +19,6 @@ Use the labels matching the user's language. 使用与用户输入语言一致�
 
 ## Validation Suggestions
 
-## Unknowns and Checks Not Performed / 未知项与未执行检查
+## Unknowns and Checks Not Performed
 
 ## Release Recommendation

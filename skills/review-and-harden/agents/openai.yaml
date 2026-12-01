@@ -1,0 +1,6 @@
+interface:
+  display_name: "Review and Harden"
+  short_description: "Review and Harden"
+  default_prompt: "Use $review-and-harden for this task."
+policy:
+  allow_implicit_invocation: true

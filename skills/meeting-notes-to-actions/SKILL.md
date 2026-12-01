@@ -1,19 +1,16 @@
 ---
 name: meeting-notes-to-actions
-description: "Convert supplied meeting notes or transcripts into a summary, decisions, action items, owners, due dates, dependencies, and open questions while distinguishing discussion, proposals, decisions, and commitments. Use when the source is meeting material; do not invent owners, dates, decisions, or task-system updates, and mark missing fields TBD. 将给定会议记录或转写整理为摘要、决定、行动项、负责人、截止日期、依赖和待确认问题，并区分讨论、建议、决定和承诺。来源是会议材料时使用；不得虚构负责人、日期、决定或任务系统更新，缺失字段标记 TBD。"
+description: "Convert supplied meeting notes or transcripts into a summary, decisions, action items, owners, due dates, dependencies, and open questions while distinguishing discussion, proposals, decisions, and commitments. Use when the source is meeting material; do not invent owners, dates, decisions, or task-system updates, and mark missing fields TBD. 中文触发：把会议记录整理为可执行的行动项"
 ---
 
-# English
+## Permissions
 
-## Permission Contract
+Read: authorized-scope only | Write: prohibited | Shell: prohibited | Network: prohibited | Destructive: prohibited.
+These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.
 
-These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.
-- Read files: only within authorized scope and this Skill's conditions.
-- Write or modify files: prohibited.
-- Run shell commands: prohibited.
-- Access the network: prohibited.
-- Perform destructive actions: prohibited.
-An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.
+## Execution Contract
+
+Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
 
 # Meeting Notes to Actions
 
@@ -33,34 +30,3 @@ Read `references/productivity-evidence-and-file-safety.md`. Use `assets/action-i
 3. Action table with owner, due date, dependency, and evidence
 4. Open questions and TBD fields
 5. Risks, blockers, and external-system status
-
-# 简体中文
-
-## 权限契约
-
-以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。
-- 读取文件：仅限已授权范围及本 Skill 的条件内。
-- 写入或修改文件：禁止。
-- 执行 Shell 命令：禁止。
-- 访问网络：禁止。
-- 执行破坏性操作：禁止。
-正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。
-
-# 会议纪要转行动项
-
-读取 `references/productivity-evidence-and-file-safety.md`。需要适合任务系统的表格时使用 `assets/action-items-template.md`。
-
-1. 会议日期和参会者只在材料明确出现时记录，并确认输出应精简还是保留讨论上下文。
-2. 完整阅读记录后再提取，区分事实更新、讨论、建议、明确决定、明确承诺、阻塞和待确认问题。
-3. 只有记录包含可执行承诺，或用户要求把明确建议转为任务时才创建行动项，并保留支持上下文或原文。
-4. 原样提取明确负责人和截止日期；缺失或歧义时使用 `TBD`，不根据发言者猜负责人，也不根据“尽快”等词猜日期。
-5. 只有行动、范围和结果一致时才合并重复项，保留不同依赖、验收条件和冲突表述。
-6. 输出摘要、决定、行动表、依赖、风险和待确认问题。除非工具在用户授权下真实完成，不得声称已写入外部任务系统。
-
-# 输出契约
-
-1. 会议摘要
-2. 明确决定
-3. 含负责人、截止日期、依赖和证据的行动表
-4. 待确认问题和 TBD 字段
-5. 风险、阻塞与外部系统状态

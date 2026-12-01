@@ -1,19 +1,16 @@
 ---
 name: presentation-outline
-description: "Design an audience-specific presentation story and slide-by-slide outline with each slide's purpose, title, key points, evidence, and suggested visual. Use when the default deliverable is an outline; generate PPTX only when the user explicitly requests it and capable presentation tools are available, and do not invent missing data or turn a report into dense slides. 针对受众设计演示故事线和逐页大纲，包含每页目的、标题、要点、证据和建议视觉。默认交付物是大纲时使用；仅在用户明确要求且平台具备演示工具时生成 PPTX；不得编造缺失数据，也不得把报告机械切成高密度幻灯片。"
+description: "Design an audience-specific presentation story and slide-by-slide outline with each slide's purpose, title, key points, evidence, and suggested visual. Use when the default deliverable is an outline; generate PPTX only when the user explicitly requests it and capable presentation tools are available, and do not invent missing data or turn a report into dense slides. 中文触发：为目标受众设计可执行的演示提纲"
 ---
 
-# English
+## Permissions
 
-## Permission Contract
+Read: authorized-scope only | Write: authorized-scope only | Shell: authorized-scope only | Network: authorized-scope only | Destructive: prohibited.
+These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.
 
-These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.
-- Read files: only within authorized scope and this Skill's conditions.
-- Write or modify files: only within authorized scope and this Skill's conditions.
-- Run shell commands: only within authorized scope and this Skill's conditions.
-- Access the network: only within authorized scope and this Skill's conditions.
-- Perform destructive actions: prohibited.
-An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.
+## Execution Contract
+
+Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
 
 # Presentation Outline
 
@@ -33,34 +30,3 @@ Read `references/productivity-evidence-and-file-safety.md`. Use `assets/presenta
 3. Slide-by-slide purpose, title, points, evidence, and visual
 4. Data/source placeholders and approvals needed
 5. File and render-validation status when PPTX is authorized
-
-# 简体中文
-
-## 权限契约
-
-以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。
-- 读取文件：仅限已授权范围及本 Skill 的条件内。
-- 写入或修改文件：仅限已授权范围及本 Skill 的条件内。
-- 执行 Shell 命令：仅限已授权范围及本 Skill 的条件内。
-- 访问网络：仅限已授权范围及本 Skill 的条件内。
-- 执行破坏性操作：禁止。
-正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。
-
-# 演示文稿大纲
-
-读取 `references/productivity-evidence-and-file-safety.md`。用户未提供格式时使用 `assets/presentation-outline-template.md`。
-
-1. 确认受众、目标、场景、时长、交付方式、期望决策、核心结论、材料，以及只授权大纲还是实际演示文件。
-2. 按目标构建背景、矛盾或问题、证据、方案、建议或结论、下一步的故事线，不机械复制报告章节。
-3. 分配时长和页数；每页只承担一个主要目的，使用结论式标题、有限要点、所需证据和一个有用视觉建议。
-4. 对缺失数字、来源、批准或图形设置明确占位和验收条件，不编造数据或引用。
-5. 检查叙事连续性、证据覆盖、重复、密度、术语、数字一致性，以及结论是否回答开场问题。
-6. 默认只返回大纲。只有用户明确授权且具备演示工具时才创建 PPTX；写入新路径，尽可能渲染检查，并报告未验证版式。
-
-# 输出契约
-
-1. 受众、目标、时长和核心结论
-2. 故事线和时间分配
-3. 逐页目的、标题、要点、证据和视觉
-4. 数据/来源占位与所需批准
-5. 获授权生成 PPTX 时的文件及渲染验证状态
