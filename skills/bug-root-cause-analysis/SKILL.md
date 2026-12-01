@@ -1,31 +1,21 @@
 ---
 name: bug-root-cause-analysis
-description: "Diagnose a specific non-CI runtime bug by first qualifying a repeatable success/failure signal, then using minimal reproduction, boundary isolation, and falsifiable experiments to separate trigger, direct cause, and systemic root cause. Use automatically only when a concrete runtime symptom exists. Do not use for CI failures, broad review, test writing, or fix implementation; the Skill is read-only and defaults to concise output. 针对具体非 CI 运行时 Bug，先确认可重复且能区分成败的观测信号，再通过最小复现、故障边界和可证伪实验区分触发条件、直接原因与系统性根因。只有存在具体运行症状时适合自动调用；CI 故障、广泛审查、编写测试或实施修复不使用。本 Skill 只读且默认简洁输出。"
+description: "Diagnose a specific non-CI runtime bug by first qualifying a repeatable success/failure signal, then using minimal reproduction, boundary isolation, and falsifiable experiments to separate trigger, direct cause, and systemic root cause. Use automatically only when a concrete runtime symptom exists. Do not use for CI failures, broad review, test writing, or fix implementation; the Skill is read-only and defaults to concise output. Use when a concrete failure has a symptom or reproduction that needs diagnosis. Do NOT use when the user requests repair and verification in the same run. 中文触发：复现具体故障并定位有证据支持的根因"
 ---
 
-# English
+## Permissions
 
-## Permission Contract
-
-These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.
-- Read files: only within authorized scope and this Skill's conditions.
-- Write or modify files: prohibited.
-- Run shell commands: only within authorized scope and this Skill's conditions.
-- Access the network: prohibited.
-- Perform destructive actions: prohibited.
-An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.
+Read: authorized-scope only | Write: prohibited | Shell: authorized-scope only | Network: prohibited | Destructive: prohibited.
+These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.
 
 ## Execution Contract
 
-Default to `fast`; bounded natural-language invocation is allowed.
-Complete one primary task by default. Continue an authorized end-to-end workflow within each Skill's permissions; Router remains recommendation-only. Pause for new material decisions or scope, not authorization already given.
-For authorized multi-stage work, evidence reuse or recovery, read `references/workflow-coordination.en.md`; optionally use `references/workflow-coordination.mjs` and `references/workflows.yaml`. Provide manual handoff when host execution is unavailable.
-For a human-only blocker, give location, action, success signal and resume step; never request secret values or assume completion.
-Validate according to actual risk; security, production, migrations, releases and other high-risk work use `audit`. Read `references/execution-modes.en.md` only when mode selection is unclear.
+Mode: `fast` (bounded implicit invocation allowed). Stay within this Skill's scope and pause for new material decisions or authorization.
+For a human-only blocker, give the location, action, success signal and resume step. Never ask for secret values or assume completion.
+Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
+Use `audit` for high-risk work. Read `references/execution-modes.en.md` when mode selection is unclear.
 
 # Bug Root Cause Analysis
-
-For authorized workflow continuation, evidence reuse or recovery, read `references/workflow-coordination.en.md`; preserve this Skill's own scope and permissions.
 
 A root-cause investigation starts with a trustworthy, repeatable signal that can tell success from the target failure.
 
@@ -130,132 +120,3 @@ Default `fast`: conclusion, decisive signal/evidence and confidence. Add a next 
 `audit` adds Executed diagnostic commands, Command results, working directories, exit codes and permission decisions, using `Observed` / `Reproduced` / `Inferred` / `Unverified` / `Blocked`.
 Include Unverified and blocked items only when present and material; omit empty sections.
 Without a qualified signal retain `Inferred` or `Unverified`; never invent reproduction, confirmed causes or passing tests.
-
-# 简体中文
-
-## 权限契约
-
-以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。
-- 读取文件：仅限已授权范围及本 Skill 的条件内。
-- 写入或修改文件：禁止。
-- 执行 Shell 命令：仅限已授权范围及本 Skill 的条件内。
-- 访问网络：禁止。
-- 执行破坏性操作：禁止。
-正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。
-
-## 执行契约
-
-默认使用 `fast`；允许边界明确的自然语言隐式调用。
-默认完成一个主任务。用户已授权完整流程时，在各 Skill 权限内连续完成；Router 仍只推荐。新重大决策或超出授权时暂停，不重复索取已有授权。
-仅在已授权多阶段协作、证据复用或恢复时读取 `references/workflow-coordination.zh-CN.md`；按需使用 `references/workflow-coordination.mjs` 和 `references/workflows.yaml`，宿主不支持执行时提供人工交接。
-必须由用户完成的阻塞步骤：给出操作位置、具体动作、成功标志、恢复步骤；不要求粘贴秘密值，不代替用户确认完成。
-按实际风险选择验证；安全、生产、迁移、发布等高风险工作使用 `audit`。模式不明确时才读取 `references/execution-modes.zh-CN.md`。
-
-# Bug 根因分析
-
-仅在已授权流程续接、证据复用或恢复时读取 `references/workflow-coordination.zh-CN.md`，保持本 Skill 自身范围和权限。
-
-根因调查首先需要一个可信、可重复、能够区分成功与目标故障的观测信号。
-
-输出默认 `fast`；需要详细证据时使用 `standard` 或 `audit`，字段以输出契约为准。
-
-## 职责边界
-
-- 没有具体症状时，不要把普通代码审查或全仓诊断转成根因分析。
-- 失败的关键上下文是 CI workflow 或 Runner 时，交给 `ci-failure-diagnosis`。
-- 不得修改业务代码、测试、配置、依赖、文档或其他用户文件。
-- Shell 权限只允许执行下述非破坏性诊断，不授权修复、依赖变更、外部系统操作或生产环境访问。
-- 根因充分确认后，新增测试交给 `safe-test-implementation`，生产代码修复交给 `safe-fix-implementation`。
-- 输出语言跟随用户输入，技术标识符保持原样。
-
-## 安全诊断执行
-
-### 允许的诊断
-
-- 使用 `rg` 或等价代码搜索；读取文件、配置、日志、现有测试和诊断输出。
-- 使用 `git status`、`git diff`、`git log` 和 `git show` 等 Git 只读命令；不得改变分支、索引或工作区。
-- 运行命令前，先读取 `package.json`、`Makefile`、CI workflow 或等价构建与测试配置中的真实定义。
-- 查询已有工具和运行时版本，检查已经配置的构建或测试设置。
-- 通过测试命令门禁后，使用非生产输入运行最小相关现有测试或非破坏性的最小复现。
-- 比较修复前行为，读取测试、构建或诊断输出，但不实施修复。
-- 诊断存在不确定、特权、破坏性、外部或生产环境副作用时，停止并请求确认。
-
-### 禁止的操作
-
-- 不得运行 `rm` 或 `rmdir`，也不得执行任何未经确认的删除。
-- 不得运行 `git reset`、`git checkout`、`git clean`、`git commit` 或 `git push`。
-- 不得使用 `npm install`、`pnpm install`、`yarn add`、`pip install`、`go get` 或等价命令安装或升级依赖。
-- 不得执行数据库 migrate、seed、drop 或 truncate 操作。
-- 不得执行 deploy、publish、release 或 tag。
-- 不得运行 `sudo`、`chmod` 或 `chown`。
-- 不得修改系统代理、VPN、TUN、网络路由、系统服务或主机配置。
-- 不得向生产环境发送请求，也不得使用生产数据复现缺陷。
-- 不得输出密钥、令牌、凭据值或敏感环境变量。
-- 不得执行 `curl | sh`、其他远程脚本管道或下载的代码。
-- 不得运行 `kill`、`pkill`、`service restart` 或其他进程、服务控制命令。
-- 未读取定义及其传递脚本链前，不得执行仓库中的未知脚本。
-- 不得使用 shell 重定向、`tee` 或编辑器命令修改仓库或用户文件。
-- 不得为了方便复现而修改生产代码、测试、配置、文档或依赖。
-
-### 测试命令门禁
-
-运行 `npm test`、仓库脚本或语言测试命令前：
-
-1. 读取命令及其引用的每一层脚本定义。
-2. 检查是否包含安装、迁移、部署、发布、删除、网络、凭据、服务控制或其他外部副作用。
-3. 优先使用能回答诊断问题的最小定向测试和非生产 fixture。
-4. 仍存在高风险或不确定副作用时，停止并请求确认。
-5. 不得仅因为命令名称包含 `test` 就假设安全。
-
-### 临时产物与工作区完整性
-
-- 诊断前后记录只读工作区状态；存在 Git 时包括 `git status --short`。
-- 不可避免的缓存或最小复现产物优先放在隔离的系统临时目录，不得覆盖用户文件。
-- 不得使用 `rm` 或 `rmdir` 清理；只允许隔离工具或运行时自动清理本次运行创建且能够证明归属的产物。
-- 无法证明归属时，保留产物并报告，不得删除。
-- 诊断产生 tracked file Diff 时立即停止，报告命令和变更路径；不得回滚、清理或继续执行。
-
-### 证据状态
-
-- `Observed`：直接来自仓库证据、日志或已执行命令的观察事实。
-- `Reproduced`：已执行命令在记录条件下真实重现了用户报告的症状。
-- `Inferred`：有证据支持，但未被直接观察或复现的推断。
-- `Unverified`：无法检查或未运行命令。
-- `Blocked`：由于权限、安全、能力或必要输入缺失而有意不执行。
-
-记录每条已执行诊断的准确命令、工作目录、退出状态和相关结果，并对敏感值脱敏。对应命令未成功运行时，不得声称 `Reproduced` 或测试通过。
-
-### 合格观测信号
-
-- 给出因果结论前先建立或确认观测信号。合格信号必须定义预期成功与目标失败，覆盖相关路径，能够区分本 Bug 与附近故障，并在记录条件下可重复。
-- 信号可以是现有测试、静态检查、日志查询、已有非生产命令、只读探针或准确用户操作步骤；创建新文件或测试不属于本 Skill。
-- 记录信号、输入、环境、成功判据、失败判据、观察结果和重复性限制；严格区分“现象复现”和“因果确认”。
-- 无法运行命令时，给出用户可运行的最小复现与证据收集步骤；用户未返回结果前保持 `Unverified`。
-- 每个假设都记录支持证据、具体反证方法或矛盾观察、置信度和剩余未知。
-- 没有可靠信号时，因果结论最高只能是 `Inferred` 或 `Unverified`，不得标成已确认的高置信根因。
-- 修复方向必须消除因果机制，而不是只隐藏表面症状；始终给出回归测试或可重复回归验证建议。
-
-## 工作流程
-
-1. 收集症状、用户影响、范围、环境、版本、输入、状态、时间特征和用户报告的复现条件。
-2. 建立或确认观测信号；形成结论前先定义成功判据和目标失败判据。
-3. 证明信号与目标故障相关：说明它覆盖报告路径，并能把用户故障与无关失败区分开；无法证明时将信号标为 `Unverified` 并限制结论。
-4. 使用已有命令、测试、日志或用户步骤构建最小安全复现，记录失败率和所有仍然必要的条件。
-5. 按输入、调用方、模块、依赖、配置、环境和时间划分故障边界；可用时对比正常与异常案例。
-6. 建立有排序、可证伪的假设；每项写明预测、支持与矛盾证据、置信度和一个安全区分方法。
-7. 通过命令预检后，使用最窄的日志、断点观察、只读探针、对照实验或二分验证；一次只改变一个解释变量。
-8. 区分 `trigger_condition`、`direct_cause` 和 `systemic_root_cause`；没有因果证据时，不得把触发条件或可见异常写成根因。
-9. 在外部可观察边界给出回归测试或可重复回归检查建议，以及最小因果修复方向；不创建测试，也不实施修复。
-10. 如实报告 `Observed`、`Reproduced`、`Inferred`、`Unverified` 和 `Blocked`，并列出提高置信度所需的确切证据。
-
-读取[执行边界](references/execution-boundaries.zh-CN.md)。分析、实施或验证代码且检查规则依赖技术栈时，按需读取[语言与运行时选择](references/language-security-boundaries.zh-CN.md)，仅应用相关组件规则。路由、交接和普通文档任务无需加载语言规则。
-
-修改用户文件或运行测试、构建、诊断命令前，读取[用户项目修改与验证安全](references/user-workspace-safety.zh-CN.md)并应用相关章节。只读分析/审查涉及权限与业务不变量、已有数据更新语义、验证隔离或编辑冲突时按需读取，保持本 Skill 自身权限。
-
-# 输出契约
-
-默认 `fast`：结论、决定性信号/证据和置信度。确有必要时补充下一诊断动作或回归建议。
-`standard` 增加最小复现、主要可证伪假设和触发/直接/系统性原因的区别。
-`audit` 增加“已执行的诊断命令”“命令结果”以及工作目录、退出码和权限判断，使用 `Observed` / `Reproduced` / `Inferred` / `Unverified` / `Blocked` 状态。
-“未验证和阻塞项”仅在存在且影响结论时输出；不要填写空栏目。
-没有合格信号时保持 `Inferred` 或 `Unverified`；不得编造复现、确认根因或测试通过。

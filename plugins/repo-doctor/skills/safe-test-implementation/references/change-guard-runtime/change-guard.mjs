@@ -294,6 +294,33 @@ function load(root, filename, id) {
   return baseline;
 }
 
+// Reuse the same read-only observation for the workflow's scope gate.
+export function inspectGuardScope(root, scope) {
+  validateGuardPaths(scope);
+  const { snapshot: state, reason } = observe(realpathSync(root), scope);
+  if (!state || !state.policy) throw new Error(reason ?? 'Project protection policy is unavailable');
+  return {
+    head: state.head,
+    fingerprint: hash(state),
+    dirtyPaths: state.entries.flatMap(entry => [entry.path, entry.original_path].filter(Boolean)),
+    protectedPaths: [...new Set([...state.policy.protected_paths, ...state.protected_aliases])],
+    aliases: state.scope_aliases,
+    findings: scopeFindings(state),
+  };
+}
+
+export function inspectGuardBaseline(root, id) {
+  validateChangeGuardId(id);
+  const baseline = load(realpathSync(root), `${DIRECTORY}/${id}.json`, id);
+  if (!baseline) return null;
+  return {
+    scope: baseline.scope,
+    aliases: baseline.snapshot.scope_aliases ?? baseline.scope,
+    dirtyPaths: baseline.snapshot.entries.flatMap(entry => [entry.path, entry.original_path].filter(Boolean)),
+    protectedPaths: [...new Set([...baseline.snapshot.policy.protected_paths, ...(baseline.snapshot.protected_aliases ?? [])])],
+  };
+}
+
 const within = (relative, prefixes) => prefixes.some(prefix => relative === prefix || relative.startsWith(prefix + '/'));
 const finding = (level, code, details = {}) => ({ level, code, ...details });
 const reportStatus = findings => ['violation', 'warning', 'unknown'].find(level => findings.some(item => item.level === level)) ?? 'observed';
@@ -390,6 +417,10 @@ export function validateChangeGuardId(id) {
   if (typeof id !== 'string' || id.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error('Invalid baseline ID: use lowercase letters, digits and hyphens (maximum 64)');
 }
 
+export function assertPrivateGuardState(root) {
+  if (git(root, ['ls-files', '-z', '--', '.repo-doctor']).output) throw new Error('Change Guard requires untracked local state');
+}
+
 export function runChangeGuard(root, action, { id, scope = [] }) {
   validateChangeGuardId(id);
   if (!['begin', 'check', 'status'].includes(action)) throw new Error('Unknown Change Guard operation');
@@ -418,7 +449,7 @@ export function runChangeGuard(root, action, { id, scope = [] }) {
     ...capturedPolicy, limitations: [...new Set([...baseline.snapshot.limitations, ...current.limitations])],
   };
   if (!current.policy) return { ...metadata, status: 'unknown', findings: [finding('unknown', 'project_policy_unavailable')] };
-  if (git(root, ['ls-files', '-z', '--', '.repo-doctor']).output) throw new Error('Change Guard requires untracked local state');
+  assertPrivateGuardState(root);
   ensureDirectory(root, '.repo-doctor');
   ensurePrivateIgnore(root);
   if (git(root, ['check-ignore', '--no-index', '-q', '--', filename], [0, 1]).status !== 0) {

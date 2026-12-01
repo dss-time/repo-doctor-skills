@@ -19,11 +19,8 @@ For each new or changed skill, confirm these files exist:
 
 - [ ] `skill.yaml`
 - [ ] `instructions.en.md`
-- [ ] `instructions.zh-CN.md`
 - [ ] `output.en.md`
-- [ ] `output.zh-CN.md`
 - [ ] `examples.en.md`
-- [ ] `examples.zh-CN.md`
 - [ ] `tests/case-001.en.yaml`
 - [ ] `tests/case-001.zh-CN.yaml`
 
@@ -31,7 +28,7 @@ For each new or changed skill, confirm these files exist:
 
 - [ ] `skill.yaml` includes required fields: `id`, `name`, `category`, `visibility`, `version`, `status`, `default_locale`, `supported_locales`, `description`, `triggers`, `tool_requirements`, `permissions`, `risk_level`, `output_schema`, and `localization`.
 - [ ] `visibility` is correct for a public repository.
-- [ ] `supported_locales` includes `en` and `zh-CN`.
+- [ ] `supported_locales` contains only `en`.
 - [ ] Permissions explicitly declare file write, shell, network, and destructive-action behavior.
 - [ ] Changed Skills state when automatic invocation is appropriate, when explicit write authorization is required, and which adjacent Skill owns excluded work.
 - [ ] Applicable Skills preserve `fast`, `standard`, and `audit` semantics; specialized mode sets such as `documented` or `test_mode` remain distinct from output modes.

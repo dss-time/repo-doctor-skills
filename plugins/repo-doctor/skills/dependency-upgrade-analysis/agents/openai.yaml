@@ -1,6 +1,6 @@
 interface:
-  display_name: "Dependency Upgrade Analysis（依赖升级分析）"
-  short_description: "分析依赖升级的破坏性变化、生态兼容性与分阶段回滚方案"
-  default_prompt: "使用 $dependency-upgrade-analysis 分析这次依赖升级的兼容性、验证与回滚方案，不修改依赖。"
+  display_name: "Dependency Upgrade Analysis"
+  short_description: "Assess breaking changes, compatibility, and rollback options."
+  default_prompt: "Use $dependency-upgrade-analysis. Analyze this dependency upgrade, including validation and rollback, without changing dependencies."
 policy:
   allow_implicit_invocation: false

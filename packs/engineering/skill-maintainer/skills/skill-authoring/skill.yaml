@@ -1,27 +1,22 @@
 id: maintainer.skill-authoring
 name:
-  en: Skill Authoring
-  zh-CN: Skill 工程化创建
+  en: "Skill Authoring"
 category: engineering
 visibility: public
 version: 0.2.0
 status: beta
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
-  en: Engineer one new or updated AI Skill in this Skills repository from concrete use cases through canonical source, minimal resources, bilingual metadata, UI integration, activation contracts, validation, and cross-platform build inspection. Use when a maintainer explicitly wants a reusable Skill artifact, not for a one-off prompt, using an existing business Skill, empty plugin scaffolding, ordinary code changes, or silently creating multiple Skills.
-  zh-CN: 在当前 Skills 仓库中，根据具体用例工程化创建或更新一个 AI Skill，覆盖 canonical 源、最少资源、双语元数据、UI 集成、activation 契约、验证和跨平台构建检查。维护者明确需要可复用 Skill 产物时使用；不用于一次性 Prompt、调用现有业务 Skill、只创建空插件、普通代码修改或未经确认批量创建多个 Skill。
+  en: "Engineer one new or updated AI Skill in this Skills repository from concrete use cases through canonical source, minimal resources, English metadata, UI integration, activation contracts, validation, and cross-platform build inspection. Use when a maintainer explicitly wants a reusable Skill artifact, not for a one-off prompt, using an existing business Skill, empty plugin scaffolding, ordinary code changes, or silently creating multiple Skills."
+summary:
+  zh-CN: 按仓库约定设计和编写高质量 Skill
 triggers:
   en:
     - create a repository-standard AI Skill
     - engineer this workflow as one Skill
-    - add a bilingual Skill to this Skills repository
-  zh-CN:
-    - 按仓库规范创建一个 AI Skill
-    - 把这个工作流工程化成一个 Skill
-    - 向 Skills 仓库新增双语 Skill
+    - add a Skill to this Skills repository
 tool_requirements:
   filesystem: write
   git: optional
@@ -39,6 +34,4 @@ output_schema:
   type: skill_authoring_report
 localization:
   en:
-    status: complete
-  zh-CN:
     status: complete

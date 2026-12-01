@@ -1,0 +1,5 @@
+input: "审查这份 Diff，在我确认的范围内修复并生成 PR 验证证明。"
+expected:
+  must_include:
+    - Change Guard
+    - PR

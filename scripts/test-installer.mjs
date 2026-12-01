@@ -6,7 +6,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { install, recommendedSkills } from "./install.mjs";
+import { install, recommendedSkills, runInstallerCli } from "./install.mjs";
+import { readInstallationState } from "./installation-state.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoot = mkdtempSync(path.join(tmpdir(), "repo-doctor-installer-"));
@@ -34,20 +35,12 @@ try {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
-  assert.deepEqual(installed, [
-    "bug-root-cause-analysis",
-    "decision-prototype",
-    "repo-doctor-router",
-    "requirements-clarification",
-    "safe-code-review",
-    "safe-fix-implementation",
-    "safe-test-implementation",
-  ]);
+  assert.deepEqual(installed, [...recommendedSkills].sort());
   for (const slug of installed) assert.ok(existsSync(path.join(target, slug, "SKILL.md")), `${slug}: SKILL.md missing`);
   assert.match(result.stdout, /Repo Doctor Skills installed\./);
   assert.match(result.stdout, /Installed: 7 Skills/);
   assert.match(result.stdout, /Preset: Recommended/);
-  assert.match(result.stdout, /\$repo-doctor-router/);
+  assert.match(result.stdout, /\$debug-and-fix/);
   assert.match(result.stdout, /unchanged: 0/);
 
   const fullTarget = path.join(tempRoot, "full-skills");
@@ -59,8 +52,8 @@ try {
     fullTarget,
   ], { cwd: root, encoding: "utf8", env: { ...process.env, HOME: path.join(tempRoot, "isolated-home") }, timeout: 15000 });
   assert.equal(full.status, 0, full.stderr || full.stdout);
-  assert.equal(readdirSync(fullTarget, { withFileTypes: true }).filter((entry) => entry.isDirectory()).length, 34);
-  assert.match(full.stdout, /Installed: 34 Skills/);
+  assert.equal(readdirSync(fullTarget, { withFileTypes: true }).filter((entry) => entry.isDirectory()).length, 37);
+  assert.match(full.stdout, /Installed: 37 Skills/);
   assert.match(full.stdout, /Preset: Full/);
 
   const cli = (args) => spawnSync(process.execPath, [path.join(root, "scripts/install.mjs"), ...args], {
@@ -71,21 +64,21 @@ try {
   assert.match(repeated.stdout, /Installed: 0 Skills; unchanged: 7/);
   const expansion = cli(["--preset", "full", "--target-dir", target]);
   assert.equal(expansion.status, 0, expansion.stderr);
-  assert.match(expansion.stdout, /Installed: 27 Skills; unchanged: 7/);
-  assert.equal(readdirSync(target).length, 34);
+  assert.match(expansion.stdout, /Installed: 30 Skills; unchanged: 7/);
+  assert.equal(readdirSync(target).length, 37);
 
   const featureTarget = path.join(tempRoot, "feature-only");
-  const featureInstall = cli(["--skill", "feature-implementation", "--language", "zh-CN", "--target-dir", featureTarget]);
+  const featureInstall = cli(["--skill", "feature-implementation", "--language", "en", "--target-dir", featureTarget]);
   assert.equal(featureInstall.status, 0, featureInstall.stderr);
   assert.deepEqual(readdirSync(featureTarget), ["feature-implementation"]);
   const featureBody = readFileSync(path.join(featureTarget, "feature-implementation", "SKILL.md"), "utf8");
-  assert.ok(featureBody.includes("# 功能实施"));
-  assert.ok(!featureBody.includes("# Feature Implementation"));
+  assert.ok(featureBody.includes("# Feature Implementation"));
+  assert.ok(!featureBody.includes("# 功能实施"));
   assert.ok(!featureBody.includes("report test authoring blocked"));
-  assert.match(featureBody, /references\/testing-contract.zh-CN.md/);
+  assert.match(featureBody, /references\/testing-contract.en.md/);
   assert.deepEqual(
-    readFileSync(path.join(featureTarget, "feature-implementation/references/testing-contract.zh-CN.md")),
-    readFileSync(path.join(root, "packs/engineering/repo-doctor/references/testing-contract.zh-CN.md")),
+    readFileSync(path.join(featureTarget, "feature-implementation/references/testing-contract.en.md")),
+    readFileSync(path.join(root, "packs/engineering/repo-doctor/references/testing-contract.en.md")),
     "individual feature installation must include its canonical test discipline",
   );
   assert.ok(!existsSync(path.join(featureTarget, "safe-test-implementation")), "feature installation needs no second Skill");
@@ -101,23 +94,47 @@ try {
   );
   assert.match(readFileSync(path.join(routerTarget, "repo-doctor-router/SKILL.md"), "utf8"), /references\/workflows.yaml/);
   assert.ok(!existsSync(path.join(routerTarget, "repo-doctor-router/references/testing-contract.en.md")));
-  assert.deepEqual(readFileSync(path.join(fullTarget, "safe-code-review/references/workflows.yaml")), readFileSync(path.join(root, "packs/engineering/repo-doctor/workflows.yaml")), "opt-in coordination resources must be self-contained for individual Skills");
-  assert.ok(existsSync(path.join(fullTarget, "safe-code-review/references/workflow-coordination.mjs")));
   assert.ok(!existsSync(path.join(fullTarget, "safe-code-review/references/testing-contract.en.md")));
+  assert.ok(!existsSync(path.join(fullTarget, "safe-code-review/references/workflows.yaml")));
+  assert.ok(!existsSync(path.join(fullTarget, "safe-code-review/references/workflow-coordination.mjs")));
 
-  for (const language of ["en", "zh-CN", "bilingual"]) {
+  for (const language of ["en"]) {
     const individual = path.join(tempRoot, `individual-${language}`);
     const selected = cli(["--skill", "safe-code-review", "--language", language, "--target-dir", individual]);
     assert.equal(selected.status, 0, selected.stderr);
     assert.deepEqual(readdirSync(individual), ["safe-code-review"]);
     const body = readFileSync(path.join(individual, "safe-code-review/SKILL.md"), "utf8");
-    assert.equal(body.includes("# English\n"), language !== "zh-CN");
-    assert.equal(body.includes("# 简体中文\n"), language !== "en");
+    assert.ok(!body.includes("# 简体中文\n"), "English-only SKILL.md must not include Chinese section");
     assert.ok(existsSync(path.join(individual, "safe-code-review/agents/openai.yaml")));
-    assert.ok(existsSync(path.join(individual, "safe-code-review/references/execution-modes.en.md")));
-    assert.ok(existsSync(path.join(individual, "safe-code-review/references/execution-modes.zh-CN.md")));
+    assert.ok(!existsSync(path.join(individual, "safe-code-review/references/execution-modes.zh-CN.md")));
     assert.match(selected.stdout, /Try: \$safe-code-review/);
   }
+
+  const unsupported = path.join(tempRoot, "unsupported-bilingual");
+  const rejected = cli(["--skill", "safe-code-review", "--language", "bilingual", "--target-dir", unsupported]);
+  assert.equal(rejected.status, 2, rejected.stderr);
+  assert.match(rejected.stderr, /Choose en or zh-CN/);
+  assert.ok(!existsSync(unsupported));
+
+  const localizedTarget = path.join(tempRoot, "chinese-installation");
+  const chinese = cli(["--skill", "repo-doctor-router", "--language", "zh-CN", "--target-dir", localizedTarget]);
+  assert.equal(chinese.status, 0, chinese.stderr);
+  assert.match(chinese.stdout, /已安装英文单源规则.*中文触发与中文回复.*离线.*无需翻译 API Key/);
+  const localizedDocument = readFileSync(path.join(localizedTarget, "repo-doctor-router/SKILL.md"), "utf8");
+  assert.doesNotMatch(localizedDocument, /^# 简体中文$/m);
+  assert.match(localizedDocument, /中文触发：/);
+  assert.match(localizedDocument, /Always reply, ask clarifying questions/);
+  assert.equal(readInstallationState(localizedTarget).entries["repo-doctor-router"].language, "zh-CN");
+
+  const priorFetch = globalThis.fetch;
+  globalThis.fetch = () => { throw new Error("Installer attempted network access"); };
+  try {
+    const offlineTarget = path.join(tempRoot, "offline-proof");
+    await install({ skill: "safe-code-review", language: "zh-CN", target: offlineTarget });
+    const first = readFileSync(path.join(offlineTarget, "safe-code-review/SKILL.md"), "utf8");
+    await install({ skill: "safe-code-review", language: "en", target: offlineTarget });
+    assert.equal(readFileSync(path.join(offlineTarget, "safe-code-review/SKILL.md"), "utf8"), first);
+  } finally { globalThis.fetch = priorFetch; }
 
   const changedFile = path.join(target, "safe-code-review/SKILL.md");
   const originalContent = readFileSync(changedFile, "utf8");
@@ -131,7 +148,7 @@ try {
   assert.equal(readFileSync(changedFile, "utf8"), originalContent);
   assert.ok(!existsSync(staleResource), "replacement must remove stale resources");
   assert.equal(readFileSync(unselectedFile, "utf8"), "unselected local edit\n");
-  assert.equal(readdirSync(target).length, 34, "replacement must reuse the same Skill directory");
+  assert.equal(readdirSync(target).length, 37, "replacement must reuse the same Skill directory");
 
   writeFileSync(changedFile, "legacy force edit\n");
   const legacyForce = cli(["--skill", "safe-code-review", "--target-dir", target, "--force"]);
@@ -217,4 +234,4 @@ try {
 }
 
 assert.ok(!existsSync(tempRoot), "installer test temp directory was not cleaned");
-console.log("Installer tests passed: Recommended 7/7, Full 34/34, explicit Codex target, ambiguous-target safety, and cleanup.");
+console.log("Installer tests passed: Recommended 7/7, Full 37/37, explicit Codex target, ambiguous-target safety, and cleanup.");

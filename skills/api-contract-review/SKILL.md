@@ -1,27 +1,19 @@
 ---
 name: api-contract-review
-description: "Review a specific REST, GraphQL, RPC, event, SDK, or internal-module contract across server, client, schema, documentation, and tests, classifying breaking, non-breaking, and behavioral changes. Use for API contract compatibility; do not perform a general code review, generic impact analysis, or modify the interface. 审查具体 REST、GraphQL、RPC、事件、SDK 或内部模块契约在服务端、客户端、Schema、文档和测试间的一致性，并分类破坏性、非破坏性和行为变化。用于 API 契约兼容性；不替代普通代码审查或通用影响分析，也不修改接口。"
+description: "Review a specific REST, GraphQL, RPC, event, SDK, or internal-module contract across server, client, schema, documentation, and tests, classifying breaking, non-breaking, and behavioral changes. Use for API contract compatibility; do not perform a general code review, generic impact analysis, or modify the interface. 中文触发：审查 API 契约兼容性与版本化风险"
 ---
 
-# English
+## Permissions
 
-## Permission Contract
-
-These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.
-- Read files: only within authorized scope and this Skill's conditions.
-- Write or modify files: prohibited.
-- Run shell commands: prohibited.
-- Access the network: prohibited.
-- Perform destructive actions: prohibited.
-An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.
+Read: authorized-scope only | Write: prohibited | Shell: prohibited | Network: prohibited | Destructive: prohibited.
+These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.
 
 ## Execution Contract
 
-Default to `fast`; bounded natural-language invocation is allowed.
-Complete one primary task by default. Continue an authorized end-to-end workflow within each Skill's permissions; Router remains recommendation-only. Pause for new material decisions or scope, not authorization already given.
-For authorized multi-stage work, evidence reuse or recovery, read `references/workflow-coordination.en.md`; optionally use `references/workflow-coordination.mjs` and `references/workflows.yaml`. Provide manual handoff when host execution is unavailable.
-For a human-only blocker, give location, action, success signal and resume step; never request secret values or assume completion.
-Validate according to actual risk; security, production, migrations, releases and other high-risk work use `audit`. Read `references/execution-modes.en.md` only when mode selection is unclear.
+Mode: `fast` (bounded implicit invocation allowed). Stay within this Skill's scope and pause for new material decisions or authorization.
+For a human-only blocker, give the location, action, success signal and resume step. Never ask for secret values or assume completion.
+Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
+Use `audit` for high-risk work. Read `references/execution-modes.en.md` when mode selection is unclear.
 
 # API Contract Review
 
@@ -52,53 +44,3 @@ Before editing user files or running test/build/diagnostic commands, read [user 
 5. Versioning, compatibility, and deprecation recommendations
 6. Contract-test validation
 7. Unknowns
-
-# 简体中文
-
-## 权限契约
-
-以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。
-- 读取文件：仅限已授权范围及本 Skill 的条件内。
-- 写入或修改文件：禁止。
-- 执行 Shell 命令：禁止。
-- 访问网络：禁止。
-- 执行破坏性操作：禁止。
-正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。
-
-## 执行契约
-
-默认使用 `fast`；允许边界明确的自然语言隐式调用。
-默认完成一个主任务。用户已授权完整流程时，在各 Skill 权限内连续完成；Router 仍只推荐。新重大决策或超出授权时暂停，不重复索取已有授权。
-仅在已授权多阶段协作、证据复用或恢复时读取 `references/workflow-coordination.zh-CN.md`；按需使用 `references/workflow-coordination.mjs` 和 `references/workflows.yaml`，宿主不支持执行时提供人工交接。
-必须由用户完成的阻塞步骤：给出操作位置、具体动作、成功标志、恢复步骤；不要求粘贴秘密值，不代替用户确认完成。
-按实际风险选择验证；安全、生产、迁移、发布等高风险工作使用 `audit`。模式不明确时才读取 `references/execution-modes.zh-CN.md`。
-
-# API 契约审查
-
-审查一个明确的 API 或模块契约，保持服务端、客户端、Schema、文档、测试和生成 SDK 不变。
-
-## 职责边界
-- 广泛代码质量交给 `safe-code-review`，通用影响交给 `change-impact-analysis`，计划交给 `safe-change-plan`，实施交给 `safe-fix-implementation`。
-- 仅在存在具体契约证据时审查 REST、GraphQL、RPC、事件、SDK 或内部模块契约。
-- 不得无证据推断消费者行为。
-
-## 工作流程
-1. 识别生产方、消费者、版本、路由或操作、Schema、生成客户端、文档和契约测试。
-2. 按适用情况比较方法、路径、字段、类型、必填、默认值、空值、错误、分页、排序、幂等、鉴权、授权、顺序和投递语义。
-3. 对齐服务端、客户端、Schema、文档、示例和测试，并引用准确位置。
-4. 将差异分类为 breaking、non-breaking、behavioral、仅文档或未知。
-5. 说明受影响消费者、迁移与弃用、兼容层、版本化选项和契约测试建议。
-6. 不修改接口，报告证据、影响、严重度、置信度、验证和未知项。
-
-读取[执行边界](references/execution-boundaries.zh-CN.md)。分析、实施或验证代码且检查规则依赖技术栈时，按需读取[语言与运行时选择](references/language-security-boundaries.zh-CN.md)，仅应用相关组件规则。路由、交接和普通文档任务无需加载语言规则。
-
-修改用户文件或运行测试、构建、诊断命令前，读取[用户项目修改与验证安全](references/user-workspace-safety.zh-CN.md)并应用相关章节。只读分析/审查涉及权限与业务不变量、已有数据更新语义、验证隔离或编辑冲突时按需读取，保持本 Skill 自身权限。
-
-# 输出契约
-1. 范围与契约映射
-2. 证据
-3. 差异与变更分类
-4. 发现、严重度、影响、消费者和置信度
-5. 版本化、兼容与弃用建议
-6. 契约测试验证
-7. 未知项

@@ -36,15 +36,14 @@ Use `skill-authoring` when the suitability, neighboring Skills, resource plan, p
 
 ## Standard Skill Structure
 
+Maintain the Skill source and references in English. The installer generates a Chinese copy only when requested. Chinese test prompts exercise routing without requiring a second Skill body.
+
 ```text
 skill-name/
 ├── skill.yaml
 ├── instructions.en.md
-├── instructions.zh-CN.md
 ├── output.en.md
-├── output.zh-CN.md
 ├── examples.en.md
-├── examples.zh-CN.md
 └── tests/
     ├── case-001.en.yaml
     └── case-001.zh-CN.yaml
@@ -58,23 +57,18 @@ skill-name/
 id: example.example-skill
 name:
   en: Example Skill
-  zh-CN: 示例 Skill
 category: example
 visibility: public
 version: 0.1.0
 status: draft
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
   en: A short public-safe description.
-  zh-CN: 一句公开安全的简短说明。
 triggers:
   en:
     - example trigger
-  zh-CN:
-    - 示例触发词
 tool_requirements:
   filesystem: read
   git: none
@@ -93,11 +87,9 @@ output_schema:
 localization:
   en:
     status: complete
-  zh-CN:
-    status: complete
 ```
 
-## `instructions.en.md` and `instructions.zh-CN.md`
+## `instructions.en.md`
 
 Write the workflow the agent should follow.
 
@@ -109,9 +101,7 @@ Include:
 - Evidence requirements
 - What not to do
 
-The Chinese version should be natural Chinese, not a mechanical translation, but it must preserve the same safety and permission rules.
-
-## `output.en.md` and `output.zh-CN.md`
+## `output.en.md`
 
 Define the report or response format.
 
@@ -123,7 +113,7 @@ Good output specs tell the agent:
 - Manual confirmation items
 - Limitations or assumptions
 
-## `examples.en.md` and `examples.zh-CN.md`
+## `examples.en.md`
 
 Examples should be small and public-safe.
 

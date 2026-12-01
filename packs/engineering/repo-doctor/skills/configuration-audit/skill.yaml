@@ -1,21 +1,19 @@
 id: repo.configuration-audit
 name:
-  en: Configuration Audit
-  zh-CN: 配置审计
+  en: "Configuration Audit"
 category: engineering
 visibility: public
 version: 0.1.3
 status: beta
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
-  en: Explicit-invocation audit of configuration sources, precedence, overrides, defaults, validation, drift, dangerous settings, undocumented variables, and credential-commit risk using repository evidence. Do not trigger for one settled config edit, read sensitive values, connect to external environments, or modify configuration.
-  zh-CN: 仅显式调用：基于仓库证据审计配置来源、优先级、覆盖、默认值、校验、漂移、危险设置、未文档化变量和凭据误提交风险。不得因一个已确定配置修改而触发，不读取敏感值、不连接外部环境，也不修改配置。
+  en: "Explicit-invocation audit of configuration sources, precedence, overrides, defaults, validation, drift, dangerous settings, undocumented variables, and credential-commit risk using repository evidence. Do not trigger for one settled config edit, read sensitive values, connect to external environments, or modify configuration."
+summary:
+  zh-CN: 审计配置来源、优先级、漂移和危险默认值
 triggers:
   en: [audit this configuration system, compare environment configuration drift, configuration audit]
-  zh-CN: [审计这个配置系统, 比较环境配置漂移, 配置审计]
 tool_requirements:
   filesystem: read
   git: optional
@@ -35,4 +33,3 @@ execution:
 output_schema: {type: configuration_audit_report}
 localization:
   en: {status: complete}
-  zh-CN: {status: complete}

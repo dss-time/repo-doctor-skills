@@ -20,6 +20,7 @@ import {
   toPosixPath,
   walkFiles,
 } from "./deterministic-files.mjs";
+import { buildTargets } from "./build-skills.mjs";
 import { permissionRiskIssues } from "./skill-metadata.mjs";
 import { changeGuardModules, discoverActivePackSkills } from "./sync-pack-plugin.mjs";
 import { syncRepoDoctorPlugin } from "./sync-repo-doctor-plugin.mjs";
@@ -38,11 +39,8 @@ const warnings = [];
 const requiredCanonicalFiles = [
   "skill.yaml",
   "instructions.en.md",
-  "instructions.zh-CN.md",
   "output.en.md",
-  "output.zh-CN.md",
   "examples.en.md",
-  "examples.zh-CN.md",
   "tests/case-001.en.yaml",
   "tests/case-001.zh-CN.yaml",
 ];
@@ -206,49 +204,11 @@ function auditBugRootCauseContract(skillDir, metadata) {
     "`Unverified`",
     "`Blocked`",
   ]);
-  requireContractFragments(path.join(skillDir, "instructions.zh-CN.md"), "Chinese safety", [
-    "## 安全诊断执行",
-    "### 允许的诊断",
-    "`rg` 或等价代码搜索",
-    "`git status`、`git diff`、`git log` 和 `git show`",
-    "`package.json`、`Makefile`、CI workflow",
-    "最小相关现有测试",
-    "### 禁止的操作",
-    "`rm` 或 `rmdir`",
-    "`git reset`、`git checkout`、`git clean`、`git commit` 或 `git push`",
-    "`npm install`、`pnpm install`、`yarn add`、`pip install`、`go get`",
-    "数据库 migrate、seed、drop 或 truncate",
-    "deploy、publish、release 或 tag",
-    "`sudo`、`chmod` 或 `chown`",
-    "系统代理、VPN、TUN、网络路由、系统服务",
-    "生产环境",
-    "密钥、令牌、凭据值或敏感环境变量",
-    "`curl | sh`",
-    "`kill`、`pkill`、`service restart`",
-    "未知脚本",
-    "shell 重定向、`tee` 或编辑器命令",
-    "生产代码",
-    "### 测试命令门禁",
-    "### 临时产物与工作区完整性",
-    "tracked file Diff",
-    "### 证据状态",
-    "`Observed`",
-    "`Reproduced`",
-    "`Inferred`",
-    "`Unverified`",
-    "`Blocked`",
-  ]);
   requireContractFragments(path.join(skillDir, "output.en.md"), "English output", [
     "Executed diagnostic commands",
     "Command results",
     "`Observed` / `Reproduced` / `Inferred` / `Unverified` / `Blocked`",
     "Unverified and blocked items",
-  ]);
-  requireContractFragments(path.join(skillDir, "output.zh-CN.md"), "Chinese output", [
-    "已执行的诊断命令",
-    "命令结果",
-    "`Observed` / `Reproduced` / `Inferred` / `Unverified` / `Blocked`",
-    "未验证和阻塞项",
   ]);
 }
 
@@ -288,14 +248,13 @@ function auditCanonicalSkill(skillDir, ids, slugs, canonicalNames, packReference
   else slugs.set(slug, skillDir);
   canonicalNames.set(slug, {
     en: metadata.name?.en ?? "",
-    zh: metadata.name?.["zh-CN"] ?? "",
   });
 
   const permissionAudit = permissionRiskIssues(metadata);
   for (const issue of permissionAudit.issues) errors.push(`${owner}: ${issue.message}`);
   if (slug === "bug-root-cause-analysis") auditBugRootCauseContract(skillDir, metadata);
 
-  const instructionFiles = ["instructions.en.md", "instructions.zh-CN.md"]
+  const instructionFiles = ["instructions.en.md", "output.en.md"]
     .map((file) => path.join(skillDir, file))
     .filter(existsSync);
   const referenced = new Set();
@@ -344,12 +303,14 @@ function auditPluginSkill(skillDir, expectedName = null) {
     return;
   }
   const content = readFileSync(skillPath, "utf8");
+  if (expectedName && /\p{Script=Han}/u.test(content.replace(/^---\n[\s\S]*?\n---\n/, ""))) errors.push(`${relative(skillPath)}: published Skill must be in English`);
   const metadata = frontmatter(content);
   if (metadata.keys.join(",") !== "name,description") errors.push(`${relative(skillPath)}: frontmatter must contain only name and description`);
   if (metadata.name !== slug) errors.push(`${relative(skillPath)}: frontmatter name must match folder ${slug}`);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(metadata.name)) errors.push(`${relative(skillPath)}: name must be lowercase hyphen-case`);
   if (content.split(/\r?\n/).length > 500) errors.push(`${relative(skillPath)}: exceeds 500 lines`);
   for (const file of walk(skillDir)) {
+    if (expectedName && file.endsWith(".zh-CN.md")) errors.push(`${relative(file)}: Chinese Skill text is generated at installation`);
     if (forbiddenSkillFiles.has(path.basename(file))) errors.push(`${relative(file)}: redundant Skill documentation is forbidden`);
     checkSensitiveContent(file);
   }
@@ -385,9 +346,10 @@ function auditPluginSkill(skillDir, expectedName = null) {
     if (!displayName) errors.push(`${relative(uiPath)}: missing display_name`);
     if (!shortDescription) errors.push(`${relative(uiPath)}: missing short_description`);
     else if (shortDescription.replace(/^['"]|['"]$/g, "").length > 80) errors.push(`${relative(uiPath)}: short_description exceeds 80 characters`);
-    if (expectedName && (!displayName.includes(expectedName.en) || !/[\u3400-\u9FFF]/u.test(displayName))) {
-      errors.push(`${relative(uiPath)}: display_name must include the canonical English name and a Chinese usage label`);
+    if (expectedName && !displayName.includes(expectedName.en)) {
+      errors.push(`${relative(uiPath)}: display_name must include the canonical English name`);
     }
+    if (expectedName && /\p{Script=Han}/u.test(ui)) errors.push(`${relative(uiPath)}: published interface must be in English`);
     const prompt = ui.match(/^\s*default_prompt:\s*(.+)$/m)?.[1] ?? "";
     if (!prompt.includes(`$${slug}`)) errors.push(`${relative(uiPath)}: default_prompt must mention $${slug}`);
   }
@@ -589,32 +551,21 @@ function auditRcaGeneratedContent() {
   const slug = "bug-root-cause-analysis";
   const canonicalRoot = path.join(root, "packs", "engineering", "repo-doctor", "skills", slug);
   if (!existsSync(canonicalRoot)) return;
-  const sourceByLocale = Object.fromEntries(
-    ["en", "zh-CN"].map((locale) => [
-      locale,
-      [
-        readFileSync(path.join(canonicalRoot, `instructions.${locale}.md`), "utf8").trim(),
-        readFileSync(path.join(canonicalRoot, `output.${locale}.md`), "utf8").trim(),
-      ],
-    ]),
+  const sources = ["instructions.en.md", "output.en.md"].map((filename) =>
+    readFileSync(path.join(canonicalRoot, filename), "utf8").trim(),
   );
   const generated = [
-    ["generic-en", path.join(root, "dist", "generic-en", `${slug}.md`), "en"],
-    ["generic-zh-CN", path.join(root, "dist", "generic-zh-CN", `${slug}.md`), "zh-CN"],
-    ["codex-zh-CN", path.join(root, "dist", "codex-zh-CN", "AGENTS.md"), "zh-CN"],
-    [
-      "claude-code-zh-CN",
-      path.join(root, "dist", "claude-code-zh-CN", ".claude", "skills", slug, "SKILL.md"),
-      "zh-CN",
-    ],
-    ["cursor-zh-CN", path.join(root, "dist", "cursor-zh-CN", ".cursor", "rules", `${slug}.mdc`), "zh-CN"],
-    ["qwen-zh-CN", path.join(root, "dist", "qwen-zh-CN", `${slug}.md`), "zh-CN"],
-    ["kimi-zh-CN", path.join(root, "dist", "kimi-zh-CN", `${slug}.md`), "zh-CN"],
+    ["generic-en", path.join(root, "dist", "generic-en", `${slug}.md`)],
+    ["codex-en", path.join(root, "dist", "codex-en", "AGENTS.md")],
+    ["claude-code-en", path.join(root, "dist", "claude-code-en", ".claude", "skills", slug, "SKILL.md")],
+    ["cursor-en", path.join(root, "dist", "cursor-en", ".cursor", "rules", `${slug}.mdc`)],
+    ["qwen-en", path.join(root, "dist", "qwen-en", `${slug}.md`)],
+    ["kimi-en", path.join(root, "dist", "kimi-en", `${slug}.md`)],
   ];
-  for (const [target, file, locale] of generated) {
+  for (const [target, file] of generated) {
     if (!existsSync(file)) continue;
     const content = readFileSync(file, "utf8");
-    for (const source of sourceByLocale[locale]) {
+    for (const source of sources) {
       const normalized = source.replaceAll("../../references/", "references/");
       if (!content.includes(normalized)) errors.push(`${relative(file)}: RCA canonical/${target} generated content drift`);
     }
@@ -623,32 +574,48 @@ function auditRcaGeneratedContent() {
 
 function auditDist(canonicalSlugs) {
   if (!checkDist) return;
-  const targets = ["generic-en", "generic-zh-CN", "claude-code-zh-CN", "cursor-zh-CN", "qwen-zh-CN", "kimi-zh-CN"];
-  for (const target of targets) {
+  for (const target of buildTargets) {
     const targetRoot = path.join(root, "dist", target);
     if (!existsSync(targetRoot)) {
       errors.push(`dist/${target}: missing generated target`);
       continue;
     }
     for (const slug of canonicalSlugs) {
-      const candidates = target.startsWith("claude-code")
-        ? [path.join(targetRoot, ".claude", "skills", slug, "SKILL.md")]
-        : target.startsWith("cursor")
-          ? [path.join(targetRoot, ".cursor", "rules", `${slug}.mdc`)]
-          : [path.join(targetRoot, `${slug}.md`)];
-      if (!candidates.some(existsSync)) errors.push(`dist/${target}: missing generated skill ${slug}`);
+      const filename = target === "claude-code-en"
+        ? path.join(targetRoot, ".claude", "skills", slug, "SKILL.md")
+        : target === "cursor-en"
+          ? path.join(targetRoot, ".cursor", "rules", `${slug}.mdc`)
+          : target === "codex-en"
+            ? path.join(targetRoot, "skills", slug, "SKILL.md")
+            : path.join(targetRoot, `${slug}.md`);
+      if (!existsSync(filename)) errors.push(`dist/${target}: missing generated skill ${slug}`);
+      else {
+        const content = readFileSync(filename, "utf8");
+        for (const reference of new Set(referencedResources(content))) {
+          if (!existsSync(path.resolve(path.dirname(filename), reference))) {
+            errors.push(`${relative(filename)}: broken resource reference ${reference}`);
+          }
+        }
+      }
+    }
+    for (const filename of walk(targetRoot)) {
+      if (filename.endsWith(".zh-CN.md")) errors.push(`${relative(filename)}: Chinese Skill text is generated at installation`);
+      if (/\.(?:md|mdc)$|agents[/\\]openai\.yaml$/u.test(filename)
+        && /\p{Script=Han}/u.test(readFileSync(filename, "utf8").replace(/^---\n[\s\S]*?\n---\n/, ""))) {
+        errors.push(`${relative(filename)}: published content must be in English`);
+      }
     }
   }
   const canonicalWorkflow = path.join(root, "packs", "engineering", "repo-doctor", "workflows.yaml");
-  for (const target of targets) {
+  for (const target of buildTargets) {
     const generatedWorkflow = path.join(root, "dist", target, "workflows.yaml");
     if (!existsSync(generatedWorkflow)) errors.push("dist/" + target + "/workflows.yaml: missing generated workflow registry");
     else if (!readFileSync(canonicalWorkflow).equals(readFileSync(generatedWorkflow))) {
       errors.push("dist/" + target + "/workflows.yaml: generated workflow registry differs from canonical");
     }
   }
-  const codex = path.join(root, "dist", "codex-zh-CN", "AGENTS.md");
-  if (!existsSync(codex)) errors.push("dist/codex-zh-CN/AGENTS.md: missing generated target");
+  const codex = path.join(root, "dist", "codex-en", "AGENTS.md");
+  if (!existsSync(codex)) errors.push("dist/codex-en/AGENTS.md: missing generated target");
   const chatGptBuilds = [
     {
       plugin: "repo-doctor",
@@ -679,8 +646,8 @@ function auditDist(canonicalSlugs) {
       auditChatGptPackage({ plugin, prefix, displayPrefix, skillPath });
     }
   }
-  if (expectedPackages.length !== 34) {
-    errors.push(`dist/chatgpt-skills: expected 34 plugin-backed packages, found ${expectedPackages.length}`);
+  if (expectedPackages.length !== canonicalSlugs.size) {
+    errors.push(`dist/chatgpt-skills: expected ${canonicalSlugs.size} plugin-backed packages, found ${expectedPackages.length}`);
   }
   const chatGptRoot = path.join(root, "dist", "chatgpt-skills");
   if (existsSync(chatGptRoot)) {

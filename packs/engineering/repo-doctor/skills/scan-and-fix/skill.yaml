@@ -1,0 +1,37 @@
+id: repo.scan-and-fix
+name:
+  en: "Scan and Fix"
+category: engineering
+visibility: public
+version: 0.1.0
+status: beta
+default_locale: en
+supported_locales: [en]
+description:
+  en: "Use when the user asks to scan an existing repository and fix a confirmed issue in one workflow. Do NOT use when the user requests a read-only health report, a known one-file fix without a scan, or a new feature."
+summary:
+  zh-CN: 扫描仓库问题并验证一个范围受限的隔离修复
+triggers:
+  en:
+    - Scan this existing repository, pick the confirmed issue I authorize, and fix and verify it in isolation.
+tool_requirements:
+  filesystem: write
+  git: required
+  shell: required
+  web: none
+permissions:
+  read_files: true
+  write_files: true
+  run_shell_commands: true
+  access_network: false
+  destructive_actions_allowed: false
+risk_level:
+  default: safe_edit
+execution:
+  classification: standard
+  default_mode: standard
+  allow_implicit_invocation: true
+output_schema:
+  type: scan_and_fix_report
+localization:
+  en: {status: complete}

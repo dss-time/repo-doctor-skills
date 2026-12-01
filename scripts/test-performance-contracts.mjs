@@ -65,19 +65,11 @@ assert.ok(explicitOnly.length >= 8, "expected a meaningful explicit-only heavywe
 const router = metadata.get("repo-doctor-router");
 assert.equal(router.execution.allow_implicit_invocation, false, "Router must not add an implicit intermediate step");
 
-for (const locale of ["en", "zh-CN"]) {
-  const reference = path.join(packRoot, "references", `execution-modes.${locale}.md`);
-  assert.ok(existsSync(reference), `missing ${locale} execution-mode reference`);
-  const content = readFileSync(reference, "utf8");
-  for (const required of ["fast", "standard", "audit"]) {
-    assert.ok(content.includes(required), `${path.relative(root, reference)}: missing ${required}`);
-  }
-  assert.ok(
-    locale === "en"
-      ? content.includes("One primary Skill") && content.includes("Simple Request Bypass")
-      : content.includes("单一主 Skill") && content.includes("简单请求快速通道"),
-    `${path.relative(root, reference)}: missing bypass or one-Skill contract`,
-  );
+const reference = path.join(packRoot, "references", "execution-modes.en.md");
+assert.ok(existsSync(reference), "missing English execution-mode reference");
+const content = readFileSync(reference, "utf8");
+for (const required of ["fast", "standard", "audit", "One primary Skill", "Simple Request Bypass"]) {
+  assert.ok(content.includes(required), `${path.relative(root, reference)}: missing ${required}`);
 }
 
 console.log(

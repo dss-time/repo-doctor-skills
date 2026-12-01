@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { renderInstallableSkill } from "./sync-pack-plugin.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { compareNames } from "./deterministic-files.mjs";
@@ -128,3 +130,14 @@ if (errors.length) {
 }
 
 console.log(`Activation contract tests passed for ${cases.length} cases across ${requiredSkills.length} required skills.`);
+
+for (const pack of packRoots) for (const slug of discoverActivePackSkills(pack)) {
+  const rendered = renderInstallableSkill(path.join(pack, 'skills', slug));
+  const [header, body] = rendered.slice(4).split('\n---\n');
+  const description = JSON.parse(header.split('description: ')[1]);
+  assert.ok(description.length < 800, slug + ': concise description budget');
+  assert.match(description, /中文触发：/);
+  assert.doesNotMatch(body, /\p{Script=Han}/u);
+  assert.match(body, /Always reply, ask clarifying questions/);
+  assert.ok(cases.some(c => c.locale === 'zh-CN' && c.kind === 'positive' && c.expected_skill === slug));
+}

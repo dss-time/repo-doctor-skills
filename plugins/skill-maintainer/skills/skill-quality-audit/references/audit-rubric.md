@@ -14,7 +14,7 @@ Score each dimension as Pass, Conditional, Fail, or Not Verified. Do not invent 
 2. Trigger quality and conflict coverage
 3. Workflow executability and output acceptance
 4. Progressive loading and reusable resources
-5. Canonical, bilingual, and cross-platform integrity
+5. Canonical, localized and cross-platform integrity
 6. Safety, privacy, and release integration
 
 ## Evidence standard

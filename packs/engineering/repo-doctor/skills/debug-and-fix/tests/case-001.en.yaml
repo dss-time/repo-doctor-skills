@@ -1,0 +1,5 @@
+input: "Find why this CI job failed, fix the verified cause in a separate worktree, and run a regression check."
+expected:
+  must_include:
+    - Change Guard
+    - PR

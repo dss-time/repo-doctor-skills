@@ -130,4 +130,4 @@ D/E/G 中的专家语义判断使用明确的宿主 fixture，不声称真实模
 
 早期开发阶段的命令和结果见[历史本地验证记录](WORKFLOW_COORDINATION_VALIDATION.md)。当前运行组件的发布证据见 [0.10.0 协调报告](../tests/reports/coordination-release-0.10.0.json)和[发布验证记录](RELEASE_VALIDATION_0.10.0.md)。
 
-Task Context v2 新增当前范围/正文检查、每次导入的恢复核验与具体尝试核验。完整接入以[中文协议](../packs/engineering/repo-doctor/references/workflow-coordination.zh-CN.md)为准；早期 Beta 验收保留在[历史验证记录](WORKFLOW_COORDINATION_BETA_VALIDATION.md)。
+Task Context v2 新增当前范围/正文检查、每次导入的恢复核验与具体尝试核验。完整接入以[英文协议](../packs/engineering/repo-doctor/references/workflow-coordination.en.md)为准；早期 Beta 验收保留在[历史验证记录](WORKFLOW_COORDINATION_BETA_VALIDATION.md)。

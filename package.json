@@ -32,7 +32,6 @@
     "documentation",
     "report-writing",
     "skill-authoring",
-    "bilingual",
     "workflow",
     "developer-tools"
   ],
@@ -42,9 +41,13 @@
   "files": [
     "bin/",
     "scripts/install.mjs",
+    "scripts/translate-skills.mjs",
     "scripts/workspace-cli.mjs",
     "scripts/change-guard.mjs",
     "scripts/change-guard-cli.mjs",
+    "scripts/guard-hooks.mjs",
+    "scripts/guard-hook-launcher.sh",
+    "scripts/guarded-workflow.mjs",
     "scripts/verification-receipt.mjs",
     "scripts/skill-lint.mjs",
     "scripts/state-cli-options.mjs",
@@ -93,7 +96,7 @@
     "docs:check": "node scripts/check-user-docs.mjs",
     "release:check": "node scripts/release-metadata.mjs --check",
     "release:inventory": "node scripts/release-validation-reports.mjs inventory",
-    "release:bilingual": "node scripts/release-validation-reports.mjs bilingual",
+    "release:localization": "node scripts/release-validation-reports.mjs localization",
     "release:artifacts": "node scripts/release-validation-reports.mjs artifacts",
     "release:reports": "node scripts/release-validation-reports.mjs all",
     "release:verify-remote": "node scripts/verify-release-assets.mjs",
@@ -107,7 +110,7 @@
     "test:coordination": "node --test scripts/test-workflow-coordination.mjs scripts/test-coordination-trial-events.mjs scripts/test-coordination-release.mjs && node scripts/audit-workflow-coordination.mjs",
     "eval:security": "node scripts/live-security-eval.mjs",
     "test:multi-agent": "node scripts/test-multi-agent-workflow.mjs",
-    "test:state": "node --test scripts/test-project-state.mjs scripts/test-installation-state.mjs scripts/test-workspace-cli.mjs scripts/test-change-guard.mjs scripts/test-receipt.mjs scripts/test-skill-lint.mjs"
+    "test:state": "node --test scripts/test-project-state.mjs scripts/test-installation-state.mjs scripts/test-workspace-cli.mjs scripts/test-change-guard.mjs scripts/test-receipt.mjs scripts/test-skill-lint.mjs scripts/test-guard-hooks.mjs"
   },
   "engines": {
     "node": ">=18"

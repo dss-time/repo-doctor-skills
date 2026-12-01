@@ -35,7 +35,7 @@ const supplementalUserDocuments = [
 const releaseDocuments = [
   "docs/VERSIONING.md",
   "docs/VERSIONING.zh-CN.md",
-  "docs/RELEASE_NOTES_DRAFT.md",
+  "docs/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md",
   "docs/RELEASE_NOTES_0.3.0.md",
   "docs/RELEASE_NOTES_0.4.0.md",
   "docs/RELEASE_NOTES_0.4.1.md",
@@ -148,7 +148,7 @@ function checkReadmeFirstScreen(relativePath, content) {
       fail(`${relativePath}: first 30 lines contain maintainer term ${term}`);
     }
   }
-  for (const required of ["repo-doctor-router", "npx skills@latest add dss-time/repo-doctor-skills"]) {
+  for (const required of ["debug-and-fix", "npx repo-doctor-skills install"]) {
     if (!firstThirtyLines.toLowerCase().includes(required)) {
       fail(`${relativePath}: first 30 lines are missing ${required}`);
     }
@@ -250,9 +250,9 @@ for (const relativePath of releaseDocuments) {
   checkMachineSpecificContent(relativePath, content);
 }
 
-const rcReleaseNotes = read("docs/RELEASE_NOTES_DRAFT.md");
+const rcReleaseNotes = read("docs/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md");
 for (const term of ["0.3.0-rc.1", "Release Candidate", "Live-model", "UNKNOWN"]) {
-  if (!rcReleaseNotes.includes(term)) fail("docs/RELEASE_NOTES_DRAFT.md: missing preserved RC term " + term);
+  if (!rcReleaseNotes.includes(term)) fail("docs/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md: missing preserved RC term " + term);
 }
 
 const stableReleaseNotes = read("docs/RELEASE_NOTES_0.3.0.md");

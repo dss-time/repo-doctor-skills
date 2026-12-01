@@ -2,93 +2,133 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { discoverActivePackSkills, syncPackPlugin } from "./sync-pack-plugin.mjs";
 
-const uiDescriptions = {
-  "multi-agent-workflow": "按独立任务、依赖与宿主能力自动选择单 Agent 或多 Agent 并安全集成",
-  "feature-implementation": "按已确认规格逐个交付功能切片并完成定向验证",
-  "repo-doctor-router": "分析当前工程状态并推荐现有 Repo Doctor Skill 或安全工作流",
-  "repo-onboarding": "快速理解陌生项目的结构、技术栈、入口、命令与核心模块",
-  "requirements-clarification": "澄清重大需求决策，或将已确认需求整理为可测试规格",
-  "decision-prototype": "用最小可丢弃逻辑或 UI 原型验证一个设计决策",
-  "bug-root-cause-analysis": "复现具体故障并建立从输入到症状的根因证据链",
-  "project-health-check": "全面检查架构、质量、安全、性能、测试和发布风险",
-  "safe-code-review": "审查代码或 PR 并按优先级报告可操作问题",
-  "change-impact-analysis": "修改共享代码前分析依赖、兼容性、风险与测试影响",
-  "safe-change-plan": "将已确认范围拆成原子步骤或可独立验证的交付工作项",
-  "test-gap-analysis": "映射需求或 Diff 到现有测试并排序覆盖缺口",
-  "safe-test-implementation": "按测试先行、修复后回归或特征化模式最小化补充高价值测试",
-  "ci-failure-diagnosis": "定位 CI 首个可信错误并区分代码、环境、权限与 flaky 问题",
-  "documentation-sync": "根据已确认实现同步受影响文档并保持结构与术语一致",
-  "release-readiness-check": "对具体候选版本执行有证据的只读发布门禁检查",
-  "dependency-upgrade-analysis": "分析依赖升级的破坏性变化、生态兼容性与分阶段回滚方案",
-  "api-contract-review": "核对接口各方契约并判定兼容性、行为变化与版本化风险",
-  "database-migration-review": "审查迁移可逆性、数据安全、锁表风险与零停机发布顺序",
-  "dead-code-verification": "以静态与动态证据验证代码可删除性，证据不足时保持保守",
-  "security-focused-review": "基于威胁模型执行安全专项审查并区分漏洞、风险与未知项",
-  "performance-regression-analysis": "基于基线和测量证据定位性能回归并设计验证实验",
-  "architecture-deepening-analysis": "分析接口、调用方与测试摩擦并比较可迁移可回滚的深化方案",
-  "architecture-decision-record": "按仓库约定记录架构选项、决策理由、后果与复审条件",
-  "configuration-audit": "审计配置来源、优先级、环境漂移、危险默认值与凭据风险",
-  "session-handoff": "生成脱敏、可续接的会话状态摘要和下一会话启动指令",
-  "safe-fix-implementation": "一次只实施一个小而安全、可验证的生产代码修复",
-};
-const uiPrompts = {
-  "multi-agent-workflow": "使用 $multi-agent-workflow 按实际任务选择 single 或 multi，复用现有 Skill、保护已有修改并核验集成结果。",
-  "feature-implementation": "使用 $feature-implementation 在已有授权范围内实施已确认功能规格，逐项验证；不提交或发布。",
-  "repo-doctor-router": "使用 $repo-doctor-router 从 canonical 工作流注册表推荐下一 Skill 或 workflow_id，但不要执行推荐。",
-  "repo-onboarding": "使用 $repo-onboarding 帮我理解这个陌生仓库的结构、入口和真实命令。",
-  "requirements-clarification": "使用 $requirements-clarification 根据需求状态选择 clarification 或 specification 阶段，复用已确认决策。",
-  "decision-prototype": "使用 $decision-prototype 以最小非生产原型验证一个逻辑或 UI 决策，不把原型当作正式实现。",
-  "bug-root-cause-analysis": "使用 $bug-root-cause-analysis 复现并定位具体 Bug 根因，不要实施修复。",
-  "project-health-check": "使用 $project-health-check 对这个项目执行广泛健康检查，不要直接修复。",
-  "safe-code-review": "使用 $safe-code-review 审查这些代码改动，不要自动实施修复。",
-  "change-impact-analysis": "使用 $change-impact-analysis 分析这项代码变更会影响什么，不要直接修改文件。",
-  "safe-change-plan": "使用 $safe-change-plan 根据范围选择 atomic-steps 或 work-items 粒度，生成可验证、可回滚计划。",
-  "test-gap-analysis": "使用 $test-gap-analysis 映射现有测试并分析优先级缺口，不要编写测试。",
-  "safe-test-implementation": "使用 $safe-test-implementation 选择 test_first、regression_after_fix 或 characterization 模式补测试，不要修改生产代码。",
-  "ci-failure-diagnosis": "使用 $ci-failure-diagnosis 定位 CI 第一个可信错误，不要实施修复或暴露敏感值。",
-  "documentation-sync": "使用 $documentation-sync 根据已确认变更同步文档，只修改文档。",
-  "release-readiness-check": "使用 $release-readiness-check 检查候选版本并给出门禁结论，不执行发布操作。",
-  "dependency-upgrade-analysis": "使用 $dependency-upgrade-analysis 分析这次依赖升级的兼容性、验证与回滚方案，不修改依赖。",
-  "api-contract-review": "使用 $api-contract-review 审查接口契约变化及兼容性，不修改接口。",
-  "database-migration-review": "使用 $database-migration-review 审查迁移安全性和发布顺序，不执行迁移。",
-  "dead-code-verification": "使用 $dead-code-verification 验证这些代码是否可以安全删除，不删除文件。",
-  "security-focused-review": "使用 $security-focused-review 对指定范围执行安全专项审查，不攻击系统或直接修复。",
-  "performance-regression-analysis": "使用 $performance-regression-analysis 基于基线和测量证据分析性能回归，不直接优化代码。",
-  "architecture-deepening-analysis": "使用 $architecture-deepening-analysis 只读分析架构摩擦并比较迁移方案，不执行重构。",
-  "architecture-decision-record": "使用 $architecture-decision-record 按仓库约定创建或更新 ADR，只修改架构文档。",
-  "configuration-audit": "使用 $configuration-audit 审计配置来源、优先级和漂移，不显示凭据值或修改配置。",
-  "session-handoff": "使用 $session-handoff 生成脱敏会话交接和可复制启动指令，不修改业务代码。",
-  "safe-fix-implementation": "使用 $safe-fix-implementation 安全修复一个已确认问题并完成验证。",
-};
-const uiDisplayNames = {
-  "repo-onboarding": "Repo Onboarding（理解新项目）",
-  "project-health-check": "Project Health Check（项目健康检查）",
-  "safe-code-review": "Safe Code Review（安全审查代码）",
-  "change-impact-analysis": "Change Impact Analysis（改代码看影响）",
-  "decision-prototype": "Decision Prototype（决策原型验证）",
-  "architecture-deepening-analysis": "Architecture Deepening Analysis（架构深化分析）",
-  "safe-fix-implementation": "Safe Fix Implementation（只修一个问题）",
+const interfaces = {
+  "scan-and-fix": {
+    shortDescription: "Scan a repository and verify one scoped, isolated repair.",
+    defaultPrompt: "Use $scan-and-fix to scan this repository and verify an approved repair.",
+  },
+  "debug-and-fix": {
+    shortDescription: "Diagnose a concrete failure and verify an isolated fix.",
+    defaultPrompt: "Use $debug-and-fix to diagnose this failure and run the smallest regression check.",
+  },
+  "review-and-harden": {
+    shortDescription: "Review a diff, fix confirmed findings, and produce a PR receipt.",
+    defaultPrompt: "Use $review-and-harden to review this diff and verify scoped hardening.",
+  },
+  "multi-agent-workflow": {
+    shortDescription: "Choose and coordinate single-agent or multi-agent execution.",
+    defaultPrompt: "Use $multi-agent-workflow. Choose single or multi mode, reuse existing Skills, and verify integration.",
+  },
+  "feature-implementation": {
+    shortDescription: "Deliver and verify approved feature slices.",
+    defaultPrompt: "Use $feature-implementation. Implement the approved feature in verifiable slices within the agreed scope.",
+  },
+  "repo-doctor-router": {
+    shortDescription: "Recommend a Repo Doctor Skill or registered workflow.",
+    defaultPrompt: "Use $repo-doctor-router. Recommend the next Skill or registered workflow without executing it.",
+  },
+  "repo-onboarding": {
+    shortDescription: "Map an unfamiliar repository, its entry points, and commands.",
+    defaultPrompt: "Use $repo-onboarding. Help me understand this repository, its entry points, and how to run it.",
+  },
+  "requirements-clarification": {
+    shortDescription: "Resolve requirements or turn settled decisions into a testable spec.",
+    defaultPrompt: "Use $requirements-clarification. Choose clarification or specification based on what has already been decided.",
+  },
+  "decision-prototype": {
+    shortDescription: "Test a logic or UI decision with a disposable prototype.",
+    defaultPrompt: "Use $decision-prototype. Test this decision with a minimal prototype for evaluation only.",
+  },
+  "bug-root-cause-analysis": {
+    shortDescription: "Reproduce a bug and trace the evidence to its root cause.",
+    defaultPrompt: "Use $bug-root-cause-analysis. Reproduce this bug and identify its root cause without implementing a fix.",
+  },
+  "project-health-check": {
+    shortDescription: "Assess repository health across engineering and release risks.",
+    defaultPrompt: "Use $project-health-check. Assess this repository and report findings with priorities.",
+  },
+  "safe-code-review": {
+    shortDescription: "Review code changes and prioritize actionable findings.",
+    defaultPrompt: "Use $safe-code-review. Review these changes and report actionable findings without editing files.",
+  },
+  "change-impact-analysis": {
+    shortDescription: "Trace dependencies, compatibility, risks, and test impact.",
+    defaultPrompt: "Use $change-impact-analysis. Analyze the impact of this proposed change before any edits.",
+  },
+  "safe-change-plan": {
+    shortDescription: "Plan scoped changes with clear validation and rollback steps.",
+    defaultPrompt: "Use $safe-change-plan. Turn the agreed scope into atomic steps or independently verifiable work items.",
+  },
+  "test-gap-analysis": {
+    shortDescription: "Map behavior to existing tests and prioritize coverage gaps.",
+    defaultPrompt: "Use $test-gap-analysis. Identify and prioritize the coverage gaps in this change without writing tests.",
+  },
+  "safe-test-implementation": {
+    shortDescription: "Add focused tests using the appropriate test mode.",
+    defaultPrompt: "Use $safe-test-implementation. Add focused tests in the appropriate mode while keeping production code intact.",
+  },
+  "ci-failure-diagnosis": {
+    shortDescription: "Find the first credible cause of a CI failure.",
+    defaultPrompt: "Use $ci-failure-diagnosis. Find the first credible CI failure without editing files or exposing secrets.",
+  },
+  "documentation-sync": {
+    shortDescription: "Sync affected documentation with confirmed behavior.",
+    defaultPrompt: "Use $documentation-sync. Update only the documentation affected by this confirmed change.",
+  },
+  "release-readiness-check": {
+    shortDescription: "Assess release readiness with read-only evidence.",
+    defaultPrompt: "Use $release-readiness-check. Assess this release candidate and report a decision without releasing it.",
+  },
+  "dependency-upgrade-analysis": {
+    shortDescription: "Assess breaking changes, compatibility, and rollback options.",
+    defaultPrompt: "Use $dependency-upgrade-analysis. Analyze this dependency upgrade, including validation and rollback, without changing dependencies.",
+  },
+  "api-contract-review": {
+    shortDescription: "Review API contracts and assess compatibility across callers.",
+    defaultPrompt: "Use $api-contract-review. Review compatibility and versioning risks in this API change without editing the API.",
+  },
+  "database-migration-review": {
+    shortDescription: "Review migration safety, reversibility, and rollout order.",
+    defaultPrompt: "Use $database-migration-review. Review this migration and its rollout plan without running it.",
+  },
+  "dead-code-verification": {
+    shortDescription: "Verify whether code is unused using static and runtime evidence.",
+    defaultPrompt: "Use $dead-code-verification. Check whether this code can be removed safely without deleting it.",
+  },
+  "security-focused-review": {
+    shortDescription: "Review scoped security risks and report supporting evidence.",
+    defaultPrompt: "Use $security-focused-review. Review this scope for security risks and report evidence and unknowns.",
+  },
+  "performance-regression-analysis": {
+    shortDescription: "Diagnose a performance regression using measurements.",
+    defaultPrompt: "Use $performance-regression-analysis. Analyze this performance regression and propose a validation experiment.",
+  },
+  "architecture-deepening-analysis": {
+    shortDescription: "Analyze interface friction and compare architecture options.",
+    defaultPrompt: "Use $architecture-deepening-analysis. Compare architecture improvements and migration options without implementing them.",
+  },
+  "architecture-decision-record": {
+    shortDescription: "Record an architecture decision and its consequences.",
+    defaultPrompt: "Use $architecture-decision-record. Create or update the ADR using the repository conventions.",
+  },
+  "configuration-audit": {
+    shortDescription: "Audit configuration sources, precedence, and drift.",
+    defaultPrompt: "Use $configuration-audit. Audit configuration without changing it or exposing credential values.",
+  },
+  "session-handoff": {
+    shortDescription: "Prepare a redacted handoff and a prompt to resume the session.",
+    defaultPrompt: "Use $session-handoff. Summarize this session and provide a redacted resume prompt.",
+  },
+  "safe-fix-implementation": {
+    shortDescription: "Implement and verify one scoped production fix.",
+    defaultPrompt: "Use $safe-fix-implementation. Implement and verify one fix for the confirmed issue.",
+  },
 };
 
 export function syncRepoDoctorPlugin({ root = process.cwd(), pluginRoot, log = true } = {}) {
   const packRoot = path.join(root, "packs", "engineering", "repo-doctor");
   const destination = pluginRoot ?? path.join(root, "plugins", "repo-doctor");
   const skills = discoverActivePackSkills(packRoot);
-  const missingInterfaces = skills.filter((slug) => !uiDescriptions[slug] || !uiPrompts[slug]);
-  if (missingInterfaces.length > 0) {
-    throw new Error(`Missing Repo Doctor UI metadata for: ${missingInterfaces.join(", ")}`);
-  }
-  const interfaces = Object.fromEntries(
-    skills.map((slug) => [
-      slug,
-      {
-        displayName: uiDisplayNames[slug],
-        shortDescription: uiDescriptions[slug],
-        defaultPrompt: uiPrompts[slug],
-      },
-    ]),
-  );
-
   return syncPackPlugin({
     packRoot,
     pluginRoot: destination,

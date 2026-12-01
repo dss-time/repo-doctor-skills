@@ -19,6 +19,9 @@ export const workspaceUsage = [
   "  repo-doctor-skills change check --id ID [--root PATH] [--json]",
   "  repo-doctor-skills change status --id ID [--root PATH] [--json]",
   "  repo-doctor-skills receipt export --id ID [--root PATH] [--format json|markdown | --json] [--out FILE]",
+  "  repo-doctor-skills workflow isolate --id ID --scope PATH [--root PATH] [--snapshot-dirty] [--host codex|claude|cursor] [--verify-command COMMAND]",
+  "  repo-doctor-skills workflow verify --id ID [--root PATH] -- EXECUTABLE [ARG ...]",
+  "  repo-doctor-skills hooks install --host codex|claude|cursor --id ID --scope PATH [--root PATH] [--verify-command COMMAND]",
   "  repo-doctor-skills installations check [--target-dir PATH ...]",
 ].join("\n");
 
@@ -45,7 +48,13 @@ export async function runWorkspaceCli(args, { stdout = process.stdout, stderr = 
       return 0;
     }
     let result;
-    if (group === "project" && ["init", "check", "refresh"].includes(action)) {
+    if (group === "hooks") {
+      const { runGuardHooksCli } = await import("./guard-hooks.mjs");
+      result = runGuardHooksCli(args.slice(1), cwd);
+    } else if (group === "workflow") {
+      const { runGuardedWorkflowCli } = await import("./guarded-workflow.mjs");
+      result = await runGuardedWorkflowCli(args.slice(1), cwd);
+    } else if (group === "project" && ["init", "check", "refresh"].includes(action)) {
       const options = parseOptions(rest, { values: action === "refresh" ? ["--root", "--revision"] : ["--root"], flags: action !== "check" ? ["--apply"] : [] });
       const root = path.resolve(cwd, options["--root"] ?? ".");
       const project = await import("./project-state.mjs");
@@ -98,6 +107,7 @@ export async function runWorkspaceCli(args, { stdout = process.stdout, stderr = 
       });
     } else throw new Error("Unknown command; see --help");
     stdout.write(JSON.stringify(result, null, 2) + "\n");
+    if (group === "workflow" && action === "verify") return result.status === "passed" ? 0 : 1;
     return 0;
   } catch (error) {
     const message = args[0] === "receipt" && error.code

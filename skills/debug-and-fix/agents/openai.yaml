@@ -1,0 +1,6 @@
+interface:
+  display_name: "Debug and Fix"
+  short_description: "Debug and Fix"
+  default_prompt: "Use $debug-and-fix for this task."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,5 @@
+input: "扫描这个存量仓库，修复我确认的问题并独立验证。"
+expected:
+  must_include:
+    - Change Guard
+    - PR

@@ -44,7 +44,7 @@ This entry describes the unpublished candidate.
 ### Changed
 
 - Bundle the same Change Guard runtime in implementation, safe fix, safe test and documentation Skills. Let eligible natural-language tasks invoke a shared pre-edit baseline and final check while keeping focused checks for lower-risk work. Preserve the public CLI and Skill IDs.
-- Record CLI timing and storage samples, packaging checks and outstanding release evidence in the [0.12.0 draft](docs/RELEASE_NOTES_0.12.0_DRAFT.md).
+- Record CLI timing and storage samples, packaging checks and outstanding release evidence in the [0.12.0 draft](docs/RELEASE_NOTES_0.12.0_PRE_RELEASE_HISTORY.md).
 
 ### Documentation
 

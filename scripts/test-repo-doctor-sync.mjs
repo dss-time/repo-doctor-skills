@@ -27,13 +27,6 @@ const originalSkills = [
   "change-impact-analysis",
   "safe-fix-implementation",
 ];
-const expectedDisplayNames = {
-  "repo-onboarding": "Repo Onboarding（理解新项目）",
-  "project-health-check": "Project Health Check（项目健康检查）",
-  "safe-code-review": "Safe Code Review（安全审查代码）",
-  "change-impact-analysis": "Change Impact Analysis（改代码看影响）",
-  "safe-fix-implementation": "Safe Fix Implementation（只修一个问题）",
-};
 const failures = [];
 
 function expect(condition, message) {
@@ -89,7 +82,7 @@ function runRcaContractMutation({ fixtureRoot, file, search, replacement, expect
 }
 
 const canonicalSkills = discoverActivePackSkills(canonicalPack);
-expect(canonicalSkills.length === 27, `Repo Doctor pack should expose 27 active skills, received ${canonicalSkills.length}`);
+expect(canonicalSkills.length === 30, `Repo Doctor pack should expose 30 active skills, received ${canonicalSkills.length}`);
 for (const slug of originalSkills) expect(canonicalSkills.includes(slug), `Repo Doctor pack must include original skill ${slug}`);
 const canonicalRca = parseYamlSubset(readFileSync(path.join(canonicalPack, "skills", rcaSlug, "skill.yaml"), "utf8"));
 expect(canonicalRca.tool_requirements?.filesystem === "read", "RCA must keep filesystem access read-only");
@@ -111,7 +104,7 @@ try {
   expect(JSON.stringify(firstOrder) === JSON.stringify(canonicalSkills), "sync order must match pack.yaml order");
   expect(
     JSON.stringify(sortedDirectoryNames(pluginSkills)) === JSON.stringify([...canonicalSkills].sort(compareNames)),
-    "generated plugin must contain exactly the 27 canonical Repo Doctor skills",
+    "generated plugin must contain exactly the 30 canonical Repo Doctor skills",
   );
 
   for (const slug of originalSkills) {
@@ -120,18 +113,15 @@ try {
     const pluginUi = readFileSync(path.join(pluginSkills, slug, "agents", "openai.yaml"), "utf8");
     expect(pluginSkill.includes(`name: ${slug}`), `${slug} plugin name must come from canonical slug`);
     expect(pluginSkill.includes(metadata.description.en), `${slug} plugin description must include canonical English text`);
-    expect(pluginSkill.includes(metadata.description["zh-CN"]), `${slug} plugin description must include canonical Chinese text`);
-    expect(pluginUi.includes(expectedDisplayNames[slug]), `${slug} must preserve its bilingual UI display name`);
+    expect(pluginUi.includes(`display_name: ${JSON.stringify(metadata.name.en)}`), `${slug} must preserve its UI display name`);
     expect(
       pluginUi.includes(`allow_implicit_invocation: ${metadata.execution.allow_implicit_invocation}`),
       `${slug} plugin implicit-invocation policy must come from canonical execution metadata`,
     );
     expect(pluginSkill.includes("## Execution Contract"), `${slug} plugin must include the English execution contract`);
-    expect(pluginSkill.includes("## 执行契约"), `${slug} plugin must include the Chinese execution contract`);
   }
   const rcaPluginSkill = readFileSync(path.join(pluginSkills, rcaSlug, "SKILL.md"), "utf8");
   expect(rcaPluginSkill.includes("## Safe Diagnostic Execution"), "RCA plugin must include the English shell safety contract");
-  expect(rcaPluginSkill.includes("## 安全诊断执行"), "RCA plugin must include the Chinese shell safety contract");
   expect(
     rcaPluginSkill.includes("`Observed` / `Reproduced` / `Inferred` / `Unverified` / `Blocked`"),
     "RCA plugin must include evidence status labels",
@@ -170,7 +160,6 @@ try {
   const rcaRoot = path.join(fixturePack, "skills", rcaSlug);
   const rcaYaml = path.join(rcaRoot, "skill.yaml");
   const rcaInstructionsEn = path.join(rcaRoot, "instructions.en.md");
-  const rcaInstructionsZh = path.join(rcaRoot, "instructions.zh-CN.md");
   const rcaOutputEn = path.join(rcaRoot, "output.en.md");
   const originalRcaYaml = readFileSync(rcaYaml, "utf8");
   writeFileSync(
@@ -219,13 +208,6 @@ try {
   });
   runRcaContractMutation({
     fixtureRoot: tempRoot,
-    file: rcaInstructionsZh,
-    search: "### 禁止的操作",
-    replacement: "### 受限操作",
-    expectedError: "RCA contract missing Chinese safety fragment: ### 禁止的操作",
-  });
-  runRcaContractMutation({
-    fixtureRoot: tempRoot,
     file: rcaOutputEn,
     search: "Unverified and blocked items",
     replacement: "Remaining items",
@@ -266,4 +248,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("Repo Doctor sync tests passed for 27 skills, RCA permission/safety and equivalent-risk contracts, original-Skill coverage, drift detection, pruning, and idempotence.");
+console.log("Repo Doctor sync tests passed for 30 skills, RCA permission/safety and equivalent-risk contracts, original-Skill coverage, drift detection, pruning, and idempotence.");

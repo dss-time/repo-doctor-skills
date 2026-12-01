@@ -1,27 +1,19 @@
 ---
 name: release-readiness-check
-description: "Explicit-invocation, evidence-backed, read-only release gate for a specific candidate version, returning GO, GO WITH CONDITIONS, or NO-GO after full release checks. Do not trigger for ordinary validation or project health, and never execute release, commit, tag, push, or version changes. 仅显式调用：针对具体候选版本执行有证据的只读发布门禁，完成发布检查后给出 GO、GO WITH CONDITIONS 或 NO-GO。不得因普通验证或项目体检而触发，也不执行发布、提交、tag、push 或版本修改。"
+description: "Explicit-invocation, evidence-backed, read-only release gate for a specific candidate version, returning GO, GO WITH CONDITIONS, or NO-GO after full release checks. Do not trigger for ordinary validation or project health, and never execute release, commit, tag, push, or version changes. Use when one concrete release candidate needs a read-only readiness decision. Do NOT use when the user requests publishing, deployment, or implementation. 中文触发：用只读证据检查候选版本是否具备发布条件"
 ---
 
-# English
+## Permissions
 
-## Permission Contract
-
-These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.
-- Read files: only within authorized scope and this Skill's conditions.
-- Write or modify files: prohibited.
-- Run shell commands: only within authorized scope and this Skill's conditions.
-- Access the network: prohibited.
-- Perform destructive actions: prohibited.
-An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.
+Read: authorized-scope only | Write: prohibited | Shell: authorized-scope only | Network: prohibited | Destructive: prohibited.
+These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.
 
 ## Execution Contract
 
-Default to `standard`; explicit invocation is required.
-Complete one primary task by default. Continue an authorized end-to-end workflow within each Skill's permissions; Router remains recommendation-only. Pause for new material decisions or scope, not authorization already given.
-For authorized multi-stage work, evidence reuse or recovery, read `references/workflow-coordination.en.md`; optionally use `references/workflow-coordination.mjs` and `references/workflows.yaml`. Provide manual handoff when host execution is unavailable.
-For a human-only blocker, give location, action, success signal and resume step; never request secret values or assume completion.
-Validate according to actual risk; security, production, migrations, releases and other high-risk work use `audit`. Read `references/execution-modes.en.md` only when mode selection is unclear.
+Mode: `standard` (explicit invocation only). Stay within this Skill's scope and pause for new material decisions or authorization.
+For a human-only blocker, give the location, action, success signal and resume step. Never ask for secret values or assume completion.
+Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
+Use `audit` for high-risk work. Read `references/execution-modes.en.md` when mode selection is unclear.
 
 # Release Readiness Check
 
@@ -70,71 +62,3 @@ Before editing user files or running test/build/diagnostic commands, read [user 
 9. Next steps
 
 List unrun checks explicitly. Do not perform release actions.
-
-# 简体中文
-
-## 权限契约
-
-以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。
-- 读取文件：仅限已授权范围及本 Skill 的条件内。
-- 写入或修改文件：禁止。
-- 执行 Shell 命令：仅限已授权范围及本 Skill 的条件内。
-- 访问网络：禁止。
-- 执行破坏性操作：禁止。
-正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。
-
-## 执行契约
-
-默认使用 `standard`；仅允许用户显式调用。
-默认完成一个主任务。用户已授权完整流程时，在各 Skill 权限内连续完成；Router 仍只推荐。新重大决策或超出授权时暂停，不重复索取已有授权。
-仅在已授权多阶段协作、证据复用或恢复时读取 `references/workflow-coordination.zh-CN.md`；按需使用 `references/workflow-coordination.mjs` 和 `references/workflows.yaml`，宿主不支持执行时提供人工交接。
-必须由用户完成的阻塞步骤：给出操作位置、具体动作、成功标志、恢复步骤；不要求粘贴秘密值，不代替用户确认完成。
-按实际风险选择验证；安全、生产、迁移、发布等高风险工作使用 `audit`。模式不明确时才读取 `references/execution-modes.zh-CN.md`。
-
-# 发布就绪检查
-
-评估具体候选版本，并给出有证据的 `GO`、`GO WITH CONDITIONS` 或 `NO-GO`。保持只读。
-请求明确列出要运行的本地门禁时，先从最近的清单解析仓库命令，在扩展审计前预检并执行这组有限门禁并记录每项状态，然后继续只读评估。
-请求要求运行完整本地测试、类型检查或构建门禁时，必须执行清单中对应的完整包管理器脚本。执行前检查脚本实现、包管理器生命周期钩子及间接调用命令的副作用。确认属于已授权的本地验证范围后，完整执行所要求的脚本；只读取脚本、运行更窄命令或推测结果都不算完成门禁。命令包含部署、发布、迁移、不安全删除、生产访问或未知副作用时，将该门禁标为 `Blocked` 并说明边界，继续其他独立且安全的门禁。不得静默替换或修改被阻塞的脚本。
-
-## 职责边界
-
-- 仅允许清理本次运行在隔离临时目录创建、归属和解析后路径均已核验且不存在符号链接越界的可丢弃产物。保留已有文件、用户数据和不明路径；无法确认时阻塞清理。本例外不授权一般删除。
-
-- 需要版本、分支、commit、候选 tag、构建产物或明确变更范围等发布对象；广泛仓库诊断交给 `project-health-check`。
-- 不发布、不部署、不提交、不打 tag、不 push、不修改版本或文件，也不得在阻塞项未解决时批准发布。
-- Shell 权限仅用于用户已授权、经预检的仓库本地验证及其可丢弃生成物；仍禁止修改源文件/配置、联网、任意命令和发布动作。
-- 只使用仓库提供的验证命令和真实结果；未运行项必须标明并解释原因。
-- 用户明确授权一组有限且相互独立的本地门禁时，即使前一项失败，也要执行全部列明门禁；只有后续门禁依赖失败项或继续执行不安全时才停止。
-- 扫描证据时不得暴露密钥或私有数据。
-- 没有可复现证据的笼统 checklist 不足以支持结论。
-
-## 工作流程
-
-1. 明确发布对象、目标环境、变更范围、包含产物和比较基线。
-2. 检查工作区状态、版本一致性、变更范围、依赖锁文件、生成物、未跟踪或临时文件。
-3. 识别仓库提供的测试、构建、lint、typecheck、schema、打包和发布验证命令；执行用户明确要求并授权的每一项门禁，读取脚本不能替代执行；记录真实结果或“未运行”。
-4. 检查 API、数据库、配置、权限、运行时和平台兼容性，以及迁移顺序、回滚可行性和适用的前后向兼容。
-5. 根据实际变更检查文档、CHANGELOG、发布说明、弃用、迁移指南和用户/运维通知。
-6. 扫描疑似密钥、私有数据、调试代码、禁用检查、临时文件、机器绝对路径和异常生成物，但不展示敏感值。
-7. 将发现分类为阻塞项、发布前条件、建议或发布后观察项；附证据及可用的负责人/动作。
-8. 评估回滚准备、可观察性、监控信号以及停止或回滚阈值。
-9. 只给一个结论：`GO`、`GO WITH CONDITIONS` 或 `NO-GO`，条件和下一步必须关联证据。
-
-读取[执行边界](references/execution-boundaries.zh-CN.md)。分析、实施或验证代码且检查规则依赖技术栈时，按需读取[语言与运行时选择](references/language-security-boundaries.zh-CN.md)，仅应用相关组件规则。路由、交接和普通文档任务无需加载语言规则。
-
-修改用户文件或运行测试、构建、诊断命令前，读取[用户项目修改与验证安全](references/user-workspace-safety.zh-CN.md)并应用相关章节。只读分析/审查涉及权限与业务不变量、已有数据更新语义、验证隔离或编辑冲突时按需读取，保持本 Skill 自身权限。
-
-# 输出契约
-
-1. 发布对象与基线
-2. 检查范围与证据来源
-3. 通过项及命令或文件证据
-4. 阻塞项
-5. 条件项与发布前动作
-6. 风险与发布后观察项
-7. 回滚准备与阈值
-8. 最终结论：GO、GO WITH CONDITIONS 或 NO-GO
-9. 下一步
-
-明确列出未运行检查，不执行发布动作。

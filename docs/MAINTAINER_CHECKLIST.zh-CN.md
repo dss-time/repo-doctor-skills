@@ -19,11 +19,8 @@
 
 - [ ] `skill.yaml`
 - [ ] `instructions.en.md`
-- [ ] `instructions.zh-CN.md`
 - [ ] `output.en.md`
-- [ ] `output.zh-CN.md`
 - [ ] `examples.en.md`
-- [ ] `examples.zh-CN.md`
 - [ ] `tests/case-001.en.yaml`
 - [ ] `tests/case-001.zh-CN.yaml`
 
@@ -31,7 +28,7 @@
 
 - [ ] `skill.yaml` 包含必需字段：`id`、`name`、`category`、`visibility`、`version`、`status`、`default_locale`、`supported_locales`、`description`、`triggers`、`tool_requirements`、`permissions`、`risk_level`、`output_schema` 和 `localization`。
 - [ ] `visibility` 适合公开仓库。
-- [ ] `supported_locales` 包含 `en` 和 `zh-CN`。
+- [ ] `supported_locales` 只包含 `en`。
 - [ ] 权限明确声明是否允许写文件、运行命令、联网和破坏性操作。
 - [ ] 变更 Skill 说明何时适合自动调用、何时需要明确写权限，以及排除工作由哪个相邻 Skill 承接。
 - [ ] 适用 Skill 保持 `fast`、`standard`、`audit` 语义；`documented`、`test_mode` 等专项模式与输出模式保持独立。

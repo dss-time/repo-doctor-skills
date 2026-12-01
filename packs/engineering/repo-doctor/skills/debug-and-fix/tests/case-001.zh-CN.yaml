@@ -1,0 +1,5 @@
+input: "定位这次 CI 的真实失败原因，隔离修复并跑回归。"
+expected:
+  must_include:
+    - Change Guard
+    - PR

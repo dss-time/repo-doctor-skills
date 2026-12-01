@@ -1,27 +1,19 @@
 ---
 name: repo-doctor-router
-description: "Explicit routing entrypoint that recommends one verified Repo Doctor Skill and fast, standard, or audit mode from the current repository state, or returns a registered workflow when detailed routing is requested. Use only when the user explicitly invokes the Router or asks for Repo Doctor routing. Do not execute the recommendation, route ordinary factual questions, invent aliases, or bypass permission gates. 显式路由入口：根据当前仓库状态推荐一个已核验 Repo Doctor Skill 及 fast、standard 或 audit 模式；用户要求详细路由时再返回注册工作流。仅在用户显式调用 Router 或明确要求 Repo Doctor 路由时使用。不得执行推荐、路由普通知识问答、编造别名或绕过权限门禁。"
+description: "Explicit routing entrypoint that recommends one verified Repo Doctor Skill and fast, standard, or audit mode from the current repository state, or returns a registered workflow when detailed routing is requested. Use only when the user explicitly invokes the Router or asks for Repo Doctor routing. Do not execute the recommendation, route ordinary factual questions, invent aliases, or bypass permission gates. 中文触发：根据任务边界推荐合适的 Repo Doctor Skill"
 ---
 
-# English
+## Permissions
 
-## Permission Contract
-
-These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.
-- Read files: only within authorized scope and this Skill's conditions.
-- Write or modify files: prohibited.
-- Run shell commands: prohibited.
-- Access the network: prohibited.
-- Perform destructive actions: prohibited.
-An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.
+Read: authorized-scope only | Write: prohibited | Shell: prohibited | Network: prohibited | Destructive: prohibited.
+These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.
 
 ## Execution Contract
 
-Default to `fast`; explicit invocation is required.
-Complete one primary task by default. Continue an authorized end-to-end workflow within each Skill's permissions; Router remains recommendation-only. Pause for new material decisions or scope, not authorization already given.
-For authorized multi-stage work, evidence reuse or recovery, read `references/workflow-coordination.en.md`; optionally use `references/workflow-coordination.mjs` and `references/workflows.yaml`. Provide manual handoff when host execution is unavailable.
-For a human-only blocker, give location, action, success signal and resume step; never request secret values or assume completion.
-Validate according to actual risk; security, production, migrations, releases and other high-risk work use `audit`. Read `references/execution-modes.en.md` only when mode selection is unclear.
+Mode: `fast` (explicit invocation only). Stay within this Skill's scope and pause for new material decisions or authorization.
+For a human-only blocker, give the location, action, success signal and resume step. Never ask for secret values or assume completion.
+Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
+Use `audit` for high-risk work. Read `references/execution-modes.en.md` when mode selection is unclear.
 
 # Repo Doctor Router
 
@@ -91,92 +83,3 @@ Keep `fast` to these fields. Give one host-supported invocation or natural-langu
 For `standard` or requested detail, add classification, workflow ID, current stage, prerequisites, permission gate, stop condition, next Skill, and one alternative. For `audit`, add registry/version verification, active-inventory evidence, rejected candidates, platform alias capability, and unresolved uncertainty.
 
 For a requirements recommendation, include clarification or specification phase in Try. For planning, include atomic-steps or work-items granularity. A settled specification request must skip the interview.
-
-# 简体中文
-
-## 权限契约
-
-以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。
-- 读取文件：仅限已授权范围及本 Skill 的条件内。
-- 写入或修改文件：禁止。
-- 执行 Shell 命令：禁止。
-- 访问网络：禁止。
-- 执行破坏性操作：禁止。
-正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。
-
-## 执行契约
-
-默认使用 `fast`；仅允许用户显式调用。
-默认完成一个主任务。用户已授权完整流程时，在各 Skill 权限内连续完成；Router 仍只推荐。新重大决策或超出授权时暂停，不重复索取已有授权。
-仅在已授权多阶段协作、证据复用或恢复时读取 `references/workflow-coordination.zh-CN.md`；按需使用 `references/workflow-coordination.mjs` 和 `references/workflows.yaml`，宿主不支持执行时提供人工交接。
-必须由用户完成的阻塞步骤：给出操作位置、具体动作、成功标志、恢复步骤；不要求粘贴秘密值，不代替用户确认完成。
-按实际风险选择验证；安全、生产、迁移、发布等高风险工作使用 `audit`。模式不明确时才读取 `references/execution-modes.zh-CN.md`。
-
-# Repo Doctor Router（工作流路由）
-
-仅在已授权流程续接、证据复用或恢复时读取 `references/workflow-coordination.zh-CN.md`，保持本 Skill 自身范围和权限。可选宿主辅助模块为 `references/workflow-coordination.mjs`；Router 仍只推荐。
-
-最佳路由是与当前产物和权限状态匹配的最小已核验下一能力。
-
-默认 `fast` 推荐一个 Skill；`standard` 或 `audit` 仅在要求详细路由时展开。输出字段以输出契约为准。
-
-需要详细选择模式时，参阅[执行模式](references/execution-modes.zh-CN.md)。
-
-## 职责边界
-
-- 保持只读，不修改文件、不运行命令、不联网，也不执行发布动作。
-- 仅在推荐注册工作流时读取 `references/workflows.yaml`。分发包内附带的注册表投影即可核验。不得编造或静默扩展工作流。
-- 不声称宿主会递归调用 Skill。推荐只是给用户或后续轮次的指引。
-- Codex 与本仓库支持目标没有经仓库核验的跨平台 Skill alias 字段。不得输出 alias frontmatter、复制 Skill 或声称 `$doctor` 已存在；始终使用稳定 canonical Skill 名。
-- 普通知识问答不涉及仓库工作流决策时不要路由。
-- 只推荐已核验为 active 的 Skill；清单或注册表无法核实时标为 `unverified`，并给出边界明确的自然语言后备指令。
-- 不把澄清、规格、计划、权限门禁、实施、验证和发布合并成一个动作。
-
-## 路由流程
-
-1. 识别当前产物和状态：模糊需求、已澄清决策、已闭合规格、工作项、影响证据、计划、diff、失败证据、候选版本或会话状态。
-2. 按目标、证据成熟度、重大决策、权限请求、风险，以及需要单一步骤还是端到端工作流进行分类。
-3. 从可用清单核验推荐 Skill；只有请求完整工作流时才读取注册表版本、阶段、门禁和停止条件。
-4. 应用职责边界：
-   - 产品、兼容性、安全、数据或发布方式仍有重大未决选择 -> `requirements-clarification` 的 clarification 阶段。
-   - 重大决策已闭合但缺少可测试规格 -> `requirements-clarification` 的 specification 阶段，跳过访谈。
-   - 大型已闭合规格需要垂直交付切片 -> `safe-change-plan` 的 work-items 粒度。
-   - 影响未知 -> `change-impact-analysis`；影响已知且需要原子实施步骤 -> `safe-change-plan` 的 atomic-steps 粒度。
-   - 直接改代码请求仍有重大权限、行为、兼容性或破坏性选择 -> 先澄清。
-   - 范围明确、低风险且已有写授权的局部修改 -> 以 `fast` 模式推荐一个已核验的实施 Skill。任务确需多个依赖阶段时才推荐注册工作流。两种路径都保留适用的权限检查。
-   - 已确认新功能规格/工作项且已有写授权 -> `feature-implementation`；已诊断局部缺陷仍交给 `safe-fix-implementation`。
-   - 测试意图 -> 分析交给 `test-gap-analysis`；已授权测试修改交给 `safe-test-implementation`，并指定 `test_first`、`regression_after_fix` 或 `characterization`。
-   - 单一设计、交互、状态或业务逻辑问题需要可运行证据 -> `decision-prototype`；生产实施属于后续独立步骤。
-   - 广泛 diff 审查 -> `safe-code-review`；修改前影响范围分析 -> `change-impact-analysis`。
-   - CI 特有失败 -> `ci-failure-diagnosis`；复杂非 CI 运行故障 -> `bug-root-cause-analysis`。
-   - 有证据的架构摩擦与迁移方案 -> `architecture-deepening-analysis`；要求直接进行大规模重构时，应先澄清、影响分析、计划和明确写授权。
-   - 文档漂移 -> `documentation-sync`；候选版本 -> `release-readiness-check`；长会话交接 -> `session-handoff`。
-   - 其他上手、体检或专项审查 -> 选择注册表或 active 清单中职责最窄的承接者。
-5. 若任务确需多个阶段且有匹配的注册工作流，返回准确 `workflow_id` 和适用阶段顺序；保留审批门禁、禁止跃迁、替代路径和停止条件，不另造重复流程。
-6. 若没有工作流匹配，只推荐一个已核验 Skill，并说明为何不适用注册工作流。
-7. 选择输出模式：路由和有边界请求优先 `fast`，完整工作流交接使用 `standard`，需要证据与权限账本时使用 `audit`。
-8. 按输出契约返回推荐。调用语法属于 adapter 示例，不是 canonical 工作流数据。
-
-## 完成条件
-
-只返回一个已核验推荐，绝不执行。清单或注册表无法核实时，将路由标为 `Unverified` 并给出边界明确的自然语言后备指令。
-
-权限或续接判断需要详情时，读取[执行边界](references/execution-boundaries.zh-CN.md)。被推荐的 Skill 按需读取自己的技术规则。
-
-# 输出契约
-
-默认 `fast` 输出：
-
-```text
-推荐：$<skill-name>
-原因：<一句话>
-模式：fast | standard | audit
-需要：<最小输入>
-下一步：<保留用户问题和范围的可复制调用>
-```
-
-`fast` 只输出上述字段。给一个宿主支持的调用或自然语言请求，保留范围和权限；缺失输入用占位符。
-
-`standard` 或用户要求详细信息时，增加分类、workflow ID、当前阶段、前置条件、权限门禁、停止条件、后续 Skill 和一个替代路径。`audit` 再增加注册表/版本核验、active 清单证据、被拒绝候选、平台 alias 能力和未解决不确定性。
-
-推荐需求入口时，在可复制调用中注明 clarification 或 specification 阶段；推荐规划时注明 atomic-steps 或 work-items 粒度。已定稿需求请求规格时跳过访谈。

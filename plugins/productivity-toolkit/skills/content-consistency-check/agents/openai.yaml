@@ -1,4 +1,4 @@
 interface:
-  display_name: "Content Consistency Check（内容一致性检查）"
-  short_description: "核对多个材料中的术语、数字、日期、版本、链接和结论"
-  default_prompt: "使用 $content-consistency-check 对比这些材料并报告冲突两侧和权威证据状态。"
+  display_name: "Content Consistency Check"
+  short_description: "Compare facts, figures, terms, and links across materials."
+  default_prompt: "Use $content-consistency-check. Compare these materials and report discrepancies with the source evidence."

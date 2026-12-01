@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import {
   copyFileSync,
   existsSync,
@@ -15,6 +16,15 @@ import {
 } from "./deterministic-files.mjs";
 import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
 
+const require = createRequire(import.meta.url);
+export function readSkillMetadata(skillDir) {
+  // Build-time dev dependency; packed installations only copy prepared assets.
+  const yaml = require('yaml');
+  const document = yaml.parseDocument(readFileSync(path.join(skillDir, 'skill.yaml'), 'utf8'), { uniqueKeys: true });
+  if (document.errors.length) throw document.errors[0];
+  return document.toJS();
+}
+
 const activeSkillStatuses = new Set(["draft", "beta", "stable"]);
 const knownSkillStatuses = new Set([...activeSkillStatuses, "deprecated"]);
 export const changeGuardModules = Object.freeze([
@@ -22,87 +32,65 @@ export const changeGuardModules = Object.freeze([
   "project-state.mjs", "state-cli-options.mjs", "workspace-runtime.mjs",
 ]);
 
-function block(yaml, key) {
-  return yaml.match(new RegExp(`^${key}:\\n([\\s\\S]*?)(?=^[a-zA-Z_][a-zA-Z0-9_]*:|\\Z)`, "m"))?.[1] ?? "";
-}
-
-function localized(yaml, key, locale) {
-  return block(yaml, key).match(new RegExp(`^\\s{2}${locale}:\\s*(.+)$`, "m"))?.[1]?.trim() ?? "";
-}
-
 function yamlString(value) {
   return JSON.stringify(value);
 }
 
-export function permissionContract(permissions, locale) {
-  const rules = locale === "zh-CN"
-    ? [
-        ["read_files", "读取文件"],
-        ["write_files", "写入或修改文件"],
-        ["run_shell_commands", "执行 Shell 命令"],
-        ["access_network", "访问网络"],
-        ["destructive_actions_allowed", "执行破坏性操作"],
-      ]
-    : [
-        ["read_files", "Read files"],
-        ["write_files", "Write or modify files"],
-        ["run_shell_commands", "Run shell commands"],
-        ["access_network", "Access the network"],
-        ["destructive_actions_allowed", "Perform destructive actions"],
-      ];
-  const chinese = locale === "zh-CN";
+export function permissionContract(permissions) {
+  const summary = [
+    ["read_files", "Read"],
+    ["write_files", "Write"],
+    ["run_shell_commands", "Shell"],
+    ["access_network", "Network"],
+    ["destructive_actions_allowed", "Destructive"],
+  ].map(([key, label]) => `${label}: ${permissions?.[key] === true ? "authorized-scope only" : "prohibited"}`);
   return [
-    chinese ? "## 权限契约" : "## Permission Contract",
+    "## Permissions",
     "",
-    chinese
-      ? "以下能力边界来自 Skill 元数据，不构成用户授权；允许的能力仍须遵守用户授权范围和正文中更严格的条件。"
-      : "These capability limits come from Skill metadata, not user authorization. Allowed capabilities remain subject to the user's authorized scope and stricter conditions in the instructions.",
-    ...rules.map(([key, label]) => {
-      const allowed = permissions?.[key] === true;
-      return chinese
-        ? `- ${label}：${allowed ? "仅限已授权范围及本 Skill 的条件内" : "禁止"}。`
-        : `- ${label}: ${allowed ? "only within authorized scope and this Skill's conditions" : "prohibited"}.`;
-    }),
-    chinese
-      ? "正文明确规定的隔离临时产物例外仅适用于该例外的全部条件，不扩大为一般写入或删除权限。"
-      : "An explicit exception for isolated temporary artifacts applies only under all of its stated conditions; it does not grant general write or deletion permission.",
+    `${summary.join(" | ")}.`,
+    "These limits do not grant authorization. Follow the user's scope and the stricter Skill instructions, including all conditions on temporary artifact exceptions.",
   ].join("\n");
 }
 
-export function executionContract(execution, locale) {
-  if (!execution) return "";
+export const replyLanguageRule = "Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.";
+
+export function renderInstallableSkill(skillDir) {
+  const metadata = readSkillMetadata(skillDir);
+  const instructions = readFileSync(path.join(skillDir, "instructions.en.md"), "utf8").trim()
+    .replaceAll("../../references/", "references/").replaceAll("../../workflows.yaml", "references/workflows.yaml");
+  const output = readFileSync(path.join(skillDir, "output.en.md"), "utf8").trim();
+  return `---\nname: ${path.basename(skillDir)}\ndescription: ${JSON.stringify(localizedDescription(metadata))}\n---\n\n${permissionContract(metadata.permissions)}\n\n${executionContract(metadata.execution)}\n\n${instructions}\n\n${output}\n`;
+}
+
+export function executionContract(execution) {
+  if (!execution) return "## Execution Contract\n\n" + replyLanguageRule;
   const defaultMode = execution.default_mode;
   const implicit = execution.allow_implicit_invocation;
-  if (locale === "zh-CN") {
-    return [
-      "## 执行契约",
-      "",
-      `默认使用 \`${defaultMode}\`；${implicit ? "允许边界明确的自然语言隐式调用" : "仅允许用户显式调用"}。`,
-      "默认完成一个主任务。用户已授权完整流程时，在各 Skill 权限内连续完成；Router 仍只推荐。新重大决策或超出授权时暂停，不重复索取已有授权。",
-      "仅在已授权多阶段协作、证据复用或恢复时读取 `references/workflow-coordination.zh-CN.md`；按需使用 `references/workflow-coordination.mjs` 和 `references/workflows.yaml`，宿主不支持执行时提供人工交接。",
-      "必须由用户完成的阻塞步骤：给出操作位置、具体动作、成功标志、恢复步骤；不要求粘贴秘密值，不代替用户确认完成。",
-      "按实际风险选择验证；安全、生产、迁移、发布等高风险工作使用 `audit`。模式不明确时才读取 `references/execution-modes.zh-CN.md`。",
-    ].join("\n");
-  }
   return [
     "## Execution Contract",
     "",
-    `Default to \`${defaultMode}\`; ${implicit ? "bounded natural-language invocation is allowed" : "explicit invocation is required"}.`,
-    "Complete one primary task by default. Continue an authorized end-to-end workflow within each Skill's permissions; Router remains recommendation-only. Pause for new material decisions or scope, not authorization already given.",
-    "For authorized multi-stage work, evidence reuse or recovery, read `references/workflow-coordination.en.md`; optionally use `references/workflow-coordination.mjs` and `references/workflows.yaml`. Provide manual handoff when host execution is unavailable.",
-    "For a human-only blocker, give location, action, success signal and resume step; never request secret values or assume completion.",
-    "Validate according to actual risk; security, production, migrations, releases and other high-risk work use `audit`. Read `references/execution-modes.en.md` only when mode selection is unclear.",
+    `Mode: \`${defaultMode}\` (${implicit ? "bounded implicit invocation allowed" : "explicit invocation only"}). Stay within this Skill's scope and pause for new material decisions or authorization.`,
+    "For a human-only blocker, give the location, action, success signal and resume step. Never ask for secret values or assume completion.",
+    replyLanguageRule,
+    "Use `audit` for high-risk work. Read `references/execution-modes.en.md` when mode selection is unclear.",
   ].join("\n");
+}
+
+export function localizedDescription(metadata) {
+  const english = metadata.description?.en ?? "";
+  const chinese = metadata.summary?.["zh-CN"];
+  return chinese ? `${english} 中文触发：${chinese}` : english;
 }
 
 // Ship only referenced Pack resources; each installed Skill remains self-contained.
 export function copyPackReferences(skillDir, destination, workflowDestination = destination) {
   const packRoot = path.dirname(path.dirname(skillDir));
-  const metadata = parseYamlSubset(readFileSync(path.join(skillDir, "skill.yaml"), "utf8"));
-  const instructions = ["en", "zh-CN"].map((locale) =>
-    readFileSync(path.join(skillDir, `instructions.${locale}.md`), "utf8")
-    + executionContract(metadata.execution, locale),
-  ).join("\n");
+  const metadata = readSkillMetadata(skillDir);
+  const instructions = [
+    readFileSync(path.join(skillDir, "instructions.en.md"), "utf8"),
+    readFileSync(path.join(skillDir, "output.en.md"), "utf8"),
+    executionContract(metadata.execution),
+  ].join("\n");
   const references = path.join(packRoot, "references");
   if (existsSync(references)) {
     for (const entry of sortedDirectoryEntries(references)) {
@@ -189,8 +177,7 @@ export function syncPackPlugin({ packRoot, pluginRoot, skills, interfaces, prune
   const plans = orderedSkills.map((slug) => {
     if (!interfaces[slug]) throw new Error(`Missing plugin interface metadata for ${slug}`);
     const source = path.join(packSkills, slug);
-    const metadataSource = readFileSync(path.join(source, "skill.yaml"), "utf8");
-    const metadata = parseYamlSubset(metadataSource);
+    const metadata = readSkillMetadata(source);
     const normalizeReferences = (content) => content.replaceAll("../../references/", "references/").replaceAll("../../workflows.yaml", "references/workflows.yaml");
     return {
       slug,
@@ -199,14 +186,10 @@ export function syncPackPlugin({ packRoot, pluginRoot, skills, interfaces, prune
       execution: metadata.execution,
       permissions: metadata.permissions,
       allowImplicitInvocation: metadata.execution?.allow_implicit_invocation,
-      nameEn: localized(metadataSource, "name", "en"),
-      nameZh: localized(metadataSource, "name", "zh-CN"),
-      descriptionEn: localized(metadataSource, "description", "en"),
-      descriptionZh: localized(metadataSource, "description", "zh-CN"),
+      nameEn: metadata.name.en,
+      descriptionEn: localizedDescription(metadata),
       instructionsEn: normalizeReferences(readFileSync(path.join(source, "instructions.en.md"), "utf8").trim()),
-      instructionsZh: normalizeReferences(readFileSync(path.join(source, "instructions.zh-CN.md"), "utf8").trim()),
       outputEn: readFileSync(path.join(source, "output.en.md"), "utf8").trim(),
-      outputZh: readFileSync(path.join(source, "output.zh-CN.md"), "utf8").trim(),
     };
   });
   mkdirSync(pluginSkills, { recursive: true });
@@ -227,13 +210,9 @@ export function syncPackPlugin({ packRoot, pluginRoot, skills, interfaces, prune
       permissions,
       allowImplicitInvocation,
       nameEn,
-      nameZh,
       descriptionEn,
-      descriptionZh,
       instructionsEn,
-      instructionsZh,
       outputEn,
-      outputZh,
     } = plan;
     const destination = path.join(pluginSkills, slug);
     const agents = path.join(destination, "agents");
@@ -242,13 +221,13 @@ export function syncPackPlugin({ packRoot, pluginRoot, skills, interfaces, prune
 
     writeFileSync(
       path.join(destination, "SKILL.md"),
-      `---\nname: ${slug}\ndescription: ${yamlString(`${descriptionEn} ${descriptionZh}`)}\n---\n\n# ${nameEn}（${nameZh}）\n\nUse the section matching the user's language. 使用与用户输入语言一致的章节。\n\n${permissionContract(permissions, "en")}\n\n${execution ? `${executionContract(execution, "en")}\n\n` : ""}${instructionsEn}\n\n${outputEn}\n\n---\n\n${permissionContract(permissions, "zh-CN")}\n\n${execution ? `${executionContract(execution, "zh-CN")}\n\n` : ""}${instructionsZh}\n\n${outputZh}\n`,
+      renderInstallableSkill(source),
     );
     writeFileSync(
       path.join(agents, "openai.yaml"),
       [
         "interface:",
-        `  display_name: ${yamlString(pluginInterface.displayName ?? `${nameEn}（${nameZh}）`)}`,
+        `  display_name: ${yamlString(pluginInterface.displayName ?? nameEn)}`,
         `  short_description: ${yamlString(pluginInterface.shortDescription)}`,
         `  default_prompt: ${yamlString(pluginInterface.defaultPrompt)}`,
         ...(typeof allowImplicitInvocation === "boolean"
@@ -266,7 +245,11 @@ export function syncPackPlugin({ packRoot, pluginRoot, skills, interfaces, prune
       rmSync(destinationResource, { recursive: true, force: true });
       if (resourceName === "references") copyPackReferences(source, destinationResource);
       else copyDirectoryContents(path.join(packRoot, resourceName), destinationResource);
-      copyDirectoryContents(path.join(source, resourceName), destinationResource);
+      copyDirectoryContents(
+        path.join(source, resourceName),
+        destinationResource,
+        resourceName === "references" ? (name) => !name.endsWith(".zh-CN.md") : undefined,
+      );
     }
     if (log) console.log(`Synced ${path.relative(process.cwd(), destination)}`);
   }

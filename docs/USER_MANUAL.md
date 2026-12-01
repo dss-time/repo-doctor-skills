@@ -1,6 +1,6 @@
 # Repo Doctor User Manual
 
-> Current source: 34 Skills / Repo Doctor 27. GitHub release v0.12.0 includes unified multi-platform installation guidance; npm 0.11.1 supports Recommended 7 and Full 34. [Examples](guides/delivery-examples.md).
+> Current source: 37 Skills / Repo Doctor 30. GitHub release v0.12.0 includes unified multi-platform installation guidance; npm 0.11.1 supports Recommended 7 and Full 34. [Examples](guides/delivery-examples.md).
 
 This manual starts with the shortest supported path for a new Repo Doctor user. Platform packaging and maintainer details are collected in [Advanced Usage](ADVANCED_USAGE.md).
 
@@ -18,16 +18,16 @@ From your project directory:
 npx skills@latest add dss-time/repo-doctor-skills
 ```
 
-Choose the Skills and target agent in the installer. This path exposes all 34 active Skills, installs into the current project by default, and needs no source build. Add `-g` for user-wide use. Install one Skill with `--skill safe-code-review`, or all Skills for Codex with `--skill '*' -a codex`. Use `npx skills@latest check` and `npx skills@latest update` for installed copies; re-run `add` to select newly added Skills.
+Choose the Skills and target agent in the installer. This path exposes all 37 active Skills, installs into the current project by default, and needs no source build. Add `-g` for user-wide use. Install one Skill with `--skill safe-code-review`, or all Skills for Codex with `--skill '*' -a codex`. Use `npx skills@latest check` and `npx skills@latest update` for installed copies; re-run `add` to select newly added Skills.
 
-For the complete Codex engineering plugin (27 Skills):
+For the complete Codex engineering plugin (30 Skills):
 
 ```bash
 codex plugin marketplace add dss-time/repo-doctor-skills
 codex plugin add repo-doctor@repo-doctor-marketplace
 ```
 
-Choose the plugin or copied Skills for the same agent to avoid duplicate discovery. Start a new task after installation. The following preset installer is an alternative when you want a fixed seven-Skill selection or single-language bodies.
+Choose the plugin or copied Skills for the same agent to avoid duplicate discovery. Start a new task after installation. The following preset installer is an alternative when you want a fixed seven-Skill engineering selection.
 
 | Install entry | Default location and scope | Update |
 |---|---|---|
@@ -45,21 +45,21 @@ Run:
 npx repo-doctor-skills install
 ```
 
-This non-interactive installer writes the seven Recommended Skills to the user-wide directory selected by the rules below, verifies every installed `SKILL.md`, and prints `$repo-doctor-router` as the first command. The preset contains `repo-doctor-router`, `requirements-clarification`, `bug-root-cause-analysis`, `safe-fix-implementation`, `safe-test-implementation`, `safe-code-review`, and `decision-prototype`.
+This non-interactive installer writes the seven Recommended Skills to the user-wide directory selected by the rules below, verifies every installed `SKILL.md`, and prints `$debug-and-fix` as the first command. The preset contains `scan-and-fix`, `debug-and-fix`, `review-and-harden`, `bug-root-cause-analysis`, `change-impact-analysis`, `safe-fix-implementation`, and `safe-code-review`.
 
 Use `--agent codex` to choose Codex explicitly. The installer does not identify an Agent merely because a directory exists. With no explicit agent, exactly one configured `CODEX_HOME` or `AGENTS_HOME` is treated as a reliable signal. If both are present, it exits without writing; if neither is present, it safely installs to the shared `~/.agents/skills` location and prints that exact target.
 
-### Full: all 34 active Skills
+### Full: all 37 active Skills
 
 ```bash
 npx repo-doctor-skills install --preset full
 ```
 
-Current source contains 34 active Skills, including 27 in Repo Doctor and 34 across the three plugins. Six PDF, Word, and Excel Skills have been removed. Published npm 0.11.1 Full installs 34 Skills. To install current local source, run `node scripts/install.mjs --preset full`.
+Current source contains 37 active Skills, including 30 in Repo Doctor and 37 across the three plugins. Six PDF, Word, and Excel Skills have been removed. Published npm 0.11.1 Full installs 34 Skills. To install current local source, run `node scripts/install.mjs --preset full`.
 
 ### Individual
 
-Use `npx skills@latest add dss-time/repo-doctor-skills --skill safe-code-review` to install one Skill. For a single-language body, use `npx repo-doctor-skills install --skill safe-code-review --language en`. Resources remain included. Host-specific artifacts are covered in [Advanced Usage](ADVANCED_USAGE.md#6-individual-skill-installation).
+Use `npx skills@latest add dss-time/repo-doctor-skills --skill safe-code-review` to install one Skill. To install the English Skill with the bundled installer, use `npx repo-doctor-skills install --skill safe-code-review`. Resources remain included. Host-specific artifacts are covered in [Advanced Usage](ADVANCED_USAGE.md#6-individual-skill-installation).
 
 ## 2. Try this first
 

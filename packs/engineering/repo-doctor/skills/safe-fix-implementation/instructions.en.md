@@ -4,8 +4,6 @@
 
 With permitted shell and project-local state writes, establish a valid Change Guard baseline or reuse an applicable one. Run `node "<this Skill's absolute directory>/../../references/change-guard-entry.mjs" begin --root "<worktree>" --id <task-id> --scope <authorized-path> --json` using the bundled path relative to this Skill. After the final write, run the same entry with `check --root "<worktree>" --id <task-id> --json` using the same baseline ID. Git status and diff support preflight. If the runtime, permission or a valid baseline is unavailable, use the manual fallback and report Change Guard coverage as unknown. See §4 of [workspace safety](../../references/user-workspace-safety.en.md) for other material risks, reuse, report handling, and fallback. Simple low-risk and read-only work stays focused. Apply its command preflight before tests or builds.
 
-For authorized workflow continuation, evidence reuse or recovery, read `../../references/workflow-coordination.en.md`; preserve this Skill's own scope and permissions.
-
 Use this skill only after a clear diagnosis from a health check, code review, impact analysis, build failure, type error, or test failure.
 A clear, exact, low-risk edit request that names the target and desired result is also sufficiently confirmed; do not require a separate diagnosis or clarification before making that bounded fix.
 

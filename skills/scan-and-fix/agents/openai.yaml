@@ -1,0 +1,6 @@
+interface:
+  display_name: "Scan and Fix"
+  short_description: "Scan and Fix"
+  default_prompt: "Use $scan-and-fix for this task."
+policy:
+  allow_implicit_invocation: true

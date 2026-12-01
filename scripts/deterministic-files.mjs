@@ -28,13 +28,14 @@ export function walkFiles(directory, predicate = () => true, results = []) {
   return results;
 }
 
-export function copyDirectoryContents(sourceDirectory, destinationDirectory) {
+export function copyDirectoryContents(sourceDirectory, destinationDirectory, filter = () => true) {
   if (!existsSync(sourceDirectory)) return;
   mkdirSync(destinationDirectory, { recursive: true });
   for (const entry of sortedDirectoryEntries(sourceDirectory)) {
+    if (!filter(entry.name)) continue;
     const source = path.join(sourceDirectory, entry.name);
     const destination = path.join(destinationDirectory, entry.name);
-    if (entry.isDirectory()) copyDirectoryContents(source, destination);
+    if (entry.isDirectory()) copyDirectoryContents(source, destination, filter);
     else cpSync(source, destination);
   }
 }

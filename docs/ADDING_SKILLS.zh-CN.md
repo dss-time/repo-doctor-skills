@@ -40,15 +40,14 @@ npm run create:skill -- --pack engineering/repo-doctor --name example-skill --id
 
 ## 标准 Skill 结构
 
+Skill 正文和参考资料只维护英文源码。用户显式选择时，安装器生成中文副本。中文测试请求用于验证路由。
+
 ```text
 skill-name/
 ├── skill.yaml
 ├── instructions.en.md
-├── instructions.zh-CN.md
 ├── output.en.md
-├── output.zh-CN.md
 ├── examples.en.md
-├── examples.zh-CN.md
 └── tests/
     ├── case-001.en.yaml
     └── case-001.zh-CN.yaml
@@ -62,23 +61,18 @@ skill-name/
 id: example.example-skill
 name:
   en: Example Skill
-  zh-CN: 示例 Skill
 category: example
 visibility: public
 version: 0.1.0
 status: draft
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
   en: A short public-safe description.
-  zh-CN: 一句公开安全的简短说明。
 triggers:
   en:
     - example trigger
-  zh-CN:
-    - 示例触发词
 tool_requirements:
   filesystem: read
   git: none
@@ -97,11 +91,9 @@ output_schema:
 localization:
   en:
     status: complete
-  zh-CN:
-    status: complete
 ```
 
-## `instructions.en.md` 和 `instructions.zh-CN.md`
+## `instructions.en.md`
 
 这里写 Agent 应该执行的工作流。
 
@@ -113,9 +105,7 @@ localization:
 - 证据要求
 - 不应该做什么
 
-中文应自然，不要机械翻译英文，但必须保持相同的安全规则和权限边界。
-
-## `output.en.md` 和 `output.zh-CN.md`
+## `output.en.md`
 
 这里定义报告或回复格式。
 
@@ -127,7 +117,7 @@ localization:
 - 人工确认项
 - 限制或假设
 
-## `examples.en.md` 和 `examples.zh-CN.md`
+## `examples.en.md`
 
 示例应简短且公开安全。
 
@@ -209,4 +199,4 @@ packs/<category>/<pack-name>/pack.yaml
 
 ## 完整示例
 
-针对目标 Pack 运行脚手架命令，然后替换 `skill.yaml`、双语说明、输出格式、示例和测试中的所有占位内容。只在新 Skill 确实需要时更新 `pack.yaml`、Pack 文档、插件同步、UI 元数据、activation cases 和仓库文档。不得把生成副本当作源文件直接维护。
+针对目标 Pack 运行脚手架命令，然后替换 `skill.yaml`、英文说明、输出格式、示例和测试中的所有占位内容。只在新 Skill 确实需要时更新 `pack.yaml`、Pack 文档、插件同步、UI 元数据、activation cases 和仓库文档。不得把生成副本当作源文件直接维护。

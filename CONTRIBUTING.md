@@ -33,7 +33,7 @@ Rejected examples:
 
 ## Language Policy
 
-Public skills should support both `en` and `zh-CN`. Safety rules, permissions, and risk boundaries must remain consistent across languages.
+Maintain Skill metadata, instructions, output contracts, examples, and references in English. The installer generates Simplified Chinese on demand from the English package. Keep Chinese user documentation and activation fixtures as needed. Do not add a second Skill body or a checked-in translated artifact.
 
 ## Quality Gates
 
