@@ -2,8 +2,6 @@
 
 **Before editing:** Inspect the target and reuse its existing Git context. When the target overlaps a user edit or the work changes a public contract, establish or reuse a baseline before the first write if shell and project-local diagnostic state are permitted. Run `node "<this Skill's absolute directory>/../../references/change-guard-entry.mjs" begin --root "<worktree>" --id <task-id> --scope <authorized-path> --json` using the bundled path relative to this Skill. After the final write, run the same entry with `check --root "<worktree>" --id <task-id> --json`. Use §4 of [workspace safety](../../references/user-workspace-safety.en.md) for other material risks, reuse, report handling, and manual fallback. Simple low-risk and read-only work stays focused. Apply its command preflight before tests or builds.
 
-For authorized workflow continuation, evidence reuse or recovery, read `../../references/workflow-coordination.en.md`; preserve this Skill's own scope and permissions.
-
 Complete one behavior slice with evidence appropriate to its test mode; organize only after green.
 
 Output mode and test_mode are independent. Never switch either silently.

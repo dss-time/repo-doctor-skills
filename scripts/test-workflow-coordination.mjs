@@ -288,7 +288,7 @@ test('Production completion cannot substitute self-reported acceptance for actua
 test('Distribution ships the same standalone coordinator without a pre-existing dist directory', async t => {
   const f = setup(t); const projectRoot = process.cwd();
   cpSync(path.join(projectRoot, 'packs'), path.join(f.root, 'packs'), { recursive: true });
-  for (const target of ['claude-code-zh-CN', 'cursor-zh-CN', 'generic-en']) {
+  for (const target of ['claude-code-en', 'cursor-en', 'generic-en']) {
     const built = spawnSync(process.execPath, [path.join(projectRoot, 'scripts/build-skills.mjs'), '--target', target], { cwd: f.root, encoding: 'utf8' });
     assert.equal(built.status, 0, built.stderr);
   }
@@ -296,10 +296,10 @@ test('Distribution ships the same standalone coordinator without a pre-existing 
   syncRepoDoctorPlugin({ root: f.root, pluginRoot: path.join(f.root, 'plugins/repo-doctor'), log: false });
   const source = readFileSync('packs/engineering/repo-doctor/references/workflow-coordination.mjs');
   for (const file of [
-    'skills/safe-fix-implementation/references/workflow-coordination.mjs',
-    'plugins/repo-doctor/skills/safe-fix-implementation/references/workflow-coordination.mjs',
-    'dist/claude-code-zh-CN/.claude/skills/safe-fix-implementation/references/workflow-coordination.mjs',
-    'dist/cursor-zh-CN/.cursor/rules/references/workflow-coordination.mjs',
+    'skills/repo-doctor-router/references/workflow-coordination.mjs',
+    'plugins/repo-doctor/skills/repo-doctor-router/references/workflow-coordination.mjs',
+    'dist/claude-code-en/.claude/skills/repo-doctor-router/references/workflow-coordination.mjs',
+    'dist/cursor-en/.cursor/rules/references/workflow-coordination.mjs',
     'dist/generic-en/references/workflow-coordination.mjs',
   ]) assert.deepEqual(readFileSync(path.join(f.root, file)), source, file);
 });

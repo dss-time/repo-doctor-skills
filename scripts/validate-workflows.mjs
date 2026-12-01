@@ -221,7 +221,6 @@ export function validateWorkflowRegistry({ root = process.cwd(), checkDocs = tru
   const routerRoot = path.join(root, "packs", "engineering", "repo-doctor", "skills", "repo-doctor-router");
   const routerReferences = new Set([
     ...collectBacktickSlugs(readFileSync(path.join(routerRoot, "instructions.en.md"), "utf8")),
-    ...collectBacktickSlugs(readFileSync(path.join(routerRoot, "instructions.zh-CN.md"), "utf8")),
   ]);
   errors.push(...validateRegistryDocument(registry, {
     schema,

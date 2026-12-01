@@ -1,0 +1,37 @@
+id: repo.review-and-harden
+name:
+  en: "Review and Harden"
+category: engineering
+visibility: public
+version: 0.1.0
+status: beta
+default_locale: en
+supported_locales: [en]
+description:
+  en: "Use when the user asks to review a concrete diff or security boundary and fix verified findings with a PR receipt. Do NOT use when the user asks for read-only review, deployment, speculative hardening, or an unbounded rewrite."
+summary:
+  zh-CN: 审查差异、修复确认问题并生成验证证明
+triggers:
+  en:
+    - Review this diff and harden any confirmed issue inside the scope I approve. Give me a PR receipt.
+tool_requirements:
+  filesystem: write
+  git: required
+  shell: required
+  web: none
+permissions:
+  read_files: true
+  write_files: true
+  run_shell_commands: true
+  access_network: false
+  destructive_actions_allowed: false
+risk_level:
+  default: safe_edit
+execution:
+  classification: standard
+  default_mode: standard
+  allow_implicit_invocation: true
+output_schema:
+  type: review_and_harden_report
+localization:
+  en: {status: complete}

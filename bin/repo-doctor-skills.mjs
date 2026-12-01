@@ -8,7 +8,10 @@ const require = createRequire(import.meta.url);
 const { version } = require("../package.json");
 const args = process.argv.slice(2);
 
-if (args.length === 0 || args.includes("--help")) {
+const separator = args.indexOf("--");
+const cliArgs = separator < 0 ? args : args.slice(0, separator);
+
+if (args.length === 0 || cliArgs.includes("--help")) {
   process.stdout.write([
     "Repo Doctor (repo-doctor-skills)",
     "",
@@ -35,7 +38,7 @@ if (args.length === 0 || args.includes("--help")) {
     "",
   ].join("\n"));
   process.exitCode = 0;
-} else if (args.includes("--version")) {
+} else if (cliArgs.includes("--version")) {
   process.stdout.write(`${version}\n`);
   process.exitCode = 0;
 } else if (args[0] === "install") {
@@ -43,7 +46,7 @@ if (args.length === 0 || args.includes("--help")) {
 } else if (args[0] === "skills") {
   const { runSkillLintCli } = await import("../scripts/skill-lint.mjs");
   process.exitCode = runSkillLintCli(args.slice(1));
-} else if (["project", "task", "change", "receipt", "installations"].includes(args[0])) {
+} else if (["project", "task", "change", "receipt", "installations", "workflow"].includes(args[0])) {
   process.exitCode = await runWorkspaceCli(args);
 } else {
   process.stderr.write(`Unknown command ${JSON.stringify(args[0])}. Run repo-doctor-skills --help.\n`);

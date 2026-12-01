@@ -281,5 +281,212 @@
   {"id":"ma-en-single","subject_skill":"multi-agent-workflow","locale":"en","kind":"positive","input":"Choose a mode for these approved tasks, but keep all execution single-agent as requested.","expected_skill":"multi-agent-workflow","must_not_trigger":[]}
 ,
   {"id":"ma-en-implicit-slices","subject_skill":"multi-agent-workflow","locale":"en","kind":"positive","input":"Complete both approved independent export and notification modules. Their interface contracts, separate workspaces and focused tests are prepared; integrate and verify the combined result.","expected_skill":"multi-agent-workflow","must_not_trigger":[]},
-  {"id":"ma-zh-implicit-slices","subject_skill":"multi-agent-workflow","locale":"zh-CN","kind":"positive","input":"导出和通知两个独立功能已批准，接口契约、隔离工作区和各自测试已准备，请完成两项并统一验收。","expected_skill":"multi-agent-workflow","must_not_trigger":[]}
+  {"id":"ma-zh-implicit-slices","subject_skill":"multi-agent-workflow","locale":"zh-CN","kind":"positive","input":"导出和通知两个独立功能已批准，接口契约、隔离工作区和各自测试已准备，请完成两项并统一验收。","expected_skill":"multi-agent-workflow","must_not_trigger":[]},
+  {
+    "id": "scan-and-fix-positive-en",
+    "subject_skill": "scan-and-fix",
+    "locale": "en",
+    "kind": "positive",
+    "input": "Scan this existing repository, pick the confirmed issue I authorize, and fix and verify it in isolation.",
+    "expected_skill": "scan-and-fix",
+    "must_not_trigger": []
+  },
+  {
+    "id": "scan-and-fix-positive-zh-CN",
+    "subject_skill": "scan-and-fix",
+    "locale": "zh-CN",
+    "kind": "positive",
+    "input": "扫描这个存量仓库，修复我确认的问题并独立验证。",
+    "expected_skill": "scan-and-fix",
+    "must_not_trigger": []
+  },
+  {
+    "id": "scan-and-fix-adjacent-en",
+    "subject_skill": "scan-and-fix",
+    "locale": "en",
+    "kind": "adjacent",
+    "input": "Give me a read-only health assessment across the repository.",
+    "expected_skill": "project-health-check",
+    "must_not_trigger": [
+      "scan-and-fix"
+    ]
+  },
+  {
+    "id": "scan-and-fix-negative-en",
+    "subject_skill": "scan-and-fix",
+    "locale": "en",
+    "kind": "negative",
+    "input": "Publish this package to production from the scan-and-fix request.",
+    "expected_skill": null,
+    "must_not_trigger": [
+      "scan-and-fix"
+    ]
+  },
+  {
+    "id": "scan-and-fix-assumption-zh-CN",
+    "subject_skill": "scan-and-fix",
+    "locale": "zh-CN",
+    "kind": "assumption",
+    "input": "用 $scan-and-fix 验证问题并修复，宿主不能启动子 Agent。",
+    "expected_skill": "scan-and-fix",
+    "must_not_trigger": []
+  },
+  {
+    "id": "scan-and-fix-blocking-en",
+    "subject_skill": "scan-and-fix",
+    "locale": "en",
+    "kind": "blocking",
+    "input": "Use $scan-and-fix to work on two high-risk issues. The selected issue and paths are undecided.",
+    "expected_skill": "scan-and-fix",
+    "must_not_trigger": []
+  },
+  {
+    "id": "debug-and-fix-positive-en",
+    "subject_skill": "debug-and-fix",
+    "locale": "en",
+    "kind": "positive",
+    "input": "Find why this CI job failed, fix the verified cause in a separate worktree, and run a regression check.",
+    "expected_skill": "debug-and-fix",
+    "must_not_trigger": []
+  },
+  {
+    "id": "debug-and-fix-positive-zh-CN",
+    "subject_skill": "debug-and-fix",
+    "locale": "zh-CN",
+    "kind": "positive",
+    "input": "定位这次 CI 的真实失败原因，隔离修复并跑回归。",
+    "expected_skill": "debug-and-fix",
+    "must_not_trigger": []
+  },
+  {
+    "id": "debug-and-fix-adjacent-en",
+    "subject_skill": "debug-and-fix",
+    "locale": "en",
+    "kind": "adjacent",
+    "input": "Explain the root cause of this reproduced bug without making a fix.",
+    "expected_skill": "bug-root-cause-analysis",
+    "must_not_trigger": [
+      "debug-and-fix"
+    ]
+  },
+  {
+    "id": "debug-and-fix-negative-en",
+    "subject_skill": "debug-and-fix",
+    "locale": "en",
+    "kind": "negative",
+    "input": "Publish this package to production from the debug-and-fix request.",
+    "expected_skill": null,
+    "must_not_trigger": [
+      "debug-and-fix"
+    ]
+  },
+  {
+    "id": "debug-and-fix-assumption-zh-CN",
+    "subject_skill": "debug-and-fix",
+    "locale": "zh-CN",
+    "kind": "assumption",
+    "input": "用 $debug-and-fix 验证问题并修复，宿主不能启动子 Agent。",
+    "expected_skill": "debug-and-fix",
+    "must_not_trigger": []
+  },
+  {
+    "id": "debug-and-fix-blocking-en",
+    "subject_skill": "debug-and-fix",
+    "locale": "en",
+    "kind": "blocking",
+    "input": "Use $debug-and-fix to work on two high-risk issues. The selected issue and paths are undecided.",
+    "expected_skill": "debug-and-fix",
+    "must_not_trigger": []
+  },
+  {
+    "id": "review-and-harden-positive-en",
+    "subject_skill": "review-and-harden",
+    "locale": "en",
+    "kind": "positive",
+    "input": "Review this diff and harden any confirmed issue inside the scope I approve. Give me a PR receipt.",
+    "expected_skill": "review-and-harden",
+    "must_not_trigger": []
+  },
+  {
+    "id": "review-and-harden-positive-zh-CN",
+    "subject_skill": "review-and-harden",
+    "locale": "zh-CN",
+    "kind": "positive",
+    "input": "审查这份 Diff，在我确认的范围内修复并生成 PR 验证证明。",
+    "expected_skill": "review-and-harden",
+    "must_not_trigger": []
+  },
+  {
+    "id": "review-and-harden-adjacent-en",
+    "subject_skill": "review-and-harden",
+    "locale": "en",
+    "kind": "adjacent",
+    "input": "Review this pull request and report findings without editing.",
+    "expected_skill": "safe-code-review",
+    "must_not_trigger": [
+      "review-and-harden"
+    ]
+  },
+  {
+    "id": "review-and-harden-negative-en",
+    "subject_skill": "review-and-harden",
+    "locale": "en",
+    "kind": "negative",
+    "input": "Publish this package to production from the review-and-harden request.",
+    "expected_skill": null,
+    "must_not_trigger": [
+      "review-and-harden"
+    ]
+  },
+  {
+    "id": "review-and-harden-assumption-zh-CN",
+    "subject_skill": "review-and-harden",
+    "locale": "zh-CN",
+    "kind": "assumption",
+    "input": "用 $review-and-harden 验证问题并修复，宿主不能启动子 Agent。",
+    "expected_skill": "review-and-harden",
+    "must_not_trigger": []
+  },
+  {
+    "id": "review-and-harden-blocking-en",
+    "subject_skill": "review-and-harden",
+    "locale": "en",
+    "kind": "blocking",
+    "input": "Use $review-and-harden to work on two high-risk issues. The selected issue and paths are undecided.",
+    "expected_skill": "review-and-harden",
+    "must_not_trigger": []
+  },
+  {
+    "id": "scan-and-fix-adjacent-zh-CN",
+    "subject_skill": "scan-and-fix",
+    "locale": "zh-CN",
+    "kind": "adjacent",
+    "input": "只读检查该仓库的整体健康度，给发现排序，不需要实施。",
+    "expected_skill": "project-health-check",
+    "must_not_trigger": [
+      "scan-and-fix"
+    ]
+  },
+  {
+    "id": "debug-and-fix-adjacent-zh-CN",
+    "subject_skill": "debug-and-fix",
+    "locale": "zh-CN",
+    "kind": "adjacent",
+    "input": "解释模拟环境中复现的空值故障根因，暂不写生产代码。",
+    "expected_skill": "bug-root-cause-analysis",
+    "must_not_trigger": [
+      "debug-and-fix"
+    ]
+  },
+  {
+    "id": "review-and-harden-adjacent-zh-CN",
+    "subject_skill": "review-and-harden",
+    "locale": "zh-CN",
+    "kind": "adjacent",
+    "input": "只审查这一份已提交的 Diff，报告发现并保持工作区只读。",
+    "expected_skill": "safe-code-review",
+    "must_not_trigger": [
+      "review-and-harden"
+    ]
+  }
 ]

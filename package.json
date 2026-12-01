@@ -45,6 +45,7 @@
     "scripts/workspace-cli.mjs",
     "scripts/change-guard.mjs",
     "scripts/change-guard-cli.mjs",
+    "scripts/guarded-workflow.mjs",
     "scripts/verification-receipt.mjs",
     "scripts/skill-lint.mjs",
     "scripts/state-cli-options.mjs",
