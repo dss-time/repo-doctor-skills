@@ -16,7 +16,7 @@ Repo Doctor Pack/plugin is 0.11.0. The project retains 41 active Skills, 13 work
 
 ## Validation and limits
 
-The release gate requires current local tests, build/resource and installation checks, the six audited regressions and a fresh isolated Codex trial including an independent read-only core review. See the machine report `tests/reports/coordination-release-0.9.0-beta.1.json` and [candidate validation](WORKFLOW_COORDINATION_BETA_VALIDATION.md) for actual results; a missing or stale report blocks the candidate gate.
+The release gate requires current local tests, build/resource and installation checks, the six audited regressions and a fresh isolated Codex trial including an independent read-only core review. See the machine report `tests/reports/coordination-release-0.9.0-beta.1.json` and [candidate validation](../WORKFLOW_COORDINATION_BETA_VALIDATION.md) for actual results; a missing or stale report blocks the candidate gate.
 
 The live host driver loads the installed Skill before model execution, disables native Shell tools where prohibited, checks recorded tool events, and never accepts a reassurance string as an independent review verdict. It uses serial CLI sessions and synthetic fixtures. This does not certify arbitrary external MCP tools, same-agent automatic orchestration, Claude Code/Cursor native execution, multi-agent scheduling, production systems, or cross-session automatic wakeups.
 

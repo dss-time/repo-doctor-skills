@@ -1,6 +1,6 @@
 # Repo Doctor Skills v0.3.0 Stable Release
 
-> Stable release date: 2026-07-17. This is the authorized non-prerelease for tag `v0.3.0`. All deterministic release gates pass. Live-model routing accuracy remains **UNKNOWN** under the version-scoped maintainer waiver recorded in `docs/RELEASE_PREPARATION_0.3.0.md`.
+> Stable release date: 2026-07-17. This is the authorized non-prerelease for tag `v0.3.0`. All deterministic release gates pass. Live-model routing accuracy remains **UNKNOWN** under the version-scoped maintainer waiver recorded in `docs/releases/RELEASE_PREPARATION_0.3.0.md`.
 
 ## Highlights
 

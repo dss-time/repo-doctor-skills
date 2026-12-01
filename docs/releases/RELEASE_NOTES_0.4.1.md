@@ -37,11 +37,11 @@ Users upgrading from v0.4.0 should refresh or replace the configured marketplace
 
 ## Release evidence
 
-- [Live Codex validation report](../tests/reports/live-codex-skill-validation.md)
-- [Bilingual validation report](../tests/reports/bilingual-skill-validation.md)
-- [Build artifact validation report](../tests/reports/build-artifact-validation.json)
-- [Release Manifest verification](guides/release-asset-selection.md#verify-release-metadata)
-- [SHA256SUMS verification](guides/release-asset-selection.md#verify-release-metadata)
-- [Release Asset Selection Guide](guides/release-asset-selection.md)
+- [Live Codex validation report](../../tests/reports/live-codex-skill-validation.md)
+- [Bilingual validation report](../../tests/reports/bilingual-skill-validation.md)
+- [Build artifact validation report](../../tests/reports/build-artifact-validation.json)
+- [Release Manifest verification](../guides/release-asset-selection.md#verify-release-metadata)
+- [SHA256SUMS verification](../guides/release-asset-selection.md#verify-release-metadata)
+- [Release Asset Selection Guide](../guides/release-asset-selection.md)
 
 The Release Manifest and `SHA256SUMS-v0.4.1.txt` are formal GitHub Release assets generated from the final tagged content. They are intentionally not represented by machine-local paths or pre-release placeholders in the repository.

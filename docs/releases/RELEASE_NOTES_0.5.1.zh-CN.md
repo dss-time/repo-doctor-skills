@@ -51,7 +51,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.5.1
 
 只有明确测试开发内容时才使用 `--ref main`。刷新或替换 marketplace source 后，按宿主要求重新安装或刷新所选插件，并开启新任务重新发现 Skill。
 
-独立 ChatGPT Skill 用户应下载对应 `*-v0.5.1.zip`，使用 `SHA256SUMS-v0.5.1.txt` 验证后再替换旧上传包。参见[发布资产选择指南](guides/release-asset-selection.zh-CN.md)。
+独立 ChatGPT Skill 用户应下载对应 `*-v0.5.1.zip`，使用 `SHA256SUMS-v0.5.1.txt` 验证后再替换旧上传包。参见[发布资产选择指南](../guides/release-asset-selection.zh-CN.md)。
 
 ## 发布资产与验证
 

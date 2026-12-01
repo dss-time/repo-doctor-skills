@@ -37,11 +37,11 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 
 ## 发布证据
 
-- [Live Codex 验证报告](../tests/reports/live-codex-skill-validation.md)
-- [双语验证报告](../tests/reports/bilingual-skill-validation.md)
-- [构建产物验证报告](../tests/reports/build-artifact-validation.json)
-- [Release Manifest 校验说明](guides/release-asset-selection.zh-CN.md#verify-release-metadata)
-- [SHA256SUMS 校验说明](guides/release-asset-selection.zh-CN.md#verify-release-metadata)
-- [Release 资产选择指南](guides/release-asset-selection.zh-CN.md)
+- [Live Codex 验证报告](../../tests/reports/live-codex-skill-validation.md)
+- [双语验证报告](../../tests/reports/bilingual-skill-validation.md)
+- [构建产物验证报告](../../tests/reports/build-artifact-validation.json)
+- [Release Manifest 校验说明](../guides/release-asset-selection.zh-CN.md#verify-release-metadata)
+- [SHA256SUMS 校验说明](../guides/release-asset-selection.zh-CN.md#verify-release-metadata)
+- [Release 资产选择指南](../guides/release-asset-selection.zh-CN.md)
 
 Release Manifest 和 `SHA256SUMS-v0.4.1.txt` 会从最终 tag 内容生成并作为正式 GitHub Release 资产上传；仓库文档不会用本机路径或发布前占位文件冒充这些证据。

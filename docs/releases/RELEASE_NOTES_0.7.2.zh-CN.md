@@ -27,4 +27,4 @@ codex plugin add repo-doctor@repo-doctor-marketplace
 
 ## 明确授权的评测例外
 
-维护者明确要求“跳过317 次真实模型评测发布正式版本”。本次仅对 v0.7.2 豁免该项评测，状态保持 UNKNOWN，不声称 PASS；其他发布检查保持不变。Skill 正文与 v0.7.2-rc.1 相同。详见[版本限定例外记录](https://github.com/dss-time/repo-doctor-skills/blob/v0.7.2/docs/RELEASE_WAIVER_0.7.2.md)。
+维护者明确要求“跳过317 次真实模型评测发布正式版本”。本次仅对 v0.7.2 豁免该项评测，状态保持 UNKNOWN，不声称 PASS；其他发布检查保持不变。Skill 正文与 v0.7.2-rc.1 相同。详见[版本限定例外记录](https://github.com/dss-time/repo-doctor-skills/blob/v0.7.2/docs/releases/RELEASE_WAIVER_0.7.2.md)。

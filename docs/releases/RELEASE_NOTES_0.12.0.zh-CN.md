@@ -9,4 +9,4 @@
 - npm CLI 使用项目版本 0.12.0。工程 Pack 与 Codex 插件采用独立版本 0.14.0。隔离本地试用不产生公开版本或标签。
 - 六个 Agent 已有安装验证。Codex 已观测宿主自动调用和报告处理，其他宿主的实际执行仍未验证。Guard 报告基于 Git 可见变化，业务仍需实际测试。
 
-[安装和升级](AGENT_COMPATIBILITY.zh-CN.md) · [使用案例](guides/repo-doctor-scenarios.zh-CN.md) · [Benchmark](TESTING_AND_EVALUATION.zh-CN.md)
+[安装和升级](../AGENT_COMPATIBILITY.zh-CN.md) · [使用案例](../guides/repo-doctor-scenarios.zh-CN.md) · [Benchmark](../TESTING_AND_EVALUATION.zh-CN.md)

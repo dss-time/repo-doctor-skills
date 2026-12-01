@@ -51,7 +51,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.5.1
 
 Use `--ref main` only for deliberate development testing. Refresh or replace the marketplace source, reinstall or refresh the selected plugin as required by the host, and start a new task for fresh Skill discovery.
 
-Standalone ChatGPT Skill users should download the matching `*-v0.5.1.zip`, verify it against `SHA256SUMS-v0.5.1.txt`, and then replace the prior upload. See the [Release Asset Selection Guide](guides/release-asset-selection.md).
+Standalone ChatGPT Skill users should download the matching `*-v0.5.1.zip`, verify it against `SHA256SUMS-v0.5.1.txt`, and then replace the prior upload. See the [Release Asset Selection Guide](../guides/release-asset-selection.md).
 
 ## Release assets and verification
 

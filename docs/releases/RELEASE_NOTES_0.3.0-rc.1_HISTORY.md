@@ -75,4 +75,4 @@ Existing public Skill slugs remain available. Refresh generated outputs or reins
 4. Start uncertain repository work with `repo-doctor-router`.
 5. Review requirements, testing, and response-only work-item boundary changes before reusing automated workflows.
 
-Pack, plugin, and individual Skill versions remain independently managed according to [Versioning and Lifecycle Policy](VERSIONING.md). Historical tags and the `v0.2.0` prerelease remain unchanged.
+Pack, plugin, and individual Skill versions remain independently managed according to [Versioning and Lifecycle Policy](../VERSIONING.md). Historical tags and the `v0.2.0` prerelease remain unchanged.

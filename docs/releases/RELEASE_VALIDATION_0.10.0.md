@@ -31,3 +31,7 @@ npm authentication was rechecked successfully on 2026-11-06 as beideng000001. Au
 ## Limits
 
 Evidence covers source analysis, actual isolated synthetic fixtures and the recorded model behavior. Production systems, real backend/hardware integration, every client/framework, and universal tool-response prompt-injection resistance remain outside this run. Skill instructions complement host sandbox and authorization controls.
+
+## Raw-log retention update
+
+The historical `attempts.tar.gz` archive is no longer in the current tree. Its original checksum and byte count are recorded in [the pruning manifest](../../tests/reports/pruned-raw-log-manifest.json); the original archive and its extraction manifest remain recoverable from the source commit recorded there. No Release Assets upload has been performed. See [the retention policy](../../tests/reports/README.md). Accepted verification summaries remain unchanged.

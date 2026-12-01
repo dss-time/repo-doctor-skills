@@ -9,4 +9,4 @@ The target is a stable release. The public release remains at v0.11.1 pending ca
 - The npm CLI uses project version 0.12.0. The engineering Pack and Codex plugin use their own version, 0.14.0. The isolated local preview does not set a public version or a release tag.
 - Six Agent installation routes have installer evidence. Native automatic invocation and report handling have been observed in Codex. Other hosts still need native verification. Guard reports are advisory and Git-visible. Focused business checks remain necessary.
 
-[Install and upgrade](AGENT_COMPATIBILITY.md) · [User examples](guides/repo-doctor-scenarios.md) · [Benchmark](TESTING_AND_EVALUATION.md)
+[Install and upgrade](../AGENT_COMPATIBILITY.md) · [User examples](../guides/repo-doctor-scenarios.md) · [Benchmark](../TESTING_AND_EVALUATION.md)

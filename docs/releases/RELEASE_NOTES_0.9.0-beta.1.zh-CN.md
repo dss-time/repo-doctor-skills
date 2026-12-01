@@ -8,7 +8,7 @@
 
 Repo Doctor Pack/插件为 0.11.0；保留 41 个 active Skill、13 条工作流、38 个插件 ZIP。变化的 Skill 契约独立提升补丁版本。
 
-查看[候选验证记录](WORKFLOW_COORDINATION_BETA_VALIDATION.md)和机器报告 `tests/reports/coordination-release-0.9.0-beta.1.json`。报告缺失、来源过期、权限越界或独立审查阻塞都会阻止候选通过。
+查看[候选验证记录](../WORKFLOW_COORDINATION_BETA_VALIDATION.md)和机器报告 `tests/reports/coordination-release-0.9.0-beta.1.json`。报告缺失、来源过期、权限越界或独立审查阻塞都会阻止候选通过。
 
 真实试运行宿主先加载 Skill，禁止 Shell 的阶段移除原生 Shell 工具，并核对实际工具事件；各阶段使用独立 CLI 会话与合成项目。未证明同 Agent 自动编排、所有外部 MCP 工具的沙箱能力、Claude Code/Cursor 原生执行、多 Agent 并行或生产安全。
 
