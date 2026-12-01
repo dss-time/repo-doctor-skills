@@ -16,4 +16,4 @@ Old/new quality and efficiency have no matched live-model measurement for this c
 
 Run `npm run test:coordination` for the focused suite; it is also part of `npm run test:workflow`. See [local validation results](WORKFLOW_COORDINATION_VALIDATION.md) for the exact checks and limitations.
 
-Current runtime evidence is recorded in the [0.10.0 coordination report](../tests/reports/coordination-release-0.10.0.json) and [release validation record](RELEASE_VALIDATION_0.10.0.md). The [Beta validation](WORKFLOW_COORDINATION_BETA_VALIDATION.md), earlier audit and local-validation documents record historical development stages.
+Current runtime evidence is recorded in the [0.10.0 coordination report](../tests/reports/coordination-release-0.10.0.json) and [release validation record](releases/RELEASE_VALIDATION_0.10.0.md). The [Beta validation](WORKFLOW_COORDINATION_BETA_VALIDATION.md), earlier audit and local-validation documents record historical development stages.

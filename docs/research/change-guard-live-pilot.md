@@ -56,4 +56,4 @@ A/B 只读案续跑还记录了整线程累计读数。A 为输入 61,785、缓�
 | RC | BLOCKED | 仍缺 Linux/Windows 实跑、冻结版本的升级验证，以及与候选发布标识一致的门禁证据。若列出 Agent 自动 Guard 能力，需要可复现的真实自动调用与前后报告。 |
 | Stable | NO-GO | 当前正式门禁仍验证历史合约，已拒绝不匹配的历史证据。六案是候选证据的一部分。稳定版仍需符合正式发布要求，并核验目标平台与分发。 |
 
-[双语发布草案](../RELEASE_NOTES_0.12.0_PRE_RELEASE_HISTORY.zh-CN.md)
+[双语发布草案](../releases/RELEASE_NOTES_0.12.0_PRE_RELEASE_HISTORY.zh-CN.md)

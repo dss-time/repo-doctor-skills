@@ -35,20 +35,20 @@ const supplementalUserDocuments = [
 const releaseDocuments = [
   "docs/VERSIONING.md",
   "docs/VERSIONING.zh-CN.md",
-  "docs/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md",
-  "docs/RELEASE_NOTES_0.3.0.md",
-  "docs/RELEASE_NOTES_0.4.0.md",
-  "docs/RELEASE_NOTES_0.4.1.md",
-  "docs/RELEASE_NOTES_0.4.1.zh-CN.md",
-  "docs/RELEASE_NOTES_0.5.0.md",
-  "docs/RELEASE_NOTES_0.5.0.zh-CN.md",
-  "docs/RELEASE_NOTES_0.5.1.md",
-  "docs/RELEASE_NOTES_0.5.1.zh-CN.md",
-  "docs/RELEASE_NOTES_0.6.0.md",
-  "docs/RELEASE_NOTES_0.6.0.zh-CN.md",
-  "docs/RELEASE_NOTES_0.6.1.md",
-  "docs/RELEASE_NOTES_0.6.1.zh-CN.md",
-  "docs/RELEASE_PREPARATION_0.3.0.md",
+  "docs/releases/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md",
+  "docs/releases/RELEASE_NOTES_0.3.0.md",
+  "docs/releases/RELEASE_NOTES_0.4.0.md",
+  "docs/releases/RELEASE_NOTES_0.4.1.md",
+  "docs/releases/RELEASE_NOTES_0.4.1.zh-CN.md",
+  "docs/releases/RELEASE_NOTES_0.5.0.md",
+  "docs/releases/RELEASE_NOTES_0.5.0.zh-CN.md",
+  "docs/releases/RELEASE_NOTES_0.5.1.md",
+  "docs/releases/RELEASE_NOTES_0.5.1.zh-CN.md",
+  "docs/releases/RELEASE_NOTES_0.6.0.md",
+  "docs/releases/RELEASE_NOTES_0.6.0.zh-CN.md",
+  "docs/releases/RELEASE_NOTES_0.6.1.md",
+  "docs/releases/RELEASE_NOTES_0.6.1.zh-CN.md",
+  "docs/releases/RELEASE_PREPARATION_0.3.0.md",
   "docs/guides/release-asset-selection.md",
   "docs/guides/release-asset-selection.zh-CN.md",
   "CHANGELOG.md",
@@ -250,50 +250,50 @@ for (const relativePath of releaseDocuments) {
   checkMachineSpecificContent(relativePath, content);
 }
 
-const rcReleaseNotes = read("docs/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md");
+const rcReleaseNotes = read("docs/releases/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md");
 for (const term of ["0.3.0-rc.1", "Release Candidate", "Live-model", "UNKNOWN"]) {
-  if (!rcReleaseNotes.includes(term)) fail("docs/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md: missing preserved RC term " + term);
+  if (!rcReleaseNotes.includes(term)) fail("docs/releases/RELEASE_NOTES_0.3.0-rc.1_HISTORY.md: missing preserved RC term " + term);
 }
 
-const stableReleaseNotes = read("docs/RELEASE_NOTES_0.3.0.md");
+const stableReleaseNotes = read("docs/releases/RELEASE_NOTES_0.3.0.md");
 for (const term of ["0.3.0", "Stable Release", "non-prerelease", "Live-model", "UNKNOWN", "v0.3.0 only"]) {
-  if (!stableReleaseNotes.includes(term)) fail("docs/RELEASE_NOTES_0.3.0.md: missing stable release term " + term);
+  if (!stableReleaseNotes.includes(term)) fail("docs/releases/RELEASE_NOTES_0.3.0.md: missing stable release term " + term);
 }
 
-const previousReleaseNotes = read("docs/RELEASE_NOTES_0.4.0.md");
+const previousReleaseNotes = read("docs/releases/RELEASE_NOTES_0.4.0.md");
 for (const term of ["0.4.0", "Stable Release", "non-prerelease", "Live-model", "317/317", "100%", "decision-prototype", "architecture-deepening-analysis"]) {
-  if (!previousReleaseNotes.includes(term)) fail("docs/RELEASE_NOTES_0.4.0.md: missing release term " + term);
+  if (!previousReleaseNotes.includes(term)) fail("docs/releases/RELEASE_NOTES_0.4.0.md: missing release term " + term);
 }
 
-for (const relativePath of ["docs/RELEASE_NOTES_0.4.1.md", "docs/RELEASE_NOTES_0.4.1.zh-CN.md"]) {
+for (const relativePath of ["docs/releases/RELEASE_NOTES_0.4.1.md", "docs/releases/RELEASE_NOTES_0.4.1.zh-CN.md"]) {
   const content = read(relativePath);
   for (const term of ["0.4.1", "317/317", "v0.4.1", "SHA256SUMS", "release-asset-selection"]) {
     if (!content.includes(term)) fail(`${relativePath}: missing v0.4.1 release term ${term}`);
   }
 }
 
-for (const relativePath of ["docs/RELEASE_NOTES_0.5.0.md", "docs/RELEASE_NOTES_0.5.0.zh-CN.md"]) {
+for (const relativePath of ["docs/releases/RELEASE_NOTES_0.5.0.md", "docs/releases/RELEASE_NOTES_0.5.0.zh-CN.md"]) {
   const content = read(relativePath);
   for (const term of ["0.5.0", "30/30", "27/30", "v0.5.0", "SHA256SUMS", "release-asset-selection"]) {
     if (!content.includes(term)) fail(`${relativePath}: missing v0.5.0 release term ${term}`);
   }
 }
 
-for (const relativePath of ["docs/RELEASE_NOTES_0.5.1.md", "docs/RELEASE_NOTES_0.5.1.zh-CN.md"]) {
+for (const relativePath of ["docs/releases/RELEASE_NOTES_0.5.1.md", "docs/releases/RELEASE_NOTES_0.5.1.zh-CN.md"]) {
   const content = read(relativePath);
   for (const term of ["0.5.1", "0.5.0", "30/30", "27/30", "v0.5.1", "SHA256SUMS", "release-asset-selection"]) {
     if (!content.includes(term)) fail(`${relativePath}: missing v0.5.1 release term ${term}`);
   }
 }
 
-for (const relativePath of ["docs/RELEASE_NOTES_0.6.0.md", "docs/RELEASE_NOTES_0.6.0.zh-CN.md"]) {
+for (const relativePath of ["docs/releases/RELEASE_NOTES_0.6.0.md", "docs/releases/RELEASE_NOTES_0.6.0.zh-CN.md"]) {
   const content = read(relativePath);
   for (const term of ["0.6.0", "v0.6.0", "npx repo-doctor-skills install", "7", "40", "PASS"]) {
     if (!content.includes(term)) fail(`${relativePath}: missing v0.6.0 release term ${term}`);
   }
 }
 
-for (const relativePath of ["docs/RELEASE_NOTES_0.6.1.md", "docs/RELEASE_NOTES_0.6.1.zh-CN.md"]) {
+for (const relativePath of ["docs/releases/RELEASE_NOTES_0.6.1.md", "docs/releases/RELEASE_NOTES_0.6.1.zh-CN.md"]) {
   const content = read(relativePath);
   for (const term of ["0.6.1", "skills.sh", "npx repo-doctor-skills install", "7/7", "40/40", "YAML"]) {
     if (!content.includes(term)) fail(`${relativePath}: missing v0.6.1 release term ${term}`);

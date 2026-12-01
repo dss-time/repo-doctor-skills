@@ -8,3 +8,10 @@ package-assets/
 # Local personal Skill installations
 .agents/skills/
 skills-lock.json
+
+# Transient evaluation output: publish raw evidence as Release Assets.
+tests/reports/attempts/
+tests/reports/coordination-live-*/
+tests/reports/release-*-attempt-history/
+tests/reports/**/*.events.jsonl
+tests/reports/**/*.tar.gz

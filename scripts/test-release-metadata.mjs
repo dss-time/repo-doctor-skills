@@ -480,7 +480,7 @@ const historicalWaiver = {
   authorized: true,
   version: releaseContract.projectVersion,
   scope: "live-model-status-only",
-  record: "docs/RELEASE_PREPARATION_0.3.0.md",
+  record: "docs/releases/RELEASE_PREPARATION_0.3.0.md",
 };
 const missingWaiver = inspectReleaseMetadata(repositoryRoot, {
   ...releaseContract,
@@ -562,7 +562,7 @@ try {
 for (const waiver of [
   { ...historicalWaiver, authorized: false },
   { ...historicalWaiver, version: "0.7.2" },
-  { authorized: true, version: "0.12.0", scope: "live-model-and-coordination-status-only", record: "docs/RELEASE_WAIVER_0.12.0.md" },
+  { authorized: true, version: "0.12.0", scope: "live-model-and-coordination-status-only", record: "docs/releases/RELEASE_WAIVER_0.12.0.md" },
   { ...historicalWaiver, record: "docs/missing-waiver.md" },
   { ...historicalWaiver, scope: "all-release-gates" },
 ]) {
