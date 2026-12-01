@@ -21,6 +21,7 @@ export const workspaceUsage = [
   "  repo-doctor-skills receipt export --id ID [--root PATH] [--format json|markdown | --json] [--out FILE]",
   "  repo-doctor-skills workflow isolate --id ID --scope PATH [--root PATH] [--snapshot-dirty] [--host codex|claude|cursor] [--verify-command COMMAND]",
   "  repo-doctor-skills workflow verify --id ID [--root PATH] -- EXECUTABLE [ARG ...]",
+  "  repo-doctor-skills hooks install --host codex|claude|cursor --id ID --scope PATH [--root PATH] [--verify-command COMMAND]",
   "  repo-doctor-skills installations check [--target-dir PATH ...]",
 ].join("\n");
 
@@ -47,7 +48,10 @@ export async function runWorkspaceCli(args, { stdout = process.stdout, stderr = 
       return 0;
     }
     let result;
-    if (group === "workflow") {
+    if (group === "hooks") {
+      const { runGuardHooksCli } = await import("./guard-hooks.mjs");
+      result = runGuardHooksCli(args.slice(1), cwd);
+    } else if (group === "workflow") {
       const { runGuardedWorkflowCli } = await import("./guarded-workflow.mjs");
       result = await runGuardedWorkflowCli(args.slice(1), cwd);
     } else if (group === "project" && ["init", "check", "refresh"].includes(action)) {

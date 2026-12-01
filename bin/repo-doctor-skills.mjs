@@ -46,7 +46,7 @@ if (args.length === 0 || cliArgs.includes("--help")) {
 } else if (args[0] === "skills") {
   const { runSkillLintCli } = await import("../scripts/skill-lint.mjs");
   process.exitCode = runSkillLintCli(args.slice(1));
-} else if (["project", "task", "change", "receipt", "installations", "workflow"].includes(args[0])) {
+} else if (["project", "task", "change", "receipt", "installations", "hooks", "workflow"].includes(args[0])) {
   process.exitCode = await runWorkspaceCli(args);
 } else {
   process.stderr.write(`Unknown command ${JSON.stringify(args[0])}. Run repo-doctor-skills --help.\n`);
