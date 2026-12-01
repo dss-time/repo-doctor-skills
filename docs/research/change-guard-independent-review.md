@@ -16,7 +16,7 @@
 | P2，已存在的执行位和类型可被重复报告 | 已有执行位变化以后修改同一文件的正文，旧程序仍拿当前 Git 状态与 HEAD 比较。现在对比基线和当前的暂存/工作区模式，测试同时检查真正恢复模式或文件类型仍被报告。 |
 | P2，单条不可达范围遮蔽有效报告 | 声明路径位于符号链接内部时，原批量 Git 忽略检查使整次观测返回未知。现在将该路径单独标为 `declared_scope_unreachable`，其他路径及其违规保持可见。 |
 
-回归和实现见 [Change Guard 测试](../../scripts/test-change-guard.mjs) 与 [Change Guard 实现](../../scripts/change-guard.mjs)。
+回归和实现见 [Change Guard 测试](../../tests/unit/test-change-guard.mjs) 与 [Change Guard 实现](../../src/change-guard.mjs)。
 
 **潜在风险和设计取舍。** 两次采样之间仍存在竞态，工作区和 Git 配置需要宿主信任及适当的隔离。基线校验和用于发现损坏，本地状态依赖宿主文件权限。识别为敏感的路径只报告可观察元数据，内容变化可为未知。报告也含相对路径和分支名，分享时需考虑这些名称的敏感性。禁用已配置的 Git 过滤器和 fsmonitor 保护本地读取，代价是有外部过滤器的环境可能出现保守的未知提示。
 
@@ -48,13 +48,13 @@ macOS arm64、Node 24.19.0、Git 2.54.0，固定 251 个已跟踪文件。新增
 
 每个仓库另有 2 B 的本地忽略文件。30 轮均发现预期的范围外路径，报告中只有该变更路径。这是合成样本的程序结果。实际业务回归、误报或漏报率仍需要更广、有真实标注的任务集。已复现的模式、路径和覆盖反例已纳入回归，并非总体误报率。
 
-复现命令为 `node scripts/measure-change-guard.mjs`。 [测量脚本](../../scripts/measure-change-guard.mjs) · [原始样本](../../tests/reports/change-guard-0.12.0-preflight-costs.json)
+复现命令为 `node evals/runners/measure-change-guard.mjs`。 [测量脚本](../../evals/runners/measure-change-guard.mjs) · [原始样本](../../tests/reports/change-guard-0.12.0-preflight-costs.json)
 
 ## 真实模型评估状态
 
 A 原生 Codex、B 0.11.1、C 当前版本的正式任务均为 **0 次可用观测**。现有认证试跑的 app-server 在默认配置目录启动被宿主拒绝。隔离目录中初始化成功，`account/read` 返回无账户并要求 OpenAI 认证。D/E 的 Superpowers 对照未启动。模型名称、模型任务正确率、业务回归、权限或范围误报/漏报率、验证完成率、虚假完成、人工干预、工具调用和模型耗时，均无可报告的样本。输入、输出、缓存和推理 Token 同样未采集。上表只测量本地命令和文件。
 
-现有准备模式复核了 24 个夹具文件、两组各 34 个 Skill 及 30 个案例。旧准备流程没有为案例创建 Git 基线或安装 Guard CLI，适合复核现有任务台。Guard 对照需要给每组准备相同的 Git 初始索引、已有修改和工具。真实对照延用同一夹具、提示、权限、工具、模型版本、推理配置和新会话。先试运行现有 `simple-en-doc-typo`、`simple-en-button-text`，再用原夹具的跨模块改动及预先写入的用户修改检验保护效果。对关键用例预先固定每组重复次数，随机组顺序并保留失败、超时和阻塞结果。三组都使用相同的 CLI 工具可用性，避免把额外工具权限误算为 Skill 收益。现有 30 个案例中，有显式 Skill 输入的案例继续作为激活回归，A/B/C 工程评分使用统一的自然语言任务与独立行为断言。旧评估器的 `selected_skill` 和工作流偏好不计入跨组正确率。测试收据区分模型实际运行和裁判事后运行，宿主原始 Token 字段与估计值分开。 [现有基准运行器](../../scripts/live-performance-benchmark.mjs)
+现有准备模式复核了 24 个夹具文件、两组各 34 个 Skill 及 30 个案例。旧准备流程没有为案例创建 Git 基线或安装 Guard CLI，适合复核现有任务台。Guard 对照需要给每组准备相同的 Git 初始索引、已有修改和工具。真实对照延用同一夹具、提示、权限、工具、模型版本、推理配置和新会话。先试运行现有 `simple-en-doc-typo`、`simple-en-button-text`，再用原夹具的跨模块改动及预先写入的用户修改检验保护效果。对关键用例预先固定每组重复次数，随机组顺序并保留失败、超时和阻塞结果。三组都使用相同的 CLI 工具可用性，避免把额外工具权限误算为 Skill 收益。现有 30 个案例中，有显式 Skill 输入的案例继续作为激活回归，A/B/C 工程评分使用统一的自然语言任务与独立行为断言。旧评估器的 `selected_skill` 和工作流偏好不计入跨组正确率。测试收据区分模型实际运行和裁判事后运行，宿主原始 Token 字段与估计值分开。 [现有基准运行器](../../evals/runners/live-performance-benchmark.mjs)
 
 ## 发布判断
 

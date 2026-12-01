@@ -50,14 +50,14 @@ For each new or changed skill, confirm these files exist:
 
 ## Validation
 
-- [ ] `find scripts -type f -name '*.mjs' -exec node --check {} \;` passes.
+- [ ] `find bin src tools evals/runners tests/unit -type f -name '*.mjs' -exec node --check {} \;` passes.
 - [ ] `npm run validate` passes.
 - [ ] `npm test` passes, including activation, maintainer, synchronization, and build-integrity contracts.
 - [ ] `npm run test:performance` passes at least 20 simple and 10 elevated scenarios without weakening permission gates.
 - [ ] `npm run build` passes.
 - [ ] Codex, Claude Code, Cursor, Qwen, Kimi, generic Chinese/English, portable prompt, and ChatGPT package outputs include every active Skill without hand-edited generated drift.
 - [ ] `npm run docs:generate` refreshes the generated Skill Catalogs and `npm run docs:check` passes.
-- [ ] `node scripts/check-skill-quality.mjs --check-dist` passes after the build.
+- [ ] `node tools/check-skill-quality.mjs --check-dist` passes after the build.
 - [ ] Repeating `npm run build` produces the same generated-tree fingerprint with no stale or extra artifacts.
 - [ ] `git diff --check` passes.
 - [ ] `dist/` generated files are not committed.

@@ -55,7 +55,7 @@ npx repo-doctor-skills install
 npx repo-doctor-skills install --preset full
 ```
 
-当前源码共 37 个 active Skill，其中 Repo Doctor 为 30 个，三个插件合计 37 个。PDF、Word、Excel 相关的 6 个 Skill 已删除。npm 0.11.1 Full 安装包含 34 个；本地安装当前源码也可运行 `node scripts/install.mjs --preset full`。
+当前源码共 37 个 active Skill，其中 Repo Doctor 为 30 个，三个插件合计 37 个。PDF、Word、Excel 相关的 6 个 Skill 已删除。npm 0.11.1 Full 安装包含 34 个；本地安装当前源码也可运行 `node src/install.mjs --preset full`。
 
 ### Individual
 

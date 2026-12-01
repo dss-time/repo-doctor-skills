@@ -144,12 +144,12 @@ npm run build
 不需要完整分发时，可以只构建一个常规目标：
 
 ```bash
-node scripts/build-skills.mjs --target generic-en
-node scripts/build-skills.mjs --target codex-en
-node scripts/build-skills.mjs --target claude-code-en
-node scripts/build-skills.mjs --target cursor-en
-node scripts/build-skills.mjs --target qwen-en
-node scripts/build-skills.mjs --target kimi-en
+node tools/build-skills.mjs --target generic-en
+node tools/build-skills.mjs --target codex-en
+node tools/build-skills.mjs --target claude-code-en
+node tools/build-skills.mjs --target cursor-en
+node tools/build-skills.mjs --target qwen-en
+node tools/build-skills.mjs --target kimi-en
 ```
 
 生成的常规目标和 ChatGPT 包都写入 `dist/`。

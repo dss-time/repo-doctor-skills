@@ -73,7 +73,7 @@ npm run sync:plugin
 npm run validate
 npm test
 npm run build
-node scripts/check-skill-quality.mjs --check-dist
+node tools/check-skill-quality.mjs --check-dist
 ```
 
 `npm run sync:plugin` refreshes the Repo Doctor compatibility distribution only. The full build creates all seven regular cross-platform targets, synchronizes the three plugin distributions through the build pipeline, creates the `rd-*`, `pt-*`, and `sm-*` ChatGPT packages, and checks generated output for drift.

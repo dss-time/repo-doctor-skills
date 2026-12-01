@@ -38,7 +38,7 @@ npx repo-doctor-skills install --language zh-CN
 
 `--language zh-CN` 不会联网翻译，也不会安装第二套 Skill；它安装同一份英文正文，并使用中文摘要帮助匹配中文提问；激活测试验证路由约定，不保证所有模型的实际命中率。安装器始终离线、确定性、无运行时翻译依赖。
 
-维护者如需在发布阶段制作中文派生材料，可在可丢弃的产物副本上显式运行 `node scripts/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`，使用经过审核的本地译文字典。它不属于安装流程，安装用户不需要 API Key，也不会被主构建或安装命令调用。
+维护者如需在发布阶段制作中文派生材料，可在可丢弃的产物副本上显式运行 `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`，使用经过审核的本地译文字典。它不属于安装流程，安装用户不需要 API Key，也不会被主构建或安装命令调用。
 
 ## 安装宿主 Hook
 

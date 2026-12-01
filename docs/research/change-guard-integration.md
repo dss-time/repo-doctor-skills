@@ -58,7 +58,7 @@
 
 升级起点使用与 npm 公共登记的 SHA-512 相符的已发布 0.11.1 tarball。Node 18 和 24 均成功将同一隔离目录的 34 项升级，现有自定义 Skill 保留，随后重复安装识别 34 项未变。旧项目状态可读，旧任务仍要求宿主复核凭据。升级后的 Skill 入口和 CLI 可以共享同一基线。人工注入的范围外文件被报告，索引未改，公开字段断言通过。以上为确定性升级与运行时证据。
 
-本机缺少 Linux 或 Windows 运行器。获准使用远程 CI 后，将完全匹配冻结输入的工作树放到隔离候选分支，让现有三平台 Node 18/LTS 矩阵运行。另一途径是在已有 Linux 与 Windows 机器上对同一快照执行 `npm ci`、`npm run validate`、`node --test scripts/test-change-guard.mjs`、`node scripts/test-installer.mjs` 和 `npm run test:npm`，保留平台版本、源码摘要和退出结果。当前没有提交候选分支或触发 CI。
+本机缺少 Linux 或 Windows 运行器。获准使用远程 CI 后，将完全匹配冻结输入的工作树放到隔离候选分支，让现有三平台 Node 18/LTS 矩阵运行。另一途径是在已有 Linux 与 Windows 机器上对同一快照执行 `npm ci`、`npm run validate`、`node --test tests/unit/test-change-guard.mjs`、`node tests/unit/test-installer.mjs` 和 `npm run test:npm`，保留平台版本、源码摘要和退出结果。当前没有提交候选分支或触发 CI。
 
 ## 0.12.0-local.2 跨平台和模型实测
 

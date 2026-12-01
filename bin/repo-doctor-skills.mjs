@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { createRequire } from "node:module";
-import { runInstallerCli } from "../scripts/install.mjs";
-import { runWorkspaceCli, workspaceUsage } from "../scripts/workspace-cli.mjs";
+import { runInstallerCli } from "../src/install.mjs";
+import { runWorkspaceCli, workspaceUsage } from "../src/workspace-cli.mjs";
 
 const require = createRequire(import.meta.url);
 const { version } = require("../package.json");
@@ -44,7 +44,7 @@ if (args.length === 0 || cliArgs.includes("--help")) {
 } else if (args[0] === "install") {
   process.exitCode = await runInstallerCli(args.slice(1));
 } else if (args[0] === "skills") {
-  const { runSkillLintCli } = await import("../scripts/skill-lint.mjs");
+  const { runSkillLintCli } = await import("../src/skill-lint.mjs");
   process.exitCode = runSkillLintCli(args.slice(1));
 } else if (["project", "task", "change", "receipt", "installations", "hooks", "workflow"].includes(args[0])) {
   process.exitCode = await runWorkspaceCli(args);
