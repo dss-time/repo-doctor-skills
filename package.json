@@ -32,7 +32,6 @@
     "documentation",
     "report-writing",
     "skill-authoring",
-    "bilingual",
     "workflow",
     "developer-tools"
   ],
@@ -42,6 +41,7 @@
   "files": [
     "bin/",
     "scripts/install.mjs",
+    "scripts/translate-skills.mjs",
     "scripts/workspace-cli.mjs",
     "scripts/change-guard.mjs",
     "scripts/change-guard-cli.mjs",

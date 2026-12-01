@@ -5,7 +5,6 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  writeFileSync,
   lstatSync,
   renameSync,
   rmSync,
@@ -19,13 +18,13 @@ import { withLock } from "./local-state-files.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export const recommendedSkills = Object.freeze([
-  "repo-doctor-router",
-  "requirements-clarification",
+  "debug-and-fix",
+  "scan-and-fix",
+  "review-and-harden",
   "bug-root-cause-analysis",
+  "change-impact-analysis",
   "safe-fix-implementation",
-  "safe-test-implementation",
   "safe-code-review",
-  "decision-prototype",
 ]);
 
 function option(args, name) {
@@ -35,9 +34,11 @@ function option(args, name) {
 
 export function installerUsage(command = "repo-doctor-skills install") {
   return [
-    `Usage: ${command} [--preset recommended|full | --skill SLUG] [--language en|zh-CN|bilingual] [--agent codex|shared] [--target-dir PATH] [--force]`,
+    `Usage: ${command} [--preset recommended|full | --skill SLUG] [--language en|zh-CN] [--agent codex|shared] [--target-dir PATH] [--force]`,
     "",
     "Defaults to the Recommended preset. Use --target-dir for an explicit isolated destination.",
+    "Default language: English. Choose --language zh-CN to install the same deterministic English Skill with Chinese activation metadata.",
+    "The installer is offline and never calls a translation service. Maintainers may run scripts/translate-skills.mjs separately when preparing localized artifacts.",
     "Reinstalling replaces selected same-name Skills, including local edits. Identical content is skipped.",
     "--force is accepted for compatibility. Replacement is already the default.",
     "Without a reliable Agent signal, the target defaults to the shared ~/.agents/skills directory.",
@@ -113,25 +114,27 @@ function verifyInstalled(directory, slugs) {
 
 async function skillSources() {
   const packagedRoot = path.join(root, "package-assets", "skills");
-  if (existsSync(packagedRoot)) {
+  const canonicalRoot = path.join(root, "packs");
+  if (!existsSync(canonicalRoot)) {
     const directories = readdirSync(packagedRoot, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && existsSync(path.join(packagedRoot, entry.name, "SKILL.md")))
       .map((entry) => path.join(packagedRoot, entry.name));
-    return { packaged: true, directories, write: (source, destination) => cpSync(source, destination, { recursive: true }) };
+    return { directories, write: (source, destination) => cpSync(source, destination, { recursive: true }) };
   }
 
   const { discoverCanonicalSkillDirs, writeInstallableCodexSkill } = await import("./build-skills.mjs");
   return {
-    packaged: false,
-    directories: discoverCanonicalSkillDirs(path.join(root, "packs")),
+    directories: discoverCanonicalSkillDirs(canonicalRoot),
     write: writeInstallableCodexSkill,
   };
 }
 
-export async function install({ preset = "recommended", skill = null, language = "bilingual", target } = {}) {
+export async function install({ preset = "recommended", skill = null, language = "en", target } = {}) {
   if (!target) throw new Error("target is required");
   if (!new Set(["recommended", "full"]).has(preset)) throw new Error(`unsupported preset ${JSON.stringify(preset)}`);
-  if (!["en", "zh-CN", "bilingual"].includes(language)) throw new InstallerUsageError(`Unsupported language ${JSON.stringify(language)}.`);
+  if (language !== "en" && language !== "zh-CN") {
+    throw new InstallerUsageError(`Unsupported language ${JSON.stringify(language)}. Choose en or zh-CN.`);
+  }
 
   const resolvedTarget = path.resolve(target);
   if (resolvedTarget === path.parse(resolvedTarget).root || resolvedTarget === path.resolve(homedir())) {
@@ -147,24 +150,15 @@ export async function install({ preset = "recommended", skill = null, language =
   const parent = path.dirname(resolvedTarget);
   mkdirSync(parent, { recursive: true });
   const statePaths = installationStatePaths(resolvedTarget);
-  return withLock(statePaths.root, statePaths.lock, () => {
-    const previousState = readInstallationState(resolvedTarget);
-    const staging = mkdtempSync(path.join(parent, ".repo-doctor-install-"));
-    let preserveStaging = false;
-    try {
-      for (const slug of slugs) {
-        const destination = path.join(staging, slug);
-        sources.write(bySlug.get(slug), destination);
-        if (language !== "bilingual") {
-          const filename = path.join(destination, "SKILL.md");
-          const content = readFileSync(filename, "utf8");
-          const en = content.indexOf("\n# English\n");
-          const zh = content.indexOf("\n# 简体中文\n", en + 1);
-          if (en < 0 || zh < en) throw new Error(`Missing language sections for ${slug}`);
-          writeFileSync(filename, content.slice(0, en) + (language === "en" ? content.slice(en, zh) : content.slice(zh)));
-        }
-      }
-      verifyInstalled(staging, slugs);
+  const staging = mkdtempSync(path.join(parent, ".repo-doctor-install-"));
+  let preserveStaging = false;
+  try {
+    for (const slug of slugs) {
+      sources.write(bySlug.get(slug), path.join(staging, slug));
+    }
+    verifyInstalled(staging, slugs);
+    return withLock(statePaths.root, statePaths.lock, () => {
+      const previousState = readInstallationState(resolvedTarget);
       const unchanged = slugs.filter((slug) => {
         const destination = path.join(resolvedTarget, slug);
         return existsSync(destination) && sameTree(path.join(staging, slug), destination);
@@ -211,10 +205,10 @@ export async function install({ preset = "recommended", skill = null, language =
         throw new Error(`${error.message}; installation rolled back; previous Skills restored`, { cause: error });
       }
       return { preset: skill ? "individual" : preset, target: resolvedTarget, skills: slugs, installed: pending.length, unchanged: unchanged.length, language };
-    } finally {
-      if (!preserveStaging) rmSync(staging, { recursive: true, force: true });
-    }
-  });
+    });
+  } finally {
+    if (!preserveStaging) rmSync(staging, { recursive: true, force: true });
+  }
 }
 
 export async function runInstallerCli(args = process.argv.slice(2), { env = process.env, home = homedir(), stdout = process.stdout, stderr = process.stderr } = {}) {
@@ -226,14 +220,15 @@ export async function runInstallerCli(args = process.argv.slice(2), { env = proc
     validateArguments(args);
     const preset = option(args, "--preset") ?? "recommended";
     const target = resolveTarget(args, env, home);
-    const result = await install({ preset, skill: option(args, "--skill"), language: option(args, "--language") ?? "bilingual", target });
+    const result = await install({ preset, skill: option(args, "--skill"), language: option(args, "--language") ?? "en", target });
     const label = { recommended: "Recommended", full: "Full", individual: "Individual" }[result.preset];
     stdout.write([
       "Repo Doctor Skills installed.",
       `Installed: ${result.installed} Skills; unchanged: ${result.unchanged}`,
       `Preset: ${label}`,
       `Target: ${result.target}`,
-      `Try: $${option(args, "--skill") ?? "repo-doctor-router"}`,
+      ...(result.language === "zh-CN" ? ["已安装英文单源规则，完整支持中文触发与中文回复；安装过程离线，无需翻译 API Key。"] : []),
+      `Try: $${option(args, "--skill") ?? "debug-and-fix"}`,
       "",
     ].join("\n"));
     return 0;
