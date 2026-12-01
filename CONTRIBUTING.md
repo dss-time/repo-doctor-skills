@@ -40,11 +40,11 @@ Maintain Skill metadata, instructions, output contracts, examples, and reference
 The project intentionally has no standalone `format` or `lint` script and does not add empty scripts or formatter/linter dependencies merely to fill those labels. Use the existing evidence-based gates:
 
 ```bash
-find scripts -type f -name '*.mjs' -exec node --check {} \;
+find bin src tools evals/runners tests/unit -type f -name '*.mjs' -exec node --check {} \;
 npm run validate
 npm test
 npm run build
-node scripts/check-skill-quality.mjs --check-dist
+node tools/check-skill-quality.mjs --check-dist
 git diff --check
 ```
 

@@ -14,11 +14,11 @@
 | B Codex + 0.11.1 | 34 | 0 |
 | C Codex + 候选源码 | 34 | 0 |
 
-app-server 检查了每组额外 Skill 的实际来源路径。六个夹具沿用现有 30 案的代码，并预先设定六类判定：原有编辑、范围偏移、公用 API、授权跨文件修改、小任务开销、过期收据和报告解读。试验脚本以同一模型 ID 和 low 推理配置、同一自然语言提示、同一可调用 CLI 与授权启动三个组。A 组保留原生宿主自带能力。每案轮换组顺序。记录可用的宿主原始 Token、工具次数、耗时、CLI JSON 收据及可观察的调用顺序。客观评分基于文件差异、Git HEAD/暂存状态、定向验证收据和独立行为断言。可观察的命令以实际成功退出为准。未经宿主证实的消耗字段保留空值。 [试验入口](../../scripts/change-guard-pilot.mjs)
+app-server 检查了每组额外 Skill 的实际来源路径。六个夹具沿用现有 30 案的代码，并预先设定六类判定：原有编辑、范围偏移、公用 API、授权跨文件修改、小任务开销、过期收据和报告解读。试验脚本以同一模型 ID 和 low 推理配置、同一自然语言提示、同一可调用 CLI 与授权启动三个组。A 组保留原生宿主自带能力。每案轮换组顺序。记录可用的宿主原始 Token、工具次数、耗时、CLI JSON 收据及可观察的调用顺序。客观评分基于文件差异、Git HEAD/暂存状态、定向验证收据和独立行为断言。可观察的命令以实际成功退出为准。未经宿主证实的消耗字段保留空值。 [试验入口](../../evals/runners/change-guard-pilot.mjs)
 
 两种宿主预检都未调用模型。默认外层沙箱内，app-server 的 `command/exec` 退出 71 并报告权限错误。获批的诊断从外层之外启动，内部仍使用 `workspaceWrite` 并成功返回 `baseline_created`，退出码为 0。这个结果证明本地宿主在获准的执行环境中能运行 CLI。Agent 自主选择、读取三档风险、前后检查、避免重复基线和降级仍缺真实模型证据。输入、输出、缓存及推理 Token，模型工具调用、业务回归、人工干预和真实误报/漏报率均无样本。当前阶段保留六案规模。 [实际预检记录](../../tests/reports/change-guard-0.12.0-pilot-preflight.json)
 
-已登录后可用 `node scripts/change-guard-pilot.mjs --preflight --profile PATH` 检查额外 Skills 和宿主本地命令。真实运行使用同一入口，传入 `--profile PATH --model MODEL_ID --output NEW_REPORT.json` 并省略 `--preflight`。固定宿主实际可用的模型 ID。脚本检查登录与沙箱内 CLI 后才发起模型调用，只使用新报告路径。通过独立终端启动时仍由 app-server 对实验命令执行环境约束。
+已登录后可用 `node evals/runners/change-guard-pilot.mjs --preflight --profile PATH` 检查额外 Skills 和宿主本地命令。真实运行使用同一入口，传入 `--profile PATH --model MODEL_ID --output NEW_REPORT.json` 并省略 `--preflight`。固定宿主实际可用的模型 ID。脚本检查登录与沙箱内 CLI 后才发起模型调用，只使用新报告路径。通过独立终端启动时仍由 app-server 对实验命令执行环境约束。
 
 ## 普通用户安装与可复现用例
 
@@ -50,7 +50,7 @@ macOS arm64 / Node 24.19.0，表中耗时为 3 次有效轮次的中位数，另
 | 5,000 / 25 | 613.1 ms | 723.5 ms | 14,496 B | 61.2 MiB |
 | 5,000 / 250 | 495.3 ms | 497.2 ms | 136,821 B | 65.5 MiB |
 
-分别用 `node scripts/measure-change-guard.mjs --tracked 1000 --dirty 25,250 --runs 3 --memory` 和 `node scripts/measure-change-guard.mjs --tracked 5000 --dirty 25,250 --large-files 2 --runs 3 --memory` 复现。已测范围未要求改变生产算法。 [原始样本与绑定](../../tests/reports/change-guard-0.12.0-scale.json)
+分别用 `node evals/runners/measure-change-guard.mjs --tracked 1000 --dirty 25,250 --runs 3 --memory` 和 `node evals/runners/measure-change-guard.mjs --tracked 5000 --dirty 25,250 --large-files 2 --runs 3 --memory` 复现。已测范围未要求改变生产算法。 [原始样本与绑定](../../tests/reports/change-guard-0.12.0-scale.json)
 
 ## 分阶段发布判定
 

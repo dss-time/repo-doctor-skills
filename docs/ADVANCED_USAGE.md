@@ -144,12 +144,12 @@ npm run build
 Build one regular target when you do not need the full distribution:
 
 ```bash
-node scripts/build-skills.mjs --target generic-en
-node scripts/build-skills.mjs --target codex-en
-node scripts/build-skills.mjs --target claude-code-en
-node scripts/build-skills.mjs --target cursor-en
-node scripts/build-skills.mjs --target qwen-en
-node scripts/build-skills.mjs --target kimi-en
+node tools/build-skills.mjs --target generic-en
+node tools/build-skills.mjs --target codex-en
+node tools/build-skills.mjs --target claude-code-en
+node tools/build-skills.mjs --target cursor-en
+node tools/build-skills.mjs --target qwen-en
+node tools/build-skills.mjs --target kimi-en
 ```
 
 Generated regular outputs and ChatGPT packages are written under `dist/`.

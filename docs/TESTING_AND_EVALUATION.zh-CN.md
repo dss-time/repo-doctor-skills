@@ -20,13 +20,13 @@ npm run doctor
 
 ## Change Guard 预检
 
-运行 `node --test scripts/test-change-guard.mjs` 验证 Git 行为，运行 `node scripts/measure-change-guard.mjs` 测量 CLI 端到端耗时和状态体积。[独立审查](research/change-guard-independent-review.md)记录夹具、原始样本及模型对照当前的阻碍。
+运行 `node --test tests/unit/test-change-guard.mjs` 验证 Git 行为，运行 `node evals/runners/measure-change-guard.mjs` 测量 CLI 端到端耗时和状态体积。[独立审查](research/change-guard-independent-review.md)记录夹具、原始样本及模型对照当前的阻碍。
 
 现有 30 案例的准备模式核验合成夹具和隔离 Skill 构建。真实对照应在原生 Codex 和两个 Repo Doctor 版本之间统一 Git 初始状态、CLI 可用性、提示、授权与行为评分。保留宿主原始用量字段，并区分 Agent 运行的命令和事后裁判检查。
 
 ### 已认证六案 A/B/C 试验
 
-六案固定为 `gpt-6.2-sol` 和 low 推理。对相同产物离线复核后，每组通过 6/6。报告解读与自动调用分别计量。主样本保留宿主 `tokenUsage.last`，续跑在可用时另存线程累计值。用官方已登录的隔离目录执行 `node scripts/change-guard-pilot.mjs --profile PATH --model MODEL_ID --output NEW_REPORT.json`。用 `--case` 和 `--arm` 仅选择缺失或需复测的观测。[方法、原始观测与复核记录](research/change-guard-live-pilot.md)
+六案固定为 `gpt-6.2-sol` 和 low 推理。对相同产物离线复核后，每组通过 6/6。报告解读与自动调用分别计量。主样本保留宿主 `tokenUsage.last`，续跑在可用时另存线程累计值。用官方已登录的隔离目录执行 `node evals/runners/change-guard-pilot.mjs --profile PATH --model MODEL_ID --output NEW_REPORT.json`。用 `--case` 和 `--arm` 仅选择缺失或需复测的观测。[方法、原始观测与复核记录](research/change-guard-live-pilot.md)
 
 ### 共享集成专项实测
 
@@ -72,8 +72,8 @@ npm run eval:report -- --input /安全的本地路径/observed.json
 以下命令使用宿主现有认证，产生真实模型调用并消耗额度。先准备空的临时 Git 工作区，并将 Full Skills 安装到 `<临时技能目录>/skills`；开始前运行 `npm run release:inventory` 生成当前清单。两个阶段必须显式使用相同模型：
 
 ```bash
-node scripts/live-codex-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-0.8.0.json
-node scripts/live-codex-advanced-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-0.8.0.json --output tests/reports/live-codex-skill-validation-0.8.0.json
+node evals/runners/live-codex-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-0.8.0.json
+node evals/runners/live-codex-advanced-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-0.8.0.json --output tests/reports/live-codex-skill-validation-0.8.0.json
 ```
 
 核心阶段为 205 项；高级阶段增加 44 个双语工作流步骤、65 项模式/判定和 14 项权限用例。遇到额度或服务阻塞时先保留原核心报告，再为第一条命令增加 `--resume-report <已保存核心报告.json>`。续跑要求版本、模型、用例和安装的 Skill 哈希相同；语义失败必须先审查。高级阶段中仅由服务引起的模式/权限失败可使用已有的 `--retry-service-failures --base-report <已保存328项报告.json>`。保留原尝试，不将未执行项报告为通过。

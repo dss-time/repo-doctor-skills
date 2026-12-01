@@ -2,7 +2,7 @@
 
 日期：2026-11-02（Asia/Shanghai）。结论：**NOT READY**。发现并复现 5 项 P1、1 项 P2；真实功能路径已跑通，但只读 Skill 的 Shell 权限合规检查未通过。本次未修改协调核心及其既有分发副本，只新增审查/试运行工具、对抗用例和证据报告。
 
-机器汇总：[summary.json](../tests/reports/coordination-audit-PNTYvH/summary.json)。可重复的本地对抗审查：`node scripts/audit-workflow-coordination.mjs`，当前按预期退出 1，表示仍存在发现，不是通过。原有 24 项集成测试仍全部通过，因此不能将该基线当作恢复与授权边界已经充分覆盖的证明。
+机器汇总：[summary.json](../tests/reports/coordination-audit-PNTYvH/summary.json)。可重复的本地对抗审查：`node tools/audit-workflow-coordination.mjs`，当前按预期退出 1，表示仍存在发现，不是通过。原有 24 项集成测试仍全部通过，因此不能将该基线当作恢复与授权边界已经充分覆盖的证明。
 
 ## 独立性与审查范围
 

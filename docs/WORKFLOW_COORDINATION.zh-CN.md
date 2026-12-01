@@ -22,7 +22,7 @@
 - `schemas/task-context.schema.json`：可移植摘要格式；不是授权凭证。
 - 同目录双语 coordination references：按需加载的宿主执行协议。
 - 原有构建/同步脚本：为各目标分发同一实现及 Registry，继续保留权限契约。
-- `scripts/test-workflow-coordination.mjs`：使用临时目录、真实文件和 Node 测试命令验证 A—G 与反例。
+- `tests/unit/test-workflow-coordination.mjs`：使用临时目录、真实文件和 Node 测试命令验证 A—G 与反例。
 
 宿主负责理解需求、检查影响和依赖完整性、判断实际风险、核验原始来源、检查 Skill 正文中比 metadata 更严格的边界、执行已授权工具。模块负责可机械判断的绑定、条件推进、证据状态与门禁交集。字段 `scopeReviewed` 是宿主完成这些检查后的声明，不是模块自动发现了全部风险。
 

@@ -20,13 +20,13 @@ npm run doctor
 
 ## Change Guard preflight
 
-Run `node --test scripts/test-change-guard.mjs` for Git behavior and `node scripts/measure-change-guard.mjs` for end-to-end CLI timing and state size. The [independent review](research/change-guard-independent-review.md) records the fixture, raw samples and current model-comparison blockers.
+Run `node --test tests/unit/test-change-guard.mjs` for Git behavior and `node evals/runners/measure-change-guard.mjs` for end-to-end CLI timing and state size. The [independent review](research/change-guard-independent-review.md) records the fixture, raw samples and current model-comparison blockers.
 
 The existing 30-case preparation mode verifies synthetic fixtures and isolated Skill builds. It yields no model outcomes. Use the same Git setup, CLI availability, prompts, authorization and behavior-based scoring across native Codex and both Repo Doctor versions. Preserve the host's original usage fields and distinguish agent-run checks from post-run verification.
 
 ### Authenticated six-case A/B/C pilot
 
-The six-case pilot ran with `gpt-6.2-sol` and low reasoning. Each arm passed 6/6 after offline adjudication of the same artifacts. Report interpretation and automatic invocation are separate measurements. The primary measurements preserve the host’s `tokenUsage.last` values, and the continuation records thread totals where available. Use `node scripts/change-guard-pilot.mjs --profile PATH --model MODEL_ID --output NEW_REPORT.json` with an officially signed-in isolated profile. `--case` and `--arm` select only missing or repeated observations. [Design, raw observations and adjudications](research/change-guard-live-pilot.md)
+The six-case pilot ran with `gpt-6.2-sol` and low reasoning. Each arm passed 6/6 after offline adjudication of the same artifacts. Report interpretation and automatic invocation are separate measurements. The primary measurements preserve the host’s `tokenUsage.last` values, and the continuation records thread totals where available. Use `node evals/runners/change-guard-pilot.mjs --profile PATH --model MODEL_ID --output NEW_REPORT.json` with an officially signed-in isolated profile. `--case` and `--arm` select only missing or repeated observations. [Design, raw observations and adjudications](research/change-guard-live-pilot.md)
 
 ### Shared integration study
 
@@ -72,8 +72,8 @@ The report computes Top-1 and acceptable routing accuracy, missed and false-trig
 These commands make real, metered model calls using the host's existing authentication. Use a temporary empty Git workspace and install Full Skills into `<temporary-skill-home>/skills` first. Generate the current inventory with `npm run release:inventory` before starting. The explicit model must match across both phases:
 
 ```bash
-node scripts/live-codex-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-0.8.0.json
-node scripts/live-codex-advanced-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-0.8.0.json --output tests/reports/live-codex-skill-validation-0.8.0.json
+node evals/runners/live-codex-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-0.8.0.json
+node evals/runners/live-codex-advanced-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-0.8.0.json --output tests/reports/live-codex-skill-validation-0.8.0.json
 ```
 
 The core phase contains 205 cases; advanced validation adds 44 bilingual workflow steps, 65 mode/verdict cases and 14 permission cases. For quota or service interruptions, preserve the original core report and add `--resume-report <saved-core-report.json>` to the first command. Resume requires identical version, model, fixtures and installed Skill hashes; semantic failures require review. Advanced service-only mode/permission retries use the existing `--retry-service-failures --base-report <saved-328-case-report.json>` option. Preserve original attempts and never report unexecuted cases as passed.

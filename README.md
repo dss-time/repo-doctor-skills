@@ -76,6 +76,6 @@ English is the only maintained Skill source. Both language options install ident
 npx repo-doctor-skills install --language zh-CN
 ```
 
-Installation never calls translation services. Optional maintainer-only translation uses a reviewed local dictionary: `node scripts/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`.
+Installation never calls translation services. Optional maintainer-only translation uses a reviewed local dictionary: `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`.
 
 [User manual](docs/USER_MANUAL.md) · [Skill catalog](docs/SKILL_CATALOG.md) · [Advanced usage](docs/ADVANCED_USAGE.md) · [Choose by problem](docs/guides/problem-to-skill.md) · [Contribute](CONTRIBUTING.md)

@@ -34,13 +34,13 @@ jobs:
         run: npm run validate
 
       - name: Verify installation and replacement
-        run: node scripts/test-installer.mjs
+        run: node tests/unit/test-installer.mjs
 
       - name: Verify CLI package
-        run: node scripts/test-npm-package.mjs
+        run: node tests/unit/test-npm-package.mjs
 
       - name: Verify Git Change Guard
-        run: node --test scripts/test-change-guard.mjs
+        run: node --test tests/unit/test-change-guard.mjs
 
       - name: Verify packed CLI on minimum Node and non-Linux runners
         if: matrix.node == '18' || runner.os != 'Linux'
@@ -68,7 +68,7 @@ jobs:
           fi
 
       - name: Check script syntax
-        run: find scripts -type f -name '*.mjs' -print0 | xargs -0 -n 1 node --check
+        run: find bin src tools evals/runners tests/unit -type f -name '*.mjs' -print0 | xargs -0 -n 1 node --check
 
       - name: Validate schemas, Skills, and workflow registry
         run: npm run validate

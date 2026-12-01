@@ -1,6 +1,6 @@
 # Repo Doctor Skills 完整目录
 
-> 此文件由 `scripts/generate-skill-catalog.mjs` 基于 `packs/`、activation contracts 和插件 UI 元数据确定性生成。请勿手工编辑；运行 `node scripts/generate-skill-catalog.mjs` 更新。
+> 此文件由 `tools/generate-skill-catalog.mjs` 基于 `packs/`、activation contracts 和插件 UI 元数据确定性生成。请勿手工编辑；运行 `node tools/generate-skill-catalog.mjs` 更新。
 
 本目录对应项目版本 `0.13.0` 的当前工作树，收录 3 个 active Pack 中的 37 个 active Skill。当前其中 37 个配置了插件兼容产物和独立 ChatGPT ZIP，0 个仅进入常规跨平台构建产物。相邻 Skill 来自 302 条 activation contract 以及 canonical description 中明确提到的 Skill。
 

@@ -50,14 +50,14 @@
 
 ## 验证
 
-- [ ] `find scripts -type f -name '*.mjs' -exec node --check {} \;` 通过。
+- [ ] `find bin src tools evals/runners tests/unit -type f -name '*.mjs' -exec node --check {} \;` 通过。
 - [ ] `npm run validate` 通过。
 - [ ] `npm test` 通过，包括 activation、维护工具、同步和构建完整性契约。
 - [ ] `npm run test:performance` 至少通过 20 个简单场景和 10 个高风险场景，且不降低权限门禁。
 - [ ] `npm run build` 通过。
 - [ ] Codex、Claude Code、Cursor、Qwen、Kimi、中英文 generic、portable prompt 和 ChatGPT 包均包含全部 active Skill，且没有手工编辑生成物造成漂移。
 - [ ] `npm run docs:generate` 已刷新生成的 Skill Catalog，且 `npm run docs:check` 通过。
-- [ ] 构建后 `node scripts/check-skill-quality.mjs --check-dist` 通过。
+- [ ] 构建后 `node tools/check-skill-quality.mjs --check-dist` 通过。
 - [ ] 重复运行 `npm run build` 后，生成树指纹保持一致，且没有陈旧或额外产物。
 - [ ] `git diff --check` 通过。
 - [ ] `dist/` 生成文件没有被提交。

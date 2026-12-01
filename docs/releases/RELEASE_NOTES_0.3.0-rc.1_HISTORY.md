@@ -43,7 +43,7 @@ The release candidate is gated by:
 - `npm run release:check`;
 - `npm run eval:validate`;
 - `npm run eval:report`;
-- `npm run doctor` and `node scripts/doctor.mjs --json`;
+- `npm run doctor` and `node tools/doctor.mjs --json`;
 - two consecutive builds with identical generated-content fingerprints;
 - ZIP integrity, sensitive-content, machine-path, generated-drift, and `git diff --check` verification.
 

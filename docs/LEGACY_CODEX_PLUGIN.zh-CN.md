@@ -73,7 +73,7 @@ npm run sync:plugin
 npm run validate
 npm test
 npm run build
-node scripts/check-skill-quality.mjs --check-dist
+node tools/check-skill-quality.mjs --check-dist
 ```
 
 `npm run sync:plugin` 只刷新 Repo Doctor 兼容分发。完整构建会生成 7 个常规跨平台目标，通过构建流水线同步 3 个插件分发，创建 `rd-*`、`pt-*` 和 `sm-*` ChatGPT 包，并检查生成物漂移。

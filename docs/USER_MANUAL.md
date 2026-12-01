@@ -55,7 +55,7 @@ Use `--agent codex` to choose Codex explicitly. The installer does not identify 
 npx repo-doctor-skills install --preset full
 ```
 
-Current source contains 37 active Skills, including 30 in Repo Doctor and 37 across the three plugins. Six PDF, Word, and Excel Skills have been removed. Published npm 0.11.1 Full installs 34 Skills. To install current local source, run `node scripts/install.mjs --preset full`.
+Current source contains 37 active Skills, including 30 in Repo Doctor and 37 across the three plugins. Six PDF, Word, and Excel Skills have been removed. Published npm 0.11.1 Full installs 34 Skills. To install current local source, run `node src/install.mjs --preset full`.
 
 ### Individual
 
