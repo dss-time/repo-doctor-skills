@@ -1,27 +1,22 @@
 id: repo.dependency-upgrade-analysis
 name:
-  en: Dependency Upgrade Analysis
-  zh-CN: 依赖升级分析
+  en: "Dependency Upgrade Analysis"
 category: engineering
 visibility: public
 version: 0.1.3
 status: beta
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
-  en: Explicit-invocation analysis of one defined dependency upgrade using manifests, lockfiles, repository usage, and verified official release evidence, covering compatibility, security, licensing, validation, and rollback. Do not trigger for ordinary code changes or modify manifests or lockfiles.
-  zh-CN: 仅显式调用：基于 manifest、锁文件、仓库用法和已验证官方发布资料分析一个已定义的依赖升级，覆盖兼容、安全、许可证、验证和回滚。不得因普通代码变更而触发，也不修改 manifest 或锁文件。
+  en: "Explicit-invocation analysis of one defined dependency upgrade using manifests, lockfiles, repository usage, and verified official release evidence, covering compatibility, security, licensing, validation, and rollback. Do not trigger for ordinary code changes or modify manifests or lockfiles."
+summary:
+  zh-CN: 分析依赖升级的兼容性、破坏性变化与回滚方案
 triggers:
   en:
     - analyze this dependency upgrade
     - assess upgrading this package
     - dependency upgrade analysis
-  zh-CN:
-    - 分析这个依赖升级
-    - 评估升级这个包
-    - 依赖升级分析
 tool_requirements:
   filesystem: read
   git: optional
@@ -43,6 +38,4 @@ output_schema:
   type: dependency_upgrade_report
 localization:
   en:
-    status: complete
-  zh-CN:
     status: complete

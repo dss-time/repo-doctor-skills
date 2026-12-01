@@ -1,27 +1,22 @@
 id: repo.repo-onboarding
 name:
-  en: Repo Onboarding
-  zh-CN: 仓库理解
+  en: "Repo Onboarding"
 category: engineering
 visibility: public
 version: 0.1.4
 status: beta
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
-  en: Understand an unfamiliar software repository before making changes.
-  zh-CN: 在修改代码前理解一个陌生软件仓库。
+  en: "Understand an unfamiliar software repository before making changes."
+summary:
+  zh-CN: 快速梳理陌生仓库结构、入口和真实命令
 triggers:
   en:
     - understand this repository
     - repo onboarding
     - explain this project
-  zh-CN:
-    - 理解这个项目
-    - 帮我看一下仓库结构
-    - 仓库理解
 tool_requirements:
   filesystem: read
   git: optional
@@ -43,6 +38,4 @@ output_schema:
   type: onboarding_report
 localization:
   en:
-    status: complete
-  zh-CN:
     status: complete

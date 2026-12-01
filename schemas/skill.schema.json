@@ -27,10 +27,9 @@
     },
     "name": {
       "type": "object",
-      "required": ["en", "zh-CN"],
+      "required": ["en"],
       "properties": {
-        "en": { "type": "string", "minLength": 1 },
-        "zh-CN": { "type": "string", "minLength": 1 }
+        "en": { "type": "string", "minLength": 1 }
       },
       "additionalProperties": false
     },
@@ -49,34 +48,35 @@
     },
     "default_locale": {
       "type": "string",
-      "enum": ["en", "zh-CN"]
+      "const": "en"
     },
     "supported_locales": {
       "type": "array",
-      "items": { "type": "string", "enum": ["en", "zh-CN"] },
-      "contains": { "const": "en" },
+      "items": { "type": "string", "enum": ["en"] },
+      "maxItems": 1,
       "minItems": 1,
       "uniqueItems": true
     },
     "description": {
       "type": "object",
-      "required": ["en", "zh-CN"],
+      "required": ["en"],
       "properties": {
-        "en": { "type": "string", "minLength": 1 },
-        "zh-CN": { "type": "string", "minLength": 1 }
+        "en": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "zh-CN": { "type": "string", "minLength": 1, "maxLength": 120 }
       },
       "additionalProperties": false
     },
     "triggers": {
       "type": "object",
-      "required": ["en", "zh-CN"],
+      "required": ["en"],
       "properties": {
         "en": {
-          "type": "array",
-          "items": { "type": "string" },
-          "minItems": 1
-        },
-        "zh-CN": {
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1
@@ -182,7 +182,7 @@
         },
         "minimum_validation": {
           "type": "object",
-          "required": ["en", "zh-CN"],
+          "required": ["en"],
           "properties": {
             "en": {"type": "string", "minLength": 1},
             "zh-CN": {"type": "string", "minLength": 1}
@@ -210,7 +210,7 @@
     },
     "localization": {
       "type": "object",
-      "required": ["en", "zh-CN"],
+      "required": ["en"],
       "properties": {
         "en": {
           "type": "object",
@@ -218,15 +218,9 @@
           "properties": {
             "status": { "enum": ["complete", "partial"] }
           }
-        },
-        "zh-CN": {
-          "type": "object",
-          "required": ["status"],
-          "properties": {
-            "status": { "enum": ["complete", "partial"] }
-          }
         }
-      }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": true

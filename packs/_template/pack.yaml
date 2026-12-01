@@ -6,7 +6,7 @@ category: template
 visibility: public
 version: 0.1.0
 status: draft
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
   - zh-CN

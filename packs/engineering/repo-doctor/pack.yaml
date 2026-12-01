@@ -6,7 +6,7 @@ category: engineering
 visibility: public
 version: 0.14.0
 status: beta
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
   - zh-CN
@@ -41,3 +41,6 @@ skills:
   - safe-fix-implementation
   - feature-implementation
   - multi-agent-workflow
+  - scan-and-fix
+  - debug-and-fix
+  - review-and-harden

@@ -1,27 +1,22 @@
 id: repo.change-impact-analysis
 name:
-  en: Change Impact Analysis
-  zh-CN: 变更影响分析
+  en: "Change Impact Analysis"
 category: engineering
 visibility: public
 version: 0.1.4
 status: beta
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
-  en: Analyze general dependency and compatibility impact before modifying, renaming, moving, or deleting shared code. Use dependency-upgrade-analysis, api-contract-review, database-migration-review, or dead-code-verification when the core question is that specialized risk; do not modify files.
-  zh-CN: 在修改、重命名、移动或删除共享代码前分析一般依赖关系和兼容性影响。核心问题是依赖升级、API 契约、数据库迁移或死代码可删除性时使用对应专项 Skill；本 Skill 不修改文件。
+  en: "Analyze general dependency and compatibility impact before modifying, renaming, moving, or deleting shared code. Use dependency-upgrade-analysis, api-contract-review, database-migration-review, or dead-code-verification when the core question is that specialized risk; do not modify files. Use when a proposed change needs a read-only impact and compatibility assessment. Do NOT use when the user requests implementation or an unrelated repository-wide scan."
+summary:
+  zh-CN: 分析变更影响、依赖关系、兼容性与验证范围
 triggers:
   en:
     - what will this change affect
     - can I rename this
     - change impact analysis
-  zh-CN:
-    - 这个改动会影响什么
-    - 可以重命名这个吗
-    - 变更影响分析
 tool_requirements:
   filesystem: read
   git: optional
@@ -43,6 +38,4 @@ output_schema:
   type: impact_analysis_report
 localization:
   en:
-    status: complete
-  zh-CN:
     status: complete

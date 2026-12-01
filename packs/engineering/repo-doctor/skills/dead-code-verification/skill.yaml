@@ -1,21 +1,19 @@
 id: repo.dead-code-verification
 name:
-  en: Dead Code Verification
-  zh-CN: 死代码验证
+  en: "Dead Code Verification"
 category: engineering
 visibility: public
 version: 0.1.3
 status: beta
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
-  en: Verify whether a specific symbol, file, route, configuration path, or feature is safely removable by checking static and dynamic usage, registries, build entries, templates, plugins, scripts, and external contracts. Use for evidence of unused code; do not perform general impact analysis, assume absence from text search proves safety, or delete code.
-  zh-CN: 通过检查静态与动态使用、注册器、构建入口、模板、插件、脚本和外部契约，验证具体符号、文件、路由、配置路径或功能是否可安全删除。用于无用代码证据；不替代通用影响分析，不把文本搜索无结果当安全证明，也不删除代码。
+  en: "Verify whether a specific symbol, file, route, configuration path, or feature is safely removable by checking static and dynamic usage, registries, build entries, templates, plugins, scripts, and external contracts. Use for evidence of unused code; do not perform general impact analysis, assume absence from text search proves safety, or delete code."
+summary:
+  zh-CN: 用静态和运行时证据确认代码是否可安全删除
 triggers:
   en: [verify whether this code is dead, prove this file is unused, dead code verification]
-  zh-CN: [验证这段代码是否无用, 证明这个文件未使用, 死代码验证]
 tool_requirements:
   filesystem: read
   git: optional
@@ -35,4 +33,3 @@ execution:
 output_schema: {type: dead_code_verification_report}
 localization:
   en: {status: complete}
-  zh-CN: {status: complete}

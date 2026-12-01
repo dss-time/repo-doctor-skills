@@ -1,25 +1,21 @@
 id: template.example-skill
 name:
-  en: Example Skill
-  zh-CN: 示例 Skill
+  en: "Example Skill"
 category: template
 visibility: public
 version: 0.1.0
 status: draft
-default_locale: zh-CN
+default_locale: en
 supported_locales:
   - en
-  - zh-CN
 description:
-  en: Demonstrate the required public-safe skill file structure.
-  zh-CN: 演示公开安全 Skill 所需的标准文件结构。
+  en: "Demonstrate the required public-safe skill file structure."
+summary:
+  zh-CN: 示例 Skill：展示规范的 Skill 结构
 triggers:
   en:
     - example skill
     - demonstrate a skill structure
-  zh-CN:
-    - 示例 Skill
-    - 演示 Skill 结构
 tool_requirements:
   filesystem: read
   git: none
@@ -37,6 +33,4 @@ output_schema:
   type: example_report
 localization:
   en:
-    status: complete
-  zh-CN:
     status: complete

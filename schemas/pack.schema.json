@@ -5,6 +5,7 @@
   "type": "object",
   "required": ["id", "name", "category", "visibility", "version", "status", "skills"],
   "properties": {
+    "default_locale": { "const": "en" },
     "id": { "type": "string", "minLength": 1 },
     "name": {
       "type": "object",
