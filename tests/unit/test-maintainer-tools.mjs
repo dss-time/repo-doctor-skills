@@ -222,6 +222,21 @@ try {
     "inline and block risk mappings must normalize to the same value",
   );
 
+  const blockScalarDoc = parseYamlSubset([
+    "id: fixture.multiline",
+    "summary: >-",
+    "  Folded line one",
+    "  and line two.",
+    "notes: |-",
+    "  Line A",
+    "  Line B",
+    "enabled: true # trailing comment",
+    "",
+  ].join("\n"));
+  expect(blockScalarDoc.summary === "Folded line one and line two.", "unified YAML parser should support folded block scalars");
+  expect(blockScalarDoc.notes === "Line A\nLine B", "unified YAML parser should support literal block scalars");
+  expect(blockScalarDoc.enabled === true, "unified YAML parser should support trailing comments");
+
   function replaceYamlSection(source, key, replacement) {
     const lines = source.split("\n");
     const start = lines.findIndex((line) => line.startsWith(`${key}:`));

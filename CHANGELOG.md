@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Unify repository YAML parsing (`tools/validate-yaml-schemas.mjs` and `tools/sync-pack-plugin.mjs`) onto the standard `yaml` library while preserving strict indentation and duplicate-key diagnostics.
+- Consolidate `test:core`, `test:workflow`, `test:release`, `test:eval`, and `test:ux` in `package.json` onto native `node --test` parallel execution.
 - Replace external `zip`/`unzip` binary invocations across ChatGPT Skill packaging, quality checks, release validation, and build-integrity tests with a zero-dependency pure-Node deterministic ZIP implementation (`tools/deterministic-zip.mjs` using `node:zlib`).
 - Remove unused empty directory `packs/office/`.
 

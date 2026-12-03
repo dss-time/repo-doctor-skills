@@ -1,4 +1,3 @@
-import { createRequire } from "node:module";
 import {
   copyFileSync,
   existsSync,
@@ -14,15 +13,10 @@ import {
   copyDirectoryContents,
   sortedDirectoryEntries,
 } from "./deterministic-files.mjs";
-import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
+import { parseYaml, parseYamlSubset } from "./validate-yaml-schemas.mjs";
 
-const require = createRequire(import.meta.url);
 export function readSkillMetadata(skillDir) {
-  // Build-time dev dependency; packed installations only copy prepared assets.
-  const yaml = require('yaml');
-  const document = yaml.parseDocument(readFileSync(path.join(skillDir, 'skill.yaml'), 'utf8'), { uniqueKeys: true });
-  if (document.errors.length) throw document.errors[0];
-  return document.toJS();
+  return parseYaml(readFileSync(path.join(skillDir, "skill.yaml"), "utf8"));
 }
 
 const activeSkillStatuses = new Set(["draft", "beta", "stable"]);

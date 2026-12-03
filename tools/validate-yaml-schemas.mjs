@@ -1,9 +1,20 @@
 import { readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sortedDirectoryEntries } from "./deterministic-files.mjs";
 
+const require = createRequire(import.meta.url);
 const scriptRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function loadYaml() {
+  try {
+    return require("yaml");
+  } catch (error) {
+    if (error.code !== "MODULE_NOT_FOUND") throw error;
+    return require("../package-assets/skill-lint-yaml/index.js");
+  }
+}
 
 function parseArgs(argv) {
   const options = {
@@ -25,192 +36,70 @@ function parseArgs(argv) {
   return options;
 }
 
-function splitFlow(value, lineNumber) {
-  const parts = [];
-  let current = "";
-  let quote = null;
-  let depth = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index];
-    if (quote) {
-      current += char;
-      if (char === quote) {
-        if (quote === "'" && value[index + 1] === "'") {
-          current += value[index + 1];
-          index += 1;
-        } else if (quote === '"' && value[index - 1] === "\\") {
-          // JSON-style escaping keeps this quote inside the string.
-        } else {
-          quote = null;
-        }
-      }
-      continue;
-    }
-    if (char === "'" || char === '"') {
-      quote = char;
-      current += char;
-    } else if (char === "[" || char === "{") {
-      depth += 1;
-      current += char;
-    } else if (char === "]" || char === "}") {
-      depth -= 1;
-      if (depth < 0) throw new Error(`line ${lineNumber}: unbalanced flow collection`);
-      current += char;
-    } else if (char === "," && depth === 0) {
-      if (!current.trim()) throw new Error(`line ${lineNumber}: empty flow collection item`);
-      parts.push(current.trim());
-      current = "";
-    } else {
-      current += char;
-    }
-  }
-  if (quote || depth !== 0) throw new Error(`line ${lineNumber}: unclosed flow collection or quote`);
-  if (current.trim()) parts.push(current.trim());
-  else if (value.trim()) throw new Error(`line ${lineNumber}: trailing comma is not supported`);
-  return parts;
-}
-
-function findFlowColon(value) {
-  let quote = null;
-  let depth = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index];
-    if (quote) {
-      if (char === quote && value[index - 1] !== "\\") quote = null;
-      continue;
-    }
-    if (char === "'" || char === '"') quote = char;
-    else if (char === "[" || char === "{") depth += 1;
-    else if (char === "]" || char === "}") depth -= 1;
-    else if (char === ":" && depth === 0) return index;
-  }
-  return -1;
-}
-
-function parseScalar(raw, lineNumber) {
-  const value = raw.trim();
-  if (!value) throw new Error(`line ${lineNumber}: empty scalar`);
-
-  if (value.startsWith("[")) {
-    if (!value.endsWith("]")) throw new Error(`line ${lineNumber}: unclosed flow sequence`);
-    const body = value.slice(1, -1).trim();
-    return body ? splitFlow(body, lineNumber).map((item) => parseScalar(item, lineNumber)) : [];
-  }
-  if (value.startsWith("{")) {
-    if (!value.endsWith("}")) throw new Error(`line ${lineNumber}: unclosed flow mapping`);
-    const result = Object.create(null);
-    const body = value.slice(1, -1).trim();
-    if (!body) return result;
-    for (const entry of splitFlow(body, lineNumber)) {
-      const separator = findFlowColon(entry);
-      if (separator < 1) throw new Error(`line ${lineNumber}: invalid flow mapping entry`);
-      const key = entry.slice(0, separator).trim();
-      if (!/^[A-Za-z0-9_-]+$/.test(key)) throw new Error(`line ${lineNumber}: unsupported mapping key ${key}`);
-      if (Object.hasOwn(result, key)) throw new Error(`line ${lineNumber}: duplicate key ${key}`);
-      result[key] = parseScalar(entry.slice(separator + 1), lineNumber);
-    }
-    return result;
-  }
-  if (value.startsWith('"')) {
-    if (!value.endsWith('"')) throw new Error(`line ${lineNumber}: unclosed double-quoted scalar`);
-    try {
-      return JSON.parse(value);
-    } catch (error) {
-      throw new Error(`line ${lineNumber}: invalid double-quoted scalar (${error.message})`);
-    }
-  }
-  if (value.startsWith("'")) {
-    if (!value.endsWith("'")) throw new Error(`line ${lineNumber}: unclosed single-quoted scalar`);
-    return value.slice(1, -1).replaceAll("''", "'");
-  }
-  if (/^[|>&*!]/.test(value)) throw new Error(`line ${lineNumber}: unsupported YAML feature in scalar`);
-  if (value === "true") return true;
-  if (value === "false") return false;
-  if (value === "null" || value === "~") return null;
-  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value)) return Number(value);
-  return value;
-}
-
-export function parseYamlSubset(source) {
-  const tokens = [];
-  const lines = source.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n").split("\n");
+function checkIndentation(lines) {
+  let blockScalarIndent = null;
+  let hasContent = false;
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    if (line.includes("\t")) throw new Error(`line ${index + 1}: tabs are not allowed for indentation`);
-    if (!line.trim() || line.trimStart().startsWith("#")) continue;
+    const trimmed = line.trim();
+    if (!trimmed) continue;
     const indent = line.length - line.trimStart().length;
-    if (indent % 2 !== 0) throw new Error(`line ${index + 1}: indentation must use multiples of two spaces`);
-    tokens.push({ indent, content: line.slice(indent), lineNumber: index + 1 });
-  }
-  if (!tokens.length) throw new Error("document is empty");
-  if (tokens[0].indent !== 0) throw new Error(`line ${tokens[0].lineNumber}: root content must start at indentation zero`);
-
-  function parseNode(start, indent) {
-    const first = tokens[start];
-    if (!first || first.indent !== indent) {
-      throw new Error(`line ${first?.lineNumber ?? lines.length}: expected indentation ${indent}`);
+    if (blockScalarIndent !== null) {
+      if (indent > blockScalarIndent) continue;
+      blockScalarIndent = null;
     }
-    const isArray = first.content === "-" || first.content.startsWith("- ");
-    const container = isArray ? [] : Object.create(null);
-    let cursor = start;
-
-    while (cursor < tokens.length && tokens[cursor].indent === indent) {
-      const token = tokens[cursor];
-      const listLine = token.content === "-" || token.content.startsWith("- ");
-      if (listLine !== isArray) throw new Error(`line ${token.lineNumber}: cannot mix sequence and mapping entries`);
-
-      if (isArray) {
-        const raw = token.content.slice(1).trim();
-        if (raw) {
-          container.push(parseScalar(raw, token.lineNumber));
-          cursor += 1;
-          if (cursor < tokens.length && tokens[cursor].indent > indent) {
-            throw new Error(`line ${tokens[cursor].lineNumber}: unexpected indentation after a scalar sequence item`);
-          }
-        } else {
-          const child = tokens[cursor + 1];
-          if (!child || child.indent <= indent) throw new Error(`line ${token.lineNumber}: sequence item has no value`);
-          if (child.indent !== indent + 2) throw new Error(`line ${child.lineNumber}: indentation jumped more than two spaces`);
-          const parsed = parseNode(cursor + 1, indent + 2);
-          container.push(parsed.value);
-          cursor = parsed.next;
-        }
-        continue;
-      }
-
-      const match = token.content.match(/^([A-Za-z0-9_-]+):(.*)$/);
-      if (!match) throw new Error(`line ${token.lineNumber}: expected an unquoted mapping key followed by ':'`);
-      const [, key, remainder] = match;
-      if (Object.hasOwn(container, key)) throw new Error(`line ${token.lineNumber}: duplicate key ${key}`);
-      const raw = remainder.trim();
-      if (raw) {
-        container[key] = parseScalar(raw, token.lineNumber);
-        cursor += 1;
-        if (cursor < tokens.length && tokens[cursor].indent > indent) {
-          throw new Error(`line ${tokens[cursor].lineNumber}: unexpected indentation after scalar key ${key}`);
-        }
-      } else {
-        const child = tokens[cursor + 1];
-        if (!child || child.indent <= indent) throw new Error(`line ${token.lineNumber}: key ${key} has no value`);
-        if (child.indent !== indent + 2) throw new Error(`line ${child.lineNumber}: indentation jumped more than two spaces`);
-        const parsed = parseNode(cursor + 1, indent + 2);
-        container[key] = parsed.value;
-        cursor = parsed.next;
-      }
+    if (trimmed.startsWith("#")) continue;
+    if (line.slice(0, indent).includes("\t")) {
+      throw new Error(`line ${index + 1}: tabs are not allowed for indentation`);
     }
-    if (cursor < tokens.length && tokens[cursor].indent > indent) {
-      throw new Error(`line ${tokens[cursor].lineNumber}: unexpected indentation`);
+    if (indent % 2 !== 0) {
+      throw new Error(`line ${index + 1}: indentation must use multiples of two spaces`);
     }
-    return { value: container, next: cursor };
+    if (!hasContent) {
+      if (indent !== 0) throw new Error(`line ${index + 1}: root content must start at indentation zero`);
+      hasContent = true;
+    }
+    if (/(?::|\s-)\s*[|>][+-]?\d*(?:\s+#.*)?$/.test(trimmed)) {
+      blockScalarIndent = indent;
+    }
   }
-
-  const parsed = parseNode(0, 0);
-  if (parsed.next !== tokens.length) {
-    throw new Error(`line ${tokens[parsed.next].lineNumber}: indentation does not match an open mapping or sequence`);
-  }
-  if (Array.isArray(parsed.value)) throw new Error("document root must be a mapping");
-  return parsed.value;
+  if (!hasContent) throw new Error("document is empty");
 }
+
+function duplicateKeyName(lines, error) {
+  const line = error.linePos?.[0]?.line;
+  const col = error.linePos?.[0]?.col ?? 1;
+  if (!line || !lines[line - 1]) return null;
+  const slice = lines[line - 1].slice(Math.max(0, col - 1));
+  const match = slice.match(/^["']?([^"':\s]+)["']?\s*:/);
+  return match ? { line, key: match[1] } : { line, key: null };
+}
+
+export function parseYaml(source) {
+  const normalized = source.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n");
+  const lines = normalized.split("\n");
+  checkIndentation(lines);
+
+  const yaml = loadYaml();
+  const document = yaml.parseDocument(normalized, {
+    uniqueKeys: true,
+    stringKeys: true,
+    strict: true,
+  });
+  if (document.errors.length) {
+    const first = document.errors[0];
+    if (first.code === "DUPLICATE_KEY") {
+      const detail = duplicateKeyName(lines, first);
+      if (detail?.key) throw new Error(`line ${detail.line}: duplicate key ${detail.key}`);
+    }
+    throw new Error(first.message);
+  }
+  if (!document.contents) throw new Error("document is empty");
+  if (!yaml.isMap(document.contents)) throw new Error("document root must be a mapping");
+  return document.toJS();
+}
+
+export const parseYamlSubset = parseYaml;
 
 function sameValue(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
