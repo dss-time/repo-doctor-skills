@@ -30,13 +30,15 @@ node bin/repo-doctor-skills.mjs install
 npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
 ```
 
-## 安装中文选项
+## 中文触发与清理
+
+默认执行 `npx repo-doctor-skills install` 即已安装英文单源规则、中文触发摘要与按用户语言回复规则，无需额外传参。`--language zh-CN` 安装的文件与默认完全一致，仅用于输出中文安装提示并兼容既有命令：
 
 ```bash
 npx repo-doctor-skills install --language zh-CN
 ```
 
-`--language zh-CN` 不会联网翻译，也不会安装第二套 Skill；它安装同一份英文正文，并使用中文摘要帮助匹配中文提问；激活测试验证路由约定，不保证所有模型的实际命中率。安装器始终离线、确定性、无运行时翻译依赖。
+安装过程始终离线、确定性、无运行时翻译依赖，激活测试验证路由约定，不保证所有模型的实际命中率。安装时附加 `--prune` 可清理已下线/改名的历史 Repo Doctor Skill；如需卸载，可运行 `npx repo-doctor-skills uninstall --skill SLUG` 或 `npx repo-doctor-skills uninstall --all`（不会触碰无关的第三方 Skill）。
 
 维护者如需在发布阶段制作中文派生材料，可在可丢弃的产物副本上显式运行 `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`，使用经过审核的本地译文字典。它不属于安装流程，安装用户不需要 API Key，也不会被主构建或安装命令调用。
 
@@ -48,7 +50,7 @@ npx repo-doctor-skills install --language zh-CN
 npx repo-doctor-skills hooks install --host codex --id scoped-fix --scope src/parser.ts
 ```
 
-Claude Code 和 Cursor 分别使用 `--host claude` 与 `--host cursor`。Hook 会检查范围、受保护路径和已有用户修改；Stop 阶段生成可贴入 PR 的验证证明。普通非 Git 目录或没有 Change Guard 基线的目录会安静跳过，不影响日常编辑。Windows 使用纯 Node 的 `.mjs` 入口，无需 Bash。
+Claude Code 和 Cursor 分别使用 `--host claude` 与 `--host cursor`。Hook 会检查范围、受保护路径和已有用户修改；默认采用 `--shell-policy strict`（仅放行精确匹配的 `--verify-command`），日常排查可使用 `--shell-policy verify-and-readonly`（额外放行无管道/重定向的只读排查命令如 `git diff/status/log`、`rg`、`cat`、`head`、`wc`），或 `--shell-policy advisory`（依赖 PostToolUse 越界兜底并继续拦截结构化写入）；Stop 阶段生成的 PR 证明会如实记录当前 Shell 策略。可用 `hooks update --host codex --id scoped-fix [--verify-command COMMAND | --clear-verify-command] [--shell-policy strict|verify-and-readonly|advisory]` 调整策略，用 `hooks uninstall --host codex [--id scoped-fix]` 安全移除 Repo Doctor Hook 配置与状态（保留用户原有 Hook 和 PR 证明）。普通非 Git 目录或没有 Change Guard 基线的目录会安静跳过，不影响日常编辑。Windows 使用纯 Node 的 `.mjs` 入口，无需 Bash。
 
 <!-- SKILL_CATALOG_ZH_START -->
 <details>

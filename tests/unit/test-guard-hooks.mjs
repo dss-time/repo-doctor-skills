@@ -189,3 +189,197 @@ test('unconfigured folders quietly skip and Windows commands use Node without Ba
   assert.match(windows, /"C:\\Project space"/);
   assert.throws(() => hookCommand('codex', 'pre', 'C:\\%unsafe%', 'fixture', '', ['src'], 'win32'));
 });
+
+test('hooks update modifies or clears verifyCommand without mutating baseline, and rejects scope changes', async t => {
+  const { handleGuardHook } = await import('../../src/guard-hooks.mjs');
+  const root = fixture(t);
+  assert.equal(command(root, 'hooks', 'install', '--host', 'codex', '--id', 'upd', '--scope', 'src/allowed.txt').status, 0);
+  const blocked = await handleGuardHook('codex', 'pre', root, 'upd', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: 'npm test' },
+  });
+  assert.match(JSON.stringify(blocked), /terminal effects are opaque/);
+
+  const updated = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'upd', '--verify-command', 'npm test');
+  assert.equal(updated.status, 0, updated.stderr);
+  assert.equal(JSON.parse(updated.stdout).status, 'updated');
+  assert.equal(JSON.parse(updated.stdout).verifyCommand, 'npm test');
+
+  const allowed = await handleGuardHook('codex', 'pre', root, 'upd', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: 'npm test' },
+  });
+  assert.doesNotMatch(JSON.stringify(allowed), /deny/);
+
+  const scopeRejected = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'upd', '--scope', 'README.md', '--verify-command', 'npm test');
+  assert.equal(scopeRejected.status, 1);
+  assert.match(scopeRejected.stderr, /Cannot change --scope/);
+
+  const cleared = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'upd', '--clear-verify-command');
+  assert.equal(cleared.status, 0, cleared.stderr);
+  assert.equal(JSON.parse(cleared.stdout).verifyCommand, null);
+
+  const blockedAgain = await handleGuardHook('codex', 'pre', root, 'upd', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: 'npm test' },
+  });
+  assert.match(JSON.stringify(blockedAgain), /terminal effects are opaque/);
+});
+
+test('hooks uninstall removes Repo Doctor handlers and state across hosts while preserving user hooks and allowing reinstall', t => {
+  for (const [host, [filename, events]] of Object.entries(hosts)) {
+    const root = fixture(t);
+    const config = path.join(root, filename);
+    mkdirSync(path.dirname(config), { recursive: true });
+    const customHook = host === 'cursor'
+      ? { matcher: 'Write', command: 'echo user-hook' }
+      : { matcher: 'Write', hooks: [{ type: 'command', command: 'echo user-hook', timeout: 30 }] };
+    writeFileSync(config, JSON.stringify({
+      ...(host === 'cursor' ? { version: 1 } : {}),
+      fixture: true,
+      hooks: { [events[0]]: [customHook] },
+    }, null, 2) + '\n');
+
+    const noop = command(root, 'hooks', 'uninstall', '--host', host);
+    assert.equal(noop.status, 0, noop.stderr);
+    assert.equal(JSON.parse(noop.stdout).status, 'not_installed');
+
+    assert.equal(command(root, 'hooks', 'install', '--host', host, '--id', 'first-task', '--scope', 'src/allowed.txt').status, 0);
+    const receiptPath = path.join(root, '.repo-doctor/hooks/first-task-receipt.md');
+    writeFileSync(receiptPath, '# Preserved receipt\n');
+
+    const wrongId = command(root, 'hooks', 'uninstall', '--host', host, '--id', 'other-task');
+    assert.equal(wrongId.status, 1);
+    assert.match(wrongId.stderr, /different task ID/);
+
+    const uninstalled = command(root, 'hooks', 'uninstall', '--host', host, '--id', 'first-task');
+    assert.equal(uninstalled.status, 0, uninstalled.stderr);
+    const report = JSON.parse(uninstalled.stdout);
+    assert.equal(report.status, 'uninstalled');
+    assert.equal(report.removedHandlers, 3);
+    assert.deepEqual(report.removedStateFiles, [`.repo-doctor/hooks/first-task-${host}.json`]);
+
+    const remainingConfig = JSON.parse(readFileSync(config, 'utf8'));
+    assert.equal(remainingConfig.fixture, true);
+    assert.deepEqual(remainingConfig.hooks[events[0]], [customHook]);
+    assert.equal(remainingConfig.hooks[events[1]], undefined);
+    assert.equal(remainingConfig.hooks[events[2]], undefined);
+    assert.equal(readFileSync(receiptPath, 'utf8'), '# Preserved receipt\n');
+
+    const reinstalled = command(root, 'hooks', 'install', '--host', host, '--id', 'second-task', '--scope', 'README.md');
+    assert.equal(reinstalled.status, 0, reinstalled.stderr);
+  }
+});
+
+test('isSafeReadOnlyShellCommand allows benign inspection and blocks injection, write flags, and protected reads', async t => {
+  const { isSafeReadOnlyShellCommand } = await import('../../src/guard-hooks.mjs');
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'rd-shell-policy-')));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, 'src'));
+  writeFileSync(path.join(root, 'src/allowed.txt'), 'hello\n');
+  writeFileSync(path.join(root, '.env'), 'SECRET=1\n');
+
+  for (const allowed of [
+    'git status --short',
+    'git --no-pager diff src/allowed.txt',
+    'git log -n 5 --oneline',
+    'git show HEAD:src/allowed.txt',
+    "rg 'foo|bar' src/allowed.txt",
+    'rg --files src',
+    'cat src/allowed.txt',
+    'head -n 10 src/allowed.txt',
+    'wc -l src/allowed.txt',
+    'ls -la src',
+    'pwd',
+    'repo-doctor-skills change check --id fixture --json',
+    'repo-doctor-skills skills lint skills',
+  ]) {
+    assert.equal(isSafeReadOnlyShellCommand(allowed, root, root), true, `expected allowed: ${allowed}`);
+  }
+
+  for (const blocked of [
+    'git status && rm -rf src',
+    'git diff > out.txt',
+    'cat src/allowed.txt | sh',
+    'ls; touch pwned',
+    'ls $(whoami)',
+    'ls "$(whoami)"',
+    'ls `whoami`',
+    'git -c core.pager=sh log',
+    'git diff --output=out.txt',
+    'git diff --ext-diff',
+    'git checkout -- src/allowed.txt',
+    'git commit -m nope',
+    'rg --pre=sh pattern src',
+    'rg --pre-glob=* pattern src',
+    'tree -o out.txt',
+    'cat .env',
+    'cat .git/config',
+    'cat ../outside.txt',
+    'cat /etc/passwd',
+    'rg secret .env',
+    'node -e 0',
+    'rm src/allowed.txt',
+    'find . -exec sh {} ;',
+    'repo-doctor-skills workflow verify --id fixture -- true',
+    'cat "unclosed',
+  ]) {
+    assert.equal(isSafeReadOnlyShellCommand(blocked, root, root), false, `expected blocked: ${blocked}`);
+  }
+});
+
+test('hooks --shell-policy tiers enforce strict, verify-and-readonly, and advisory and record policy in receipts', async t => {
+  const { handleGuardHook } = await import('../../src/guard-hooks.mjs');
+  const root = fixture(t);
+
+  const badPolicy = command(root, 'hooks', 'install', '--host', 'codex', '--id', 'bad', '--scope', 'src/allowed.txt', '--shell-policy', 'permissive');
+  assert.equal(badPolicy.status, 1);
+  assert.match(badPolicy.stderr, /Unsupported --shell-policy/);
+
+  const installed = command(root, 'hooks', 'install', '--host', 'codex', '--id', 'tiered', '--scope', 'src/allowed.txt',
+    '--verify-command', 'npm test', '--shell-policy', 'verify-and-readonly');
+  assert.equal(installed.status, 0, installed.stderr);
+  assert.equal(JSON.parse(installed.stdout).shellPolicy, 'verify-and-readonly');
+
+  const allowVerify = await handleGuardHook('codex', 'pre', root, 'tiered', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: 'npm test' },
+  });
+  assert.doesNotMatch(JSON.stringify(allowVerify), /deny/);
+
+  const allowReadOnly = await handleGuardHook('codex', 'pre', root, 'tiered', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: "rg 'original' src/allowed.txt" },
+  });
+  assert.doesNotMatch(JSON.stringify(allowReadOnly), /deny/);
+
+  const denyArbitrary = await handleGuardHook('codex', 'pre', root, 'tiered', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: 'node -e 0' },
+  });
+  assert.match(JSON.stringify(denyArbitrary), /read-only allowlist/);
+
+  const denyChained = await handleGuardHook('codex', 'pre', root, 'tiered', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: 'git status && echo injected' },
+  });
+  assert.match(JSON.stringify(denyChained), /deny/);
+
+  await handleGuardHook('codex', 'stop', root, 'tiered', ['src/allowed.txt'], { cwd: root });
+  const receipts = readdirSync(path.join(root, '.repo-doctor/hooks')).filter(name => name.endsWith('.md'));
+  assert.equal(receipts.length, 1);
+  assert.match(readFileSync(path.join(root, '.repo-doctor/hooks', receipts[0]), 'utf8'), /Shell policy: verify-and-readonly/);
+
+  const switched = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'tiered', '--shell-policy', 'advisory');
+  assert.equal(switched.status, 0, switched.stderr);
+  assert.equal(JSON.parse(switched.stdout).shellPolicy, 'advisory');
+
+  const allowAdvisoryShell = await handleGuardHook('codex', 'pre', root, 'tiered', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: 'node -e 0' },
+  });
+  assert.doesNotMatch(JSON.stringify(allowAdvisoryShell), /deny/);
+
+  const denyOutsideWorkdir = await handleGuardHook('codex', 'pre', root, 'tiered', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'Bash', tool_input: { command: 'node -e 0', workdir: '..' },
+  });
+  assert.match(JSON.stringify(denyOutsideWorkdir), /deny/);
+
+  const stillGatesWrites = await handleGuardHook('codex', 'pre', root, 'tiered', ['src/allowed.txt'], {
+    cwd: root, tool_name: 'apply_patch',
+    tool_input: { command: '*** Begin Patch\n*** Update File: README.md\n@@\n-original\n+changed\n*** End Patch' },
+  });
+  assert.match(JSON.stringify(stillGatesWrites), /outside the declared scope/);
+});

@@ -229,6 +229,63 @@ try {
     const stagingDirs = readdirSync(tempRoot).filter((name) => name.startsWith(".repo-doctor-install-"));
     assert.equal(stagingDirs.length, failRestore ? 1 : 0, "retain backup only when restoration needs recovery");
   }
+
+  // Verify --prune removes retired/renamed Repo Doctor Skills while preserving third-party Skills and symlinks.
+  const pruneTarget = path.join(tempRoot, "prune-skills");
+  assert.equal(cli(["--skill", "debug-and-fix", "--target-dir", pruneTarget]).status, 0);
+  const mkSkill = (dir, slug, body = "---\nname: " + slug + "\ndescription: fixture\n---\n") => {
+    fs.mkdirSync(path.join(dir, slug), { recursive: true });
+    writeFileSync(path.join(dir, slug, "SKILL.md"), body);
+  };
+  mkSkill(pruneTarget, "pdf-review-basic");
+  mkSkill(pruneTarget, "word-document-review-basic");
+  mkSkill(pruneTarget, "requirements-to-spec");
+  mkSkill(pruneTarget, "custom-third-party");
+  const symlinkSource = path.join(tempRoot, "symlinked-legacy");
+  mkSkill(tempRoot, "symlinked-legacy");
+  symlinkSync(symlinkSource, path.join(pruneTarget, "excel-data-quality-check-basic"));
+
+  const pruned = cli(["--skill", "debug-and-fix", "--prune", "--target-dir", pruneTarget]);
+  assert.equal(pruned.status, 0, pruned.stderr || pruned.stdout);
+  assert.match(pruned.stdout, /Pruned: 3 legacy Skills/);
+  assert.ok(!existsSync(path.join(pruneTarget, "pdf-review-basic")));
+  assert.ok(!existsSync(path.join(pruneTarget, "word-document-review-basic")));
+  assert.ok(!existsSync(path.join(pruneTarget, "requirements-to-spec")));
+  assert.ok(existsSync(path.join(pruneTarget, "debug-and-fix", "SKILL.md")));
+  assert.ok(existsSync(path.join(pruneTarget, "custom-third-party", "SKILL.md")), "third-party Skill must be preserved");
+  assert.ok(fs.lstatSync(path.join(pruneTarget, "excel-data-quality-check-basic")).isSymbolicLink(), "symlinks must not be removed");
+
+  // Verify uninstall (--skill and --all) removes only Repo Doctor Skills, updates ledger, and protects third-party Skills.
+  const binPath = path.join(root, "bin", "repo-doctor-skills.mjs");
+  const runBin = (args) => spawnSync(process.execPath, [binPath, ...args], {
+    cwd: root, encoding: "utf8", env: { ...process.env, CODEX_HOME: "", AGENTS_HOME: "" }, timeout: 15000,
+  });
+  const uninstallTarget = path.join(tempRoot, "uninstall-skills");
+  assert.equal(runBin(["install", "--target-dir", uninstallTarget]).status, 0);
+  mkSkill(uninstallTarget, "pdf-review-basic");
+  mkSkill(uninstallTarget, "third-party-skill");
+
+  assert.equal(runBin(["uninstall", "--target-dir", uninstallTarget]).status, 2);
+  assert.equal(runBin(["uninstall", "--skill", "third-party-skill", "--target-dir", uninstallTarget]).status, 2);
+  assert.ok(existsSync(path.join(uninstallTarget, "third-party-skill", "SKILL.md")));
+
+  const removedOne = runBin(["uninstall", "--skill", "safe-code-review", "--target-dir", uninstallTarget]);
+  assert.equal(removedOne.status, 0, removedOne.stderr || removedOne.stdout);
+  assert.match(removedOne.stdout, /Removed: 1 Skills \(safe-code-review\)/);
+  assert.ok(!existsSync(path.join(uninstallTarget, "safe-code-review")));
+  assert.equal(Object.hasOwn(readInstallationState(uninstallTarget).entries, "safe-code-review"), false);
+  assert.equal(Object.hasOwn(readInstallationState(uninstallTarget).entries, "debug-and-fix"), true);
+
+  const removedAll = runBin(["uninstall", "--all", "--target-dir", uninstallTarget]);
+  assert.equal(removedAll.status, 0, removedAll.stderr || removedAll.stdout);
+  assert.match(removedAll.stdout, /Removed: 7 Skills/);
+  assert.deepEqual(readdirSync(uninstallTarget), ["third-party-skill"]);
+  assert.deepEqual(readInstallationState(uninstallTarget).entries, {});
+
+  const absentUninstall = path.join(tempRoot, "never-existed");
+  const noopUninstall = runBin(["uninstall", "--all", "--target-dir", absentUninstall]);
+  assert.equal(noopUninstall.status, 0, noopUninstall.stderr);
+  assert.ok(!existsSync(absentUninstall));
 } finally {
   rmSync(tempRoot, { recursive: true, force: true });
 }

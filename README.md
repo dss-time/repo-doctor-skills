@@ -47,9 +47,9 @@ Run this before the first write in the candidate worktree. Example for Codex, us
 npx repo-doctor-skills hooks install --host codex --id scoped-fix --scope src/parser.ts
 ```
 
-Use `claude` or `cursor` for those hosts. The installer merges local Hook settings and captures the scope baseline. Reload the candidate workspace and approve the Hook through the host's native trust controls. To create the worktree and install Hooks together, use `workflow isolate --host codex` with the task ID and paths.
+Use `claude` or `cursor` for those hosts. The installer merges local Hook settings and captures the scope baseline. Reload the candidate workspace and approve the Hook through the host's native trust controls. To create the worktree and install Hooks together, use `workflow isolate --host codex` with the task ID and paths. Use `hooks update --host codex --id scoped-fix (--verify-command COMMAND | --clear-verify-command)` to adjust the allowed verification command, and `hooks uninstall --host codex [--id scoped-fix]` to cleanly remove Repo Doctor handlers and state while preserving other host settings and PR receipts.
 
-The Hook blocks out-of-scope structured edits, protected paths, and edits to preexisting dirty files. It permits a terminal check only when the exact command was reviewed and configured with `--verify-command`. Use `workflow verify --id scoped-fix -- EXECUTABLE ARG...` to record a real exit status. The Stop Hook writes the PR receipt under `.repo-doctor/hooks/`. The receipt records coverage limits and flags stale verification.
+The Hook blocks out-of-scope structured edits, protected paths, and edits to preexisting dirty files. By default (`--shell-policy strict`), it permits a terminal check only when the exact command was reviewed and configured with `--verify-command`. Use `--shell-policy verify-and-readonly` to also allow safe, single-command read-only inspection (`git status/diff/log/show/grep`, `rg`, `ls`, `cat`, `head`, `tail`, `wc`, read-only `repo-doctor-skills` checks) without shell chaining or redirection, or `--shell-policy advisory` to rely on PostToolUse Change Guard checks while keeping structured writes gated. Use `workflow verify --id scoped-fix -- EXECUTABLE ARG...` to record a real exit status. The Stop Hook writes the PR receipt under `.repo-doctor/hooks/`. The receipt records the active shell policy, coverage limits, and flags stale verification.
 
 Hook installation uses Git and Node.js 18+. Windows invokes Node directly; POSIX uses Bash with an optional Git-only fallback. Without Node, the installed launcher can compare Git-visible paths against the pinned HEAD. It reports incomplete coverage and denies new writes. Hooks cover supported host events. Run the Fixer with the host sandbox restricted to its isolated workspace.
 
@@ -70,11 +70,13 @@ codex plugin marketplace add dss-time/repo-doctor-skills
 codex plugin add repo-doctor@repo-doctor-marketplace
 ```
 
-English is the only maintained Skill source. Both language options install identical English rules offline, with Chinese activation metadata and replies in the user's language.
+English is the only maintained Skill source. Default `npx repo-doctor-skills install` already includes Chinese trigger summaries and instructions to reply in the user's language, so no language flag is required. `--language zh-CN` installs identical files offline and only switches installer confirmation messages and installation metadata (retained for compatibility).
 
 ```bash
 npx repo-doctor-skills install --language zh-CN
 ```
+
+Add `--prune` during installation to remove retired or renamed legacy Repo Doctor Skills without touching third-party Skills, or run `npx repo-doctor-skills uninstall (--skill SLUG | --all)` to uninstall.
 
 Installation never calls translation services. Optional maintainer-only translation uses a reviewed local dictionary: `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`.
 

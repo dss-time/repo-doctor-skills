@@ -72,8 +72,9 @@ function createCandidate(root, worktree, noHooks, head, files) {
     '-c', 'commit.gpgSign=false', 'commit', '--allow-empty', '-m', 'Approved temporary workspace snapshot']);
 }
 
-export async function isolateWorkflow(root, { id, scope, host, verifyCommand, snapshotDirty = false }) {
+export async function isolateWorkflow(root, { id, scope, host, verifyCommand, shellPolicy, snapshotDirty = false }) {
   validateChangeGuardId(id);
+  if (shellPolicy !== undefined && !host) throw new Error('--shell-policy requires --host');
   if (!scope?.length) throw new Error('Provide at least one authorized --scope path');
   root = realpathSync(root);
   const original = inspectGuardScope(root, scope);
@@ -100,7 +101,7 @@ export async function isolateWorkflow(root, { id, scope, host, verifyCommand, sn
   try {
     createCandidate(root, worktree, noHooks, original.head, files);
     const prepared = host
-      ? (await import('./guard-hooks.mjs')).installGuardHooks(worktree, { host, id, scope, verifyCommand })
+      ? (await import('./guard-hooks.mjs')).installGuardHooks(worktree, { host, id, scope, verifyCommand, shellPolicy })
       : null;
     const baseline = prepared?.baseline ?? runChangeGuard(worktree, 'begin', { id, scope });
     const recorded = inspectGuardBaseline(worktree, id);
@@ -111,7 +112,7 @@ export async function isolateWorkflow(root, { id, scope, host, verifyCommand, sn
     return {
       status: 'isolated', id, worktree, head: original.head, scope, baseline,
       ...(files.length ? { snapshot: { head: baseline.head, paths: overlapping } } : {}),
-      ...(prepared ? { hookConfig: prepared.config } : {}),
+      ...(prepared ? { hookConfig: prepared.config, shellPolicy: prepared.shellPolicy } : {}),
     };
   } catch (error) {
     throw new Error(`${error.message}. Any candidate data is at ${worktree}`);
@@ -170,10 +171,11 @@ export function runGuardedWorkflowCli(args, cwd = process.cwd()) {
     return verifyWorkflow(path.resolve(cwd, options['--root'] ?? '.'), required(options, '--id'), rest.slice(separator + 1));
   }
   if (action !== 'isolate') throw new Error('Usage: repo-doctor-skills workflow isolate --id ID --scope PATH [--root PATH]');
-  const options = parseOptions(rest, { values: ['--root', '--id', '--host', '--verify-command'], repeat: ['--scope'], flags: ['--snapshot-dirty'] });
+  const options = parseOptions(rest, { values: ['--root', '--id', '--host', '--verify-command', '--shell-policy'], repeat: ['--scope'], flags: ['--snapshot-dirty'] });
   return isolateWorkflow(path.resolve(cwd, options['--root'] ?? '.'), {
     id: required(options, '--id'), scope: options['--scope'],
     host: options['--host'], verifyCommand: options['--verify-command'],
+    shellPolicy: options['--shell-policy'],
     snapshotDirty: options['--snapshot-dirty'] === true,
   });
 }

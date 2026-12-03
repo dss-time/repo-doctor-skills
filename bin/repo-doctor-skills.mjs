@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { createRequire } from "node:module";
-import { runInstallerCli } from "../src/install.mjs";
+import { runInstallerCli, runUninstallerCli } from "../src/install.mjs";
 import { runWorkspaceCli, workspaceUsage } from "../src/workspace-cli.mjs";
 
 const require = createRequire(import.meta.url);
@@ -11,12 +11,13 @@ const args = process.argv.slice(2);
 const separator = args.indexOf("--");
 const cliArgs = separator < 0 ? args : args.slice(0, separator);
 
-if (args.length === 0 || cliArgs.includes("--help")) {
+if (args.length === 0 || (cliArgs.includes("--help") && !["install", "uninstall"].includes(args[0]))) {
   process.stdout.write([
     "Repo Doctor (repo-doctor-skills)",
     "",
     "Usage:",
     "  repo-doctor-skills install [options]",
+    "  repo-doctor-skills uninstall (--skill SLUG | --all) [--agent codex|shared] [--target-dir PATH]",
     "  repo-doctor-skills skills lint [PATH ...] [--json]",
     workspaceUsage,
     "  repo-doctor-skills --help",
@@ -25,12 +26,13 @@ if (args.length === 0 || cliArgs.includes("--help")) {
     "Install options:",
     "  --preset recommended|full",
     "  --skill <slug>",
-    "  --language en|zh-CN",
+    "  --language en|zh-CN (compatibility option; installed files are identical and always include Chinese triggers)",
     "  --agent codex|shared",
     "  --target-dir <path>",
+    "  --prune (remove retired or renamed legacy Repo Doctor Skills in the target)",
     "  --force (compatibility option)",
     "",
-    "English is the default. Chinese requests use the same English Skills with Chinese activation metadata. Installation is offline. Reinstalling replaces selected same-name Skills, including local edits. Identical content is skipped.",
+    "Default installation includes English rules with Chinese trigger summaries and reply-in-user-language instructions. --language zh-CN installs identical files offline and only switches CLI messages and installation metadata. Reinstalling replaces selected same-name Skills, including local edits. Identical content is skipped.",
     "Change Guard reports only. --scope accepts slash-separated repository-relative files or directories.",
     "Change Guard findings and unknown coverage exit 0; command or state errors exit 1. Use --json for a compact report.",
     "Receipt export defaults to Markdown on stdout. --out creates a new repository-relative file.",
@@ -43,6 +45,8 @@ if (args.length === 0 || cliArgs.includes("--help")) {
   process.exitCode = 0;
 } else if (args[0] === "install") {
   process.exitCode = await runInstallerCli(args.slice(1));
+} else if (args[0] === "uninstall") {
+  process.exitCode = await runUninstallerCli(args.slice(1));
 } else if (args[0] === "skills") {
   const { runSkillLintCli } = await import("../src/skill-lint.mjs");
   process.exitCode = runSkillLintCli(args.slice(1));

@@ -16,6 +16,7 @@ const removed = new Set([
   'pdf-review',
   'spreadsheet-data-cleaning',
 ]);
+export const legacySkillSlugs = Object.freeze([...new Set([...Object.keys(replacements), ...removed])].sort());
 const languages = new Set(['en', 'zh-CN', 'bilingual']);
 const ledgerKeys = ['schema_version', 'kind', 'target_name', 'revision', 'entries'];
 const entryKeys = ['source', 'version', 'language', 'digest', 'installed_at'];
@@ -204,13 +205,15 @@ export function treeDigest(directory) {
 
 // Caller holds installationStatePaths(target).lock across installation + record.
 export function recordInstallation(target, {
-  slugs, version, language, expectedRevision,
+  slugs, version, language, expectedRevision, pruneSlugs = [],
 }) {
   const paths = installationStatePaths(target);
   if (!Array.isArray(slugs)
       || slugs.length === 0
       || slugs.some(slug => !slugValid(slug))
       || new Set(slugs).size !== slugs.length
+      || !Array.isArray(pruneSlugs)
+      || pruneSlugs.some(slug => !slugValid(slug) || slugs.includes(slug))
       || !versionValid(version)
       || !languages.has(language)
       || !Number.isSafeInteger(expectedRevision)
@@ -226,6 +229,7 @@ export function recordInstallation(target, {
 
   const directory = installationTarget(target).directory;
   const entries = { ...previous?.entries };
+  for (const slug of pruneSlugs) delete entries[slug];
   const installed_at = new Date().toISOString();
   for (const slug of slugs) {
     entries[slug] = {
@@ -236,6 +240,43 @@ export function recordInstallation(target, {
       installed_at,
     };
   }
+  const ledger = {
+    schema_version: 1,
+    kind: 'repo-doctor-installation',
+    target_name: path.basename(directory),
+    revision: expectedRevision + 1,
+    entries,
+  };
+  validateLedger(ledger, path.basename(directory));
+  writeJson(paths.root, paths.ledger, ledger);
+  return ledger;
+}
+
+// Caller holds installationStatePaths(target).lock across removal + record.
+export function removeInstallationEntries(target, { slugs, expectedRevision }) {
+  const paths = installationStatePaths(target);
+  if (!Array.isArray(slugs)
+      || slugs.some(slug => !slugValid(slug))
+      || !Number.isSafeInteger(expectedRevision)
+      || expectedRevision < 0) {
+    throw new Error('Invalid installation removal request');
+  }
+  const previous = readInstallationState(target);
+  if (!previous) return null;
+  if (previous.revision !== expectedRevision
+      || expectedRevision === Number.MAX_SAFE_INTEGER) {
+    throw new Error('Installation ledger revision conflict');
+  }
+  const entries = { ...previous.entries };
+  let changed = false;
+  for (const slug of slugs) {
+    if (Object.hasOwn(entries, slug)) {
+      delete entries[slug];
+      changed = true;
+    }
+  }
+  if (!changed) return previous;
+  const directory = installationTarget(target).directory;
   const ledger = {
     schema_version: 1,
     kind: 'repo-doctor-installation',

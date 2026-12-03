@@ -19,9 +19,11 @@ export const workspaceUsage = [
   "  repo-doctor-skills change check --id ID [--root PATH] [--json]",
   "  repo-doctor-skills change status --id ID [--root PATH] [--json]",
   "  repo-doctor-skills receipt export --id ID [--root PATH] [--format json|markdown | --json] [--out FILE]",
-  "  repo-doctor-skills workflow isolate --id ID --scope PATH [--root PATH] [--snapshot-dirty] [--host codex|claude|cursor] [--verify-command COMMAND]",
+  "  repo-doctor-skills workflow isolate --id ID --scope PATH [--root PATH] [--snapshot-dirty] [--host codex|claude|cursor] [--verify-command COMMAND] [--shell-policy strict|verify-and-readonly|advisory]",
   "  repo-doctor-skills workflow verify --id ID [--root PATH] -- EXECUTABLE [ARG ...]",
-  "  repo-doctor-skills hooks install --host codex|claude|cursor --id ID --scope PATH [--root PATH] [--verify-command COMMAND]",
+  "  repo-doctor-skills hooks install --host codex|claude|cursor --id ID --scope PATH [--root PATH] [--verify-command COMMAND] [--shell-policy strict|verify-and-readonly|advisory]",
+  "  repo-doctor-skills hooks update --host codex|claude|cursor --id ID [--verify-command COMMAND | --clear-verify-command] [--shell-policy strict|verify-and-readonly|advisory] [--root PATH]",
+  "  repo-doctor-skills hooks uninstall --host codex|claude|cursor [--id ID] [--root PATH]",
   "  repo-doctor-skills installations check [--target-dir PATH ...]",
 ].join("\n");
 
