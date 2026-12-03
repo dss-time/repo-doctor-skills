@@ -27,77 +27,25 @@ const maturityRank = new Map([
   ["stable", 2],
 ]);
 
+function deepFreeze(value) {
+  if (value && typeof value === "object") {
+    Object.freeze(value);
+    for (const child of Object.values(value)) deepFreeze(child);
+  }
+  return value;
+}
+
+export const releaseContractPath = path.join(scriptRoot, "tools", "release-contract.json");
+
+export function loadReleaseContract(file = releaseContractPath) {
+  return deepFreeze(JSON.parse(readFileSync(file, "utf8")));
+}
+
 // This is the confirmed two-layer release contract: one project release
 // version plus independently evolving Pack/plugin/Skill component versions.
 // Skill versions are protected against invalid values and known regressions
 // without being forced to match their Pack.
-export const releaseContract = Object.freeze({
-  projectVersion: "0.13.0-beta.1",
-  stableInstallVersion: "0.12.0",
-  releaseDate: "2026-12-03",
-  releaseChannel: "beta",
-  liveModelStatus: "UNKNOWN",
-  liveModelWaiver: null,
-  liveModelReport: "tests/reports/live-codex-skill-validation-0.13.0-beta.1.json",
-  liveModelEvidenceVersion: "0.13.0-beta.1",
-  liveModelPublicKey: "tools/live-evidence-public.pem",
-  historicalProjectVersion: "0.1.0",
-  historicalReleaseDate: "2026-07-09",
-  historicalTag: "v0.0.1",
-  packs: Object.freeze([
-    Object.freeze({
-      id: "engineering.repo-doctor",
-      path: "engineering/repo-doctor",
-      version: "0.14.0",
-      activeSkillCount: 30,
-      plugin: Object.freeze({ name: "repo-doctor", version: "0.14.0" }),
-    }),
-    Object.freeze({
-      id: "productivity.productivity-toolkit",
-      path: "productivity/productivity-toolkit",
-      version: "0.2.0",
-      activeSkillCount: 5,
-      plugin: Object.freeze({ name: "productivity-toolkit", version: "0.2.0" }),
-    }),
-    Object.freeze({
-      id: "engineering.skill-maintainer",
-      path: "engineering/skill-maintainer",
-      version: "0.2.1",
-      activeSkillCount: 2,
-      plugin: Object.freeze({ name: "skill-maintainer", version: "0.2.1" }),
-    }),
-  ]),
-  skillVersionFloor: "0.1.0",
-  skillVersionFloorOverrides: Object.freeze({
-    "productivity.report-writer": "0.2.0",
-    "repo.bug-root-cause-analysis": "0.3.0",
-    "repo.repo-doctor-router": "0.2.0",
-    "repo.requirements-clarification": "0.2.0",
-    "repo.safe-code-review": "0.3.0",
-    "repo.safe-fix-implementation": "0.2.0",
-    "repo.safe-test-implementation": "0.4.0",
-    "repo.session-handoff": "0.2.0",
-    "maintainer.skill-authoring": "0.2.0",
-    "maintainer.skill-quality-audit": "0.2.0",
-  }),
-  template: Object.freeze({
-    path: "_template",
-    packVersion: "0.1.0",
-    skillVersion: "0.1.0",
-    skillCount: 1,
-  }),
-  changelogPath: "CHANGELOG.md",
-  releaseDocument: "docs/RELEASE_NOTES_0.13.0-beta.1.md",
-  promotionRecord: null,
-  coordinationReport: "tests/reports/coordination-release-0.13.0-beta.1.json",
-  coordinationWaiver: Object.freeze({
-    authorized: true,
-    version: "0.13.0-beta.1",
-    scope: "coordination-only",
-    record: "docs/releases/RELEASE_WAIVER_0.13.0-beta.1.md",
-  }),
-  marketplacePath: ".agents/plugins/marketplace.json",
-});
+export const releaseContract = loadReleaseContract();
 
 function posixRelative(root, filename) {
   return path.relative(root, filename).split(path.sep).join("/") || ".";

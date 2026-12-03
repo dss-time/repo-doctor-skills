@@ -10,12 +10,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Add a reusable composite GitHub Action (`action.yml` + `tools/github-action.mjs`) for offline `skills-lint`, `change-check`, and `receipt-export` in PR workflows.
+- Add `--strict` to `skills lint` (exits 1 on warnings) and enforce zero-warning self-linting of `skills/` and `plugins/` in CI.
 - Add `--shell-policy strict|verify-and-readonly|advisory` for `hooks install`, `hooks update`, and `workflow isolate --host`, recording the active shell policy in Stop Hook PR receipts while keeping `strict` as the default.
 - Add `hooks update` (to set or clear `--verify-command` or change `--shell-policy` without mutating the baseline) and `hooks uninstall` (to remove Repo Doctor handlers and state across Codex, Claude Code, and Cursor while preserving user hooks and PR receipts).
 - Add `install --prune` to safely clean up retired or renamed legacy Repo Doctor Skills and `uninstall (--skill SLUG | --all)` to remove Repo Doctor Skills while preserving third-party Skills and symlinks.
 
 ### Changed
 
+- Extract `releaseContract` from `tools/release-metadata.mjs` into declarative `tools/release-contract.json`.
 - Unify repository YAML parsing (`tools/validate-yaml-schemas.mjs` and `tools/sync-pack-plugin.mjs`) onto the standard `yaml` library while preserving strict indentation and duplicate-key diagnostics.
 - Consolidate `test:core`, `test:workflow`, `test:release`, `test:eval`, and `test:ux` in `package.json` onto native `node --test` parallel execution.
 - Replace external `zip`/`unzip` binary invocations across ChatGPT Skill packaging, quality checks, release validation, and build-integrity tests with a zero-dependency pure-Node deterministic ZIP implementation (`tools/deterministic-zip.mjs` using `node:zlib`).

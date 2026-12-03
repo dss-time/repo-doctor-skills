@@ -185,7 +185,7 @@ test('recognizes top-level Permissions blocks and avoids prose false positives w
     { path: 'declared-unbounded/SKILL.md', rule_id: 'boundary.shell' },
   ]);
 
-  const repoSkills = spawnSync(process.execPath, [bin, 'skills', 'lint', 'skills', '--json'], {
+  const repoSkills = spawnSync(process.execPath, [bin, 'skills', 'lint', 'skills', '--json', '--strict'], {
     cwd: fileURLToPath(new URL('../..', import.meta.url)),
     encoding: 'utf8',
   });
@@ -194,4 +194,9 @@ test('recognizes top-level Permissions blocks and avoids prose false positives w
   assert.ok(repoReport.summary.files > 0);
   assert.equal(repoReport.summary.errors, 0);
   assert.equal(repoReport.summary.warnings, 0, JSON.stringify(repoReport.diagnostics, null, 2));
+
+  const strictFail = run('--strict', 'declared-unbounded/SKILL.md');
+  assert.equal(strictFail.status, 1, '--strict must exit 1 when warnings exist');
+  const strictPass = run('--strict', 'declared-bounded/SKILL.md');
+  assert.equal(strictPass.status, 0, '--strict must exit 0 when clean');
 });

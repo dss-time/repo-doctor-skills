@@ -1,0 +1,74 @@
+name: Repo Doctor Skills
+description: Lint AI coding Skills offline, inspect Change Guard status, or export PR Verification Receipts.
+branding:
+  icon: shield
+  color: blue
+inputs:
+  mode:
+    description: Operation to run (skills-lint, change-check, or receipt-export).
+    required: false
+    default: skills-lint
+  paths:
+    description: Whitespace-separated Skill paths or directories for skills-lint.
+    required: false
+    default: "."
+  strict:
+    description: Fail skills-lint on warnings as well as errors (true or false).
+    required: false
+    default: "false"
+  json:
+    description: Emit JSON output for skills-lint (true or false).
+    required: false
+    default: "false"
+  task-id:
+    description: Change Guard task ID (required for change-check and receipt-export).
+    required: false
+    default: ""
+  root:
+    description: Target repository root path for change-check or receipt-export.
+    required: false
+    default: "."
+  format:
+    description: Receipt output format for receipt-export (markdown or json).
+    required: false
+    default: markdown
+  receipt-out:
+    description: Optional repository-relative output file path for receipt-export.
+    required: false
+    default: ""
+  node-version:
+    description: Node.js version to use on the runner.
+    required: false
+    default: "20"
+outputs:
+  report-json:
+    description: Compact JSON output emitted by skills-lint (--json) or change-check.
+    value: ${{ steps.run.outputs.report-json }}
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Prepare Repo Doctor Action runtime
+      shell: bash
+      run: |
+        if [ ! -d "$GITHUB_ACTION_PATH/node_modules/yaml" ] && [ ! -d "$GITHUB_ACTION_PATH/package-assets/skill-lint-yaml" ]; then
+          npm ci --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
+        fi
+
+    - id: run
+      name: Run Repo Doctor CLI
+      shell: bash
+      env:
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_JSON: ${{ inputs.json }}
+        INPUT_TASK_ID: ${{ inputs.task-id }}
+        INPUT_ROOT: ${{ inputs.root }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_RECEIPT_OUT: ${{ inputs.receipt-out }}
+      run: node "$GITHUB_ACTION_PATH/tools/github-action.mjs"

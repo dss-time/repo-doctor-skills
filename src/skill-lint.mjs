@@ -289,9 +289,14 @@ function formatTerminalReport({ summary, diagnostics }) {
   return lines.join('\n') + '\n';
 }
 
+export function lintSkills(paths = ['.'], cwd = process.cwd()) {
+  return lint(paths, cwd);
+}
+
 export function runSkillLintCli(args, { cwd = process.cwd(), stdout = process.stdout, stderr = process.stderr } = {}) {
   const [action, ...options] = args;
   let json = false;
+  let strict = false;
   let positionalOnly = false;
   const paths = [];
   if (action !== 'lint') {
@@ -301,6 +306,7 @@ export function runSkillLintCli(args, { cwd = process.cwd(), stdout = process.st
   for (const value of options) {
     if (!positionalOnly && value === '--') positionalOnly = true;
     else if (!positionalOnly && value === '--json' && !json) json = true;
+    else if (!positionalOnly && value === '--strict' && !strict) strict = true;
     else if (!positionalOnly && value.startsWith('-')) {
       stderr.write('Unknown or repeated skills lint option; see --help.\n');
       return 2;
@@ -314,5 +320,5 @@ export function runSkillLintCli(args, { cwd = process.cwd(), stdout = process.st
   }
   if (json) stdout.write(JSON.stringify(report, null, 2) + '\n');
   else stdout.write(formatTerminalReport(report));
-  return report.summary.errors ? 1 : 0;
+  return report.summary.errors || (strict && report.summary.warnings) ? 1 : 0;
 }

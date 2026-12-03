@@ -18,7 +18,7 @@ if (args.length === 0 || (cliArgs.includes("--help") && !["install", "uninstall"
     "Usage:",
     "  repo-doctor-skills install [options]",
     "  repo-doctor-skills uninstall (--skill SLUG | --all) [--agent codex|shared] [--target-dir PATH]",
-    "  repo-doctor-skills skills lint [PATH ...] [--json]",
+    "  repo-doctor-skills skills lint [PATH ...] [--json] [--strict]",
     workspaceUsage,
     "  repo-doctor-skills --help",
     "  repo-doctor-skills --version",
@@ -36,7 +36,7 @@ if (args.length === 0 || (cliArgs.includes("--help") && !["install", "uninstall"
     "Change Guard reports only. --scope accepts slash-separated repository-relative files or directories.",
     "Change Guard findings and unknown coverage exit 0; command or state errors exit 1. Use --json for a compact report.",
     "Receipt export defaults to Markdown on stdout. --out creates a new repository-relative file.",
-    "Skills lint defaults to the current directory. Exit codes: 0 clean or warnings only, 1 findings with errors, 2 command failure.",
+    "Skills lint defaults to the current directory. Exit codes: 0 clean or warnings only (unless --strict), 1 findings with errors (or warnings under --strict), 2 command failure.",
     "",
   ].join("\n"));
   process.exitCode = 0;

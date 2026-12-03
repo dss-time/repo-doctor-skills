@@ -94,6 +94,9 @@ jobs:
       - name: Check Skill and generated-output quality
         run: npm run quality:check
 
+      - name: Lint published Skills with zero warnings
+        run: node bin/repo-doctor-skills.mjs skills lint skills --strict && node bin/repo-doctor-skills.mjs skills lint plugins --strict
+
       - name: Check development metadata
         run: npm run release:check -- --development
 

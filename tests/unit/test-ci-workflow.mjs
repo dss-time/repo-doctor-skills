@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
@@ -26,6 +27,7 @@ const required = [
   /npm run build/,
   /npm run docs:check/,
   /npm run quality:check/,
+  /node bin\/repo-doctor-skills\.mjs skills lint skills --strict && node bin\/repo-doctor-skills\.mjs skills lint plugins --strict/,
   /npm run release:check/,
   /git diff --exit-code/
 ];
@@ -51,4 +53,22 @@ assert.match(content, /persist-credentials:\s+false/);
 assert.match(content, /run: npm run release:check -- --development/);
 assert.match(content, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)\s+run: npm run release:check\s*\n/);
 assert.doesNotMatch(content, /npm publish|gh release|git push/);
-console.log("CI contract test passed for complete ordered, read-only quality gates.");
+
+const actionYaml = readFileSync(path.join(process.cwd(), "action.yml"), "utf8");
+const action = parse(actionYaml);
+assert.equal(action.runs?.using, "composite");
+assert.ok(action.inputs?.mode && action.inputs?.paths && action.inputs?.strict);
+for (const step of action.runs.steps) {
+  if (typeof step.run === "string") {
+    assert.doesNotMatch(step.run, /\$\{\{\s*inputs\./, "action.yml must pass inputs through env, not inline shell interpolation");
+  }
+}
+const actionSmoke = spawnSync(process.execPath, ["tools/github-action.mjs"], {
+  cwd: process.cwd(),
+  encoding: "utf8",
+  env: { ...process.env, INPUT_MODE: "skills-lint", INPUT_PATHS: "skills", INPUT_STRICT: "true", INPUT_JSON: "true" },
+});
+assert.equal(actionSmoke.status, 0, actionSmoke.stderr || actionSmoke.stdout);
+assert.equal(JSON.parse(actionSmoke.stdout).summary.warnings, 0);
+
+console.log("CI contract test passed for complete ordered, read-only quality gates and GitHub Action.");
