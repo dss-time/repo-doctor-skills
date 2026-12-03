@@ -18,6 +18,7 @@ const qualityContent = content.slice(content.indexOf("  quality-gates:"));
 const required = [
   /actions\/checkout@v6/,
   /find bin src tools evals\/runners tests\/unit -type f -name .*?-print0 \| xargs -0 -n 1 node --check/,
+  /npm run typecheck/,
   /actions\/setup-node@v6/,
   /node-version:\s*["']?lts\/\*/,
   /npm run validate/,

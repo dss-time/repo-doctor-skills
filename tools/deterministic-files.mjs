@@ -18,7 +18,7 @@ export function sortedDirectoryEntries(directory) {
   return readdirSync(directory, { withFileTypes: true }).sort(compareDirents);
 }
 
-export function walkFiles(directory, predicate = () => true, results = []) {
+export function walkFiles(directory, predicate = (_target) => true, results = []) {
   if (!existsSync(directory)) return results;
   for (const entry of sortedDirectoryEntries(directory)) {
     const target = path.join(directory, entry.name);
@@ -28,7 +28,7 @@ export function walkFiles(directory, predicate = () => true, results = []) {
   return results;
 }
 
-export function copyDirectoryContents(sourceDirectory, destinationDirectory, filter = () => true) {
+export function copyDirectoryContents(sourceDirectory, destinationDirectory, filter = (_name) => true) {
   if (!existsSync(sourceDirectory)) return;
   mkdirSync(destinationDirectory, { recursive: true });
   for (const entry of sortedDirectoryEntries(sourceDirectory)) {

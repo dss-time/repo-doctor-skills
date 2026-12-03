@@ -172,7 +172,7 @@ function isRealSkillDirectory(directory) {
   return marker.isFile() && !marker.isSymbolicLink();
 }
 
-export async function install({ preset = "recommended", skill = null, language = "en", target, prune = false } = {}) {
+export async function install({ preset = "recommended", skill = null, language = "en", target = undefined, prune = false } = {}) {
   if (!target) throw new Error("target is required");
   if (!new Set(["recommended", "full"]).has(preset)) throw new Error(`unsupported preset ${JSON.stringify(preset)}`);
   if (language !== "en" && language !== "zh-CN") {
@@ -280,7 +280,7 @@ export async function install({ preset = "recommended", skill = null, language =
   }
 }
 
-export async function uninstall({ skill = null, all = false, target } = {}) {
+export async function uninstall({ skill = null, all = false, target = undefined } = {}) {
   if (!target) throw new Error("target is required");
   if (Boolean(skill) === Boolean(all)) throw new InstallerUsageError("Choose either --skill SLUG or --all.");
   if (skill && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(skill)) {

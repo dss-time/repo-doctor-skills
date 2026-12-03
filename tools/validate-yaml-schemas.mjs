@@ -12,7 +12,8 @@ function loadYaml() {
     return require("yaml");
   } catch (error) {
     if (error.code !== "MODULE_NOT_FOUND") throw error;
-    return require("../package-assets/skill-lint-yaml/index.js");
+    const bundled = ["..", "package-assets", "skill-lint-yaml", "index.js"].join("/");
+    return require(bundled);
   }
 }
 

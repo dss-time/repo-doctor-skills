@@ -389,6 +389,7 @@ function compare(before, after, scope, root) {
     else if (!current) kind = missingUntracked.has(relative) ? 'deleted' : 'baseline_entry_cleared';
     const labels = [...new Set([...(old?.labels ?? []), ...(current?.labels ?? [])])];
     const preexisting = Boolean(old || (originalPath && oldEntries.has(originalPath)));
+    /** @type {Record<string, any>} */
     const details = { ...context, kind, before: old?.xy ?? null, after: current?.xy ?? null, preexisting, origin: 'unknown', labels };
     if (old?.untracked_replacement || current?.untracked_replacement) {
       details.untracked_replacement = { before: Boolean(old?.untracked_replacement), after: Boolean(current?.untracked_replacement) };

@@ -141,7 +141,7 @@ function discoverProject(root, runtime, identity) {
   };
 }
 
-export async function refreshProject(root, { apply = false, expectedRevision } = {}) {
+export async function refreshProject(root, { apply = false, expectedRevision = undefined } = {}) {
   assert(typeof apply === 'boolean', 'Apply must be a boolean');
   const runtime = await workspaceRuntime();
   const previous = loadConfig(root);
@@ -312,7 +312,7 @@ function recordFor(root, project, id, revision, context, runtime) {
   };
 }
 
-export async function createProjectTask(root, { id, goal, acceptance, skill = null, workflow = null } = {}) {
+export async function createProjectTask(root, { id = undefined, goal = undefined, acceptance = undefined, skill = null, workflow = null } = {}) {
   validateId(id);
   const runtime = await workspaceRuntime();
   const project = loadConfig(root);
@@ -327,7 +327,7 @@ export async function createProjectTask(root, { id, goal, acceptance, skill = nu
   });
 }
 
-export async function saveProjectTask(root, { id, context, expectedRevision } = {}) {
+export async function saveProjectTask(root, { id = undefined, context = undefined, expectedRevision = undefined } = {}) {
   validateId(id);
   assert(Number.isSafeInteger(expectedRevision) && expectedRevision > 0, 'Expected revision is required');
   const runtime = await workspaceRuntime();
@@ -381,7 +381,7 @@ async function taskSnapshot(root, id) {
 
 // Inspect a checkpoint as data. Matching dependency fingerprints cannot attest
 // to execution or replace the original host's evidence and environment checks.
-export async function inspectProjectTask(root, { id } = {}) {
+export async function inspectProjectTask(root, { id = undefined } = {}) {
   if (!exists(root, taskPath(id))) return null;
   const { runtime, record, changed_paths, registry_changed, current } = await taskSnapshot(root, id);
   const { context } = record;
@@ -413,7 +413,7 @@ export async function inspectProjectTask(root, { id } = {}) {
   };
 }
 
-export async function resumeProjectTask(root, { id } = {}) {
+export async function resumeProjectTask(root, { id = undefined } = {}) {
   validateId(id);
   const { runtime, record, changed_paths, registry_changed } = await taskSnapshot(root, id);
   // A changed registry cannot be restored by the core. Keep historical data on disk

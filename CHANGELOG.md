@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Expose a curated programmatic JS API (`src/index.mjs` + TypeScript declarations `src/index.d.ts` via `package.json` `exports`) and enable zero-runtime-dependency `npm run typecheck` (`tsc --noEmit` with `checkJs`) across `src/` in CI.
 - Add a reusable composite GitHub Action (`action.yml` + `tools/github-action.mjs`) for offline `skills-lint`, `change-check`, and `receipt-export` in PR workflows.
 - Add `--strict` to `skills lint` (exits 1 on warnings) and enforce zero-warning self-linting of `skills/` and `plugins/` in CI.
 - Add `--shell-policy strict|verify-and-readonly|advisory` for `hooks install`, `hooks update`, and `workflow isolate --host`, recording the active shell policy in Stop Hook PR receipts while keeping `strict` as the default.

@@ -70,6 +70,9 @@ jobs:
       - name: Check script syntax
         run: find bin src tools evals/runners tests/unit -type f -name '*.mjs' -print0 | xargs -0 -n 1 node --check
 
+      - name: Run static typecheck
+        run: npm run typecheck
+
       - name: Validate schemas, Skills, and workflow registry
         run: npm run validate
 

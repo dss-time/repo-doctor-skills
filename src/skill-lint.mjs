@@ -10,7 +10,8 @@ const skippedDirectories = new Set(['.git', '.hg', '.svn', 'node_modules']);
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 function yamlParser() {
-  try { return require('../package-assets/skill-lint-yaml/index.js'); }
+  const bundled = ['..', 'package-assets', 'skill-lint-yaml', 'index.js'].join('/');
+  try { return require(bundled); }
   catch (error) {
     if (error.code !== 'MODULE_NOT_FOUND') throw error;
     return require('yaml');
@@ -43,6 +44,7 @@ function readSkill(file) {
   } finally { closeSync(fd); }
 }
 
+/** @type {Array<[string, RegExp, string]>} */
 const capabilities = [
   ['file-write', /\b(?:writ(?:e|es|ing)(?!\s+in\b)|creat(?:e|es|ing)|edit(?:s|ing)?|modif(?:y|ies|ying)|delet(?:e|es|ing)|updat(?:e|es|ing)|sav(?:e|es|ing)|overwrit(?:e|es|ing))\b.{0,38}\b(?:files?(?!\s+paths?\b)|folders?|director(?:y|ies)|workspace|disk|source code|repository|configs?)\b|(?:写入|覆盖|编辑|修改|删除|新建).{0,12}(?:文件|目录|配置|代码)/i,
     'State which paths may be changed and when user approval is required.'],
@@ -263,9 +265,11 @@ function formatTerminalReport({ summary, diagnostics }) {
   const lines = ['Scanned ' + summary.files + ' SKILL.md file(s): ' + summary.errors + ' error(s), '
     + summary.warnings + ' warning(s) (' + counts.join(', ') + ')'];
 
-  for (const [heading, items] of [
+  /** @type {Array<[string, any[]]>} */
+  const groups = [
     ['Errors', errors], ['Routing & Budget Warnings', important], ['Other Warnings', other],
-  ]) {
+  ];
+  for (const [heading, items] of groups) {
     if (!items.length) continue;
     lines.push('', heading);
     for (const [file, findings] of byPath(items)) {

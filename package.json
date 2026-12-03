@@ -38,6 +38,14 @@
   "bin": {
     "repo-doctor-skills": "bin/repo-doctor-skills.mjs"
   },
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
   "files": [
     "bin/",
     "src/",
@@ -50,6 +58,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "validate:schema": "node tools/validate-yaml-schemas.mjs",
     "validate:skills": "node tools/validate-skills.mjs",
     "workflow:validate": "node tools/validate-workflows.mjs",
@@ -101,6 +110,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "typescript": "^7.0.2",
     "yaml": "^2.8.1"
   }
 }
