@@ -1,6 +1,6 @@
 {
   "name": "repo-doctor-skills",
-  "version": "0.13.0",
+  "version": "0.13.0-beta.1",
   "description": "Safe, scoped, and verifiable code changes for AI coding agents.",
   "type": "module",
   "license": "MIT",
@@ -65,7 +65,7 @@
     "test:plugin-sync": "node tests/unit/test-repo-doctor-sync.mjs",
     "test:docs": "node tests/unit/test-user-docs.mjs",
     "test:release": "node tests/unit/test-release-metadata.mjs && node tests/unit/test-verify-release-assets.mjs",
-    "test:eval": "node tests/unit/test-eval-tools.mjs && node tests/unit/test-security-eval.mjs",
+    "test:eval": "node tests/unit/test-eval-tools.mjs && node tests/unit/test-security-eval.mjs && node --test tests/unit/test-incremental-live-evidence.mjs",
     "test:doctor": "node tests/unit/test-doctor.mjs",
     "test:ux": "node tests/unit/test-new-user-ux.mjs && node tests/unit/test-installer.mjs",
     "test:npm": "node tests/unit/test-npm-package.mjs && node tests/unit/test-npm-tarball.mjs",

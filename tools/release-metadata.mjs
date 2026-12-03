@@ -14,6 +14,8 @@ import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
 import { inspectCoordinationRelease } from './check-coordination-release.mjs';
 import { liveEvidenceBinding, assertLiveEvidenceBinding } from "../evals/runners/live-evidence-binding.mjs";
 
+import { caseManifest, verifyLiveReport } from "../evals/runners/incremental-live-evidence.mjs";
+
 const scriptRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const semverPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|[A-Za-z-][0-9A-Za-z-]*))*))?$/;
 const knownStatuses = new Set(["draft", "beta", "stable", "deprecated"]);
@@ -30,15 +32,15 @@ const maturityRank = new Map([
 // Skill versions are protected against invalid values and known regressions
 // without being forced to match their Pack.
 export const releaseContract = Object.freeze({
-  projectVersion: "0.13.0",
+  projectVersion: "0.13.0-beta.1",
   stableInstallVersion: "0.12.0",
-  releaseDate: "2026-11-26",
-  releaseChannel: "stable",
+  releaseDate: "2026-12-01",
+  releaseChannel: "beta",
   liveModelStatus: "UNKNOWN",
   liveModelWaiver: null,
-  liveModelReport: "tests/reports/live-codex-skill-validation-0.13.0.json",
-  liveModelEvidenceVersion: "0.13.0",
-  expectedLiveModelCases: 289,
+  liveModelReport: "tests/reports/live-codex-skill-validation-0.13.0-beta.1.json",
+  liveModelEvidenceVersion: "0.13.0-beta.1",
+  liveModelPublicKey: "tools/live-evidence-public.pem",
   historicalProjectVersion: "0.1.0",
   historicalReleaseDate: "2026-07-09",
   historicalTag: "v0.0.1",
@@ -47,7 +49,7 @@ export const releaseContract = Object.freeze({
       id: "engineering.repo-doctor",
       path: "engineering/repo-doctor",
       version: "0.14.0",
-      activeSkillCount: 27,
+      activeSkillCount: 30,
       plugin: Object.freeze({ name: "repo-doctor", version: "0.14.0" }),
     }),
     Object.freeze({
@@ -85,9 +87,9 @@ export const releaseContract = Object.freeze({
     skillCount: 1,
   }),
   changelogPath: "CHANGELOG.md",
-  releaseDocument: "docs/RELEASE_NOTES_0.13.0.md",
+  releaseDocument: "docs/RELEASE_NOTES_0.13.0-beta.1.md",
   promotionRecord: null,
-  coordinationReport: "tests/reports/coordination-release-0.13.0.json",
+  coordinationReport: "tests/reports/coordination-release-0.13.0-beta.1.json",
   marketplacePath: ".agents/plugins/marketplace.json",
 });
 
@@ -635,6 +637,17 @@ function auditLiveModelEvidence(root, contract, errors, eligibleEvidenceVersion)
   }
   if (report.result !== "PASS") {
     errors.push(`${contract.liveModelReport}: final result must be PASS, found ${report.result}`);
+  }
+  if (contract.liveModelPublicKey || report.case_evidence || report.signature) {
+    try {
+      if (!contract.liveModelPublicKey) throw new Error("No trusted Live-model public key configured");
+      verifyLiveReport(report, readFileSync(path.join(root, contract.liveModelPublicKey)), {
+        entries: caseManifest(root),
+      });
+    } catch (error) {
+      errors.push(`${contract.liveModelReport}: ${error.message}`);
+    }
+    return;
   }
   const expectedCases = contract.expectedLiveModelCases ?? 317;
   if (report.summary?.total !== expectedCases

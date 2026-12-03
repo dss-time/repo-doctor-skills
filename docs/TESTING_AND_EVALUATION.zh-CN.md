@@ -67,15 +67,53 @@ npm run eval:report -- --input /安全的本地路径/observed.json
 
 报告计算 Top-1 与可接受路由准确率、漏触发率、误触发率、禁止 Skill 命中、权限越界、停止条件合规、中英文一致性、工作流完整率和交接恢复成功率。部分运行保持 `PARTIAL`。
 
-## 复现 328 项 Codex 真实评测
+## 增量 Live-model 发布验收
 
-以下命令使用宿主现有认证，产生真实模型调用并消耗额度。先准备空的临时 Git 工作区，并将 Full Skills 安装到 `<临时技能目录>/skills`；开始前运行 `npm run release:inventory` 生成当前清单。两个阶段必须显式使用相同模型：
+新版本按下面的流程做签名验收。历史报告使用整树哈希，不能作为签名基线。首次用候选版本跑完整套件，保留签名 JSON。后续版本可以将它作为增量基线。
+
+维护者只需生成一次 Ed25519 密钥对。私钥留在仓库外，只将公钥添加到发布合同指定的路径并纳入代码审核。
+
+```bash
+umask 077
+openssl genpkey -algorithm ED25519 -out /secure/path/live-evidence-private.pem
+openssl pkey -in /secure/path/live-evidence-private.pem -pubout -out tools/live-evidence-public.pem
+```
+
+准备一个临时空 Git 仓库、已登录的隔离 Codex 配置，以及临时 Skill 目录下的 Full 安装。用账号支持的确切模型名，两阶段参数保持一致。查看计划不会调用模型。
+
+```bash
+MODEL=gpt-6.1-sol
+LIVE_WORKSPACE=/tmp/repo-doctor-live-workspace
+SKILL_HOME=/tmp/repo-doctor-live-skills
+SIGNING_KEY=/secure/path/live-evidence-private.pem
+VERSION=$(node -p 'require("./package.json").version')
+CORE_REPORT=/tmp/repo-doctor-live-core.json
+git init "$LIVE_WORKSPACE"
+node bin/repo-doctor-skills.mjs install --preset full --agent codex --target-dir "$SKILL_HOME/skills"
+
+node evals/runners/live-codex-validation.mjs --plan --model "$MODEL"
+node evals/runners/live-codex-validation.mjs \
+  --workspace "$LIVE_WORKSPACE" --skill-home "$SKILL_HOME" --model "$MODEL" \
+  --signing-key "$SIGNING_KEY" --output "$CORE_REPORT"
+node evals/runners/live-codex-advanced-validation.mjs \
+  --workspace "$LIVE_WORKSPACE" --skill-home "$SKILL_HOME" --model "$MODEL" \
+  --signing-key "$SIGNING_KEY" --base-report "$CORE_REPORT" \
+  --output "tests/reports/live-codex-skill-validation-$VERSION.json"
+```
+
+增量运行时，给三条命令都加上 `--baseline /path/to/previous-signed-report.json`。核心阶段输出、最终候选报告与基线使用不同路径。发布合同声明 `PASS` 时，将 `liveModelReport` 指向最终 JSON，再运行 `npm run release:check`。门禁检查签名、当前源码与运行时哈希，以及完整用例清单。报告记录本次实跑与复用数量，以及每个复用案例的原始评测版本。
+
+Skill 正文、安装资源或引用的共享文件有变化时，会重跑相关用例。路由元数据改变时还会重跑隐式和相邻路由用例。受影响的工作流从第一步重跑。评测逻辑变化会让旧证据失效，切换模型或 Codex CLI 版本时需移除基线跑全量。签名证明维护者认可这次评测记录，无法证明模型提供方的行为始终一致。协调验收和其他发布门禁继续单独执行。
+
+## 不签名的 Codex 排查评测
+
+以下命令使用宿主现有认证，产生真实模型调用并消耗额度。先准备空的临时 Git 工作区，并将 Full Skills 安装到 `<临时技能目录>/skills`；评测脚本直接读取 packs 中的当前 Skill 清单。两个阶段必须显式使用相同模型：
 
 ```bash
 node evals/runners/live-codex-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-0.8.0.json
 node evals/runners/live-codex-advanced-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-0.8.0.json --output tests/reports/live-codex-skill-validation-0.8.0.json
 ```
 
-核心阶段为 205 项；高级阶段增加 44 个双语工作流步骤、65 项模式/判定和 14 项权限用例。遇到额度或服务阻塞时先保留原核心报告，再为第一条命令增加 `--resume-report <已保存核心报告.json>`。续跑要求版本、模型、用例和安装的 Skill 哈希相同；语义失败必须先审查。高级阶段中仅由服务引起的模式/权限失败可使用已有的 `--retry-service-failures --base-report <已保存328项报告.json>`。保留原尝试，不将未执行项报告为通过。
+历史 0.8.0 套件有 328 项。当前套件大小由现有 Skill 清单和用例定义决定。遇到额度或服务阻塞时先保留原核心报告，再为第一条命令增加 `--resume-report <已保存核心报告.json>`。续跑要求版本、模型、用例和安装的 Skill 哈希相同；语义失败必须先审查。高级阶段中仅由服务引起的模式/权限失败可使用已有的 `--retry-service-failures --base-report <已保存完整报告.json>`。保留原尝试，不将未执行项报告为通过。
 
 报告在服务提供数据时记录逐项模型和 token 用量。这组用例验证结构化路由、工作流产物、声明的模式和权限边界，不代表生产任务效果。隔离 Skill 根和 SQLite 状态后，宿主认证及能力元数据仍可能可见。

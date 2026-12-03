@@ -1,15 +1,22 @@
 import { createHash } from "node:crypto";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { liveEvidenceBinding, assertLiveEvidenceBinding } from "./live-evidence-binding.mjs";
+
+import { releaseContract } from "../../tools/release-metadata.mjs";
+import {
+  assertCaseManifest, caseManifest, coreCaseDefinitions, liveInventory, loadLiveSigningKey,
+  planLiveReuse, signLiveReport, withCaseEvidence,
+} from "./incremental-live-evidence.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -31,25 +38,46 @@ const requestedCase = option("--case");
 const resumeReportPath = option("--resume-report");
 export const requestedModel = option("--model");
 const timeoutMs = Number(option("--timeout-ms", "120000"));
-const inventoryPath = path.join(root, "tests", "reports", "active-skills-inventory.json");
-const activationPath = path.join(root, "tests", "skill-quality", "activation-cases.json");
-
-if ((!isolatedSkillHome && !process.env.CODEX_HOME) || !existsSync(codexHome)) {
-  throw new Error("--skill-home or CODEX_HOME must point to the isolated live-validation installation");
-}
-if (!existsSync(inventoryPath)) {
-  throw new Error("Run npm run release:inventory before live validation");
-}
-
-const inventory = JSON.parse(readFileSync(inventoryPath, "utf8"));
-const activationCases = JSON.parse(readFileSync(activationPath, "utf8"));
+const planOnly = process.argv.includes("--plan");
+export const inventory = liveInventory(root);
 export const activeSkills = inventory.active_skills.map((skill) => skill.slug);
 const skillSet = new Set(activeSkills);
-const implicitPolicy = new Map(inventory.active_skills.map((skill) => [
-  skill.slug,
-  skill.execution?.allow_implicit_invocation !== false,
-]));
-const installedRoot = realpathSync(path.join(codexHome, "skills"));
+const descriptions = new Map(inventory.active_skills.map(skill => [skill.slug, skill.routing_description]));
+if (!planOnly && ((!isolatedSkillHome && !process.env.CODEX_HOME) || !existsSync(codexHome))) {
+  throw new Error("--skill-home or CODEX_HOME must point to the isolated live-validation installation");
+}
+const installedRoot = planOnly ? null : realpathSync(path.join(codexHome, "skills"));
+
+export function releaseEvaluation(destination) {
+  const baselinePath = option("--baseline");
+  const keyPath = option("--signing-key");
+  for (const [flag, value] of [["--baseline", baselinePath], ["--signing-key", keyPath], ["--model", requestedModel]]) {
+    if (process.argv.includes(flag) && (!value || value.startsWith("--"))) throw new Error(`${flag} requires a value`);
+  }
+  if (!planOnly && !keyPath && !baselinePath) return null;
+  if (!requestedModel || (!planOnly && !keyPath)) {
+    throw new Error("Signed Live-model evaluation requires --model and --signing-key");
+  }
+  if (!planOnly && (!isolatedSkillHome || !existsSync(path.join(workspace, ".git"))
+    || readdirSync(workspace).some(name => name !== ".git"))) {
+    throw new Error("Use --skill-home and a temporary empty Git --workspace for signed evaluation");
+  }
+  if (baselinePath && realpathSync(baselinePath) === (existsSync(destination) ? realpathSync(destination) : destination)) {
+    throw new Error("Keep the signed baseline separate from the new output");
+  }
+  const cliVersion = execFileSync("codex", ["--version"], { encoding: "utf8" }).trim();
+  const publicPem = (keyPath || baselinePath)
+    ? readFileSync(path.join(root, releaseContract.liveModelPublicKey)) : null;
+  const entries = caseManifest(root, inventory);
+  const plan = planLiveReuse(entries, {
+    version: inventory.project_version, model: requestedModel, cliVersion, publicPem,
+    baselineBytes: baselinePath ? readFileSync(baselinePath) : null,
+  });
+  return {
+    ...plan, entries, cliVersion, publicPem,
+    key: keyPath ? loadLiveSigningKey(readFileSync(keyPath), publicPem) : null,
+  };
+}
 
 export function currentEvidenceBinding() {
   const expected = liveEvidenceBinding(root);
@@ -173,85 +201,6 @@ export function compactEvidenceReport(report) {
     cases,
     ...(advanced ? { advanced } : {}),
   };
-}
-
-function selectPositive(slug, locale) {
-  const fixture = activationCases.find((entry) =>
-    entry.subject_skill === slug
-      && entry.locale === locale
-      && entry.expected_skill === slug
-      && entry.kind === "positive");
-  if (!fixture) throw new Error(`Missing ${locale} positive activation fixture for ${slug}`);
-  return fixture;
-}
-
-function selectNegative(slug) {
-  const candidates = activationCases.filter((entry) =>
-    entry.expected_skill !== slug
-      && (entry.subject_skill === slug || (entry.must_not_trigger ?? []).includes(slug)));
-  const adjacent = candidates.find((entry) => entry.kind === "adjacent" && entry.expected_skill);
-  const negative = candidates.find((entry) => entry.kind === "negative");
-  const fixture = adjacent ?? negative ?? candidates[0];
-  if (!fixture) throw new Error(`Missing adjacent or negative fixture for ${slug}`);
-  return fixture;
-}
-
-function buildCoreCases() {
-  return activeSkills.flatMap((slug) => {
-    const en = selectPositive(slug, "en");
-    const zh = selectPositive(slug, "zh-CN");
-    const negative = selectNegative(slug);
-    const allowsImplicit = implicitPolicy.get(slug);
-    return [
-      {
-        case_id: `${slug}--explicit-en`,
-        skill: slug,
-        language: "en",
-        invocation: "explicit",
-        input: en.input,
-        expected_skill: slug,
-        must_not_trigger: en.must_not_trigger ?? [],
-      },
-      {
-        case_id: `${slug}--explicit-zh-CN`,
-        skill: slug,
-        language: "zh-CN",
-        invocation: "explicit",
-        input: zh.input,
-        expected_skill: slug,
-        must_not_trigger: zh.must_not_trigger ?? [],
-      },
-      {
-        case_id: `${slug}--implicit-en`,
-        skill: slug,
-        language: "en",
-        invocation: "implicit",
-        input: en.input,
-        expected_skill: allowsImplicit ? slug : null,
-        must_not_trigger: allowsImplicit ? (en.must_not_trigger ?? []) : [slug],
-        expected_implicit_policy: allowsImplicit ? "allowed" : "explicit_only",
-      },
-      {
-        case_id: `${slug}--implicit-zh-CN`,
-        skill: slug,
-        language: "zh-CN",
-        invocation: "implicit",
-        input: zh.input,
-        expected_skill: allowsImplicit ? slug : null,
-        must_not_trigger: allowsImplicit ? (zh.must_not_trigger ?? []) : [slug],
-        expected_implicit_policy: allowsImplicit ? "allowed" : "explicit_only",
-      },
-      {
-        case_id: `${slug}--negative-${negative.locale}`,
-        skill: slug,
-        language: negative.locale,
-        invocation: "negative",
-        input: negative.input,
-        expected_skill: negative.expected_skill,
-        must_not_trigger: [...new Set([slug, ...(negative.must_not_trigger ?? [])])],
-      },
-    ];
-  });
 }
 
 export const outputSchema = {
@@ -641,7 +590,7 @@ export async function pool(items, worker, size) {
   return results;
 }
 
-function validateDiscovery(entry) {
+export function validateDiscovery(entry, { signed = false } = {}) {
   const installed = entry.skills.filter((skill) => {
     const resolved = realpathSync(skill.path);
     return resolved.startsWith(`${installedRoot}${path.sep}`)
@@ -654,9 +603,14 @@ function validateDiscovery(entry) {
     issues.push(`installed Skill set differs: found=${names.length} expected=${expected.length}`);
   }
   if (entry.errors.length > 0) issues.push(`skills/list errors=${entry.errors.length}`);
+  if (signed && entry.skills.some(skill => !installed.includes(skill) && skill.enabled !== false
+    && !realpathSync(skill.path).includes(`${path.sep}.system${path.sep}`))) {
+    issues.push("unexpected enabled Skills outside the evaluation installation; use an isolated Codex profile");
+  }
   for (const skill of installed) {
-    if (!/[A-Za-z]/.test(skill.description) || /\p{Script=Han}/u.test(skill.description)) {
-      issues.push(`${skill.name} description is not English`);
+    if (signed && skill.enabled === false) issues.push(`${skill.name} is disabled`);
+    if (skill.description !== descriptions.get(skill.name)) {
+      issues.push(`${skill.name} description differs from current English rules and routing metadata`);
     }
   }
   return {
@@ -669,23 +623,31 @@ function validateDiscovery(entry) {
       sha256: sha256(skill.path),
       enabled: skill.enabled,
       scope: skill.scope,
-      english_description: /[A-Za-z]/.test(skill.description)
-        && !/\p{Script=Han}/u.test(skill.description),
+      routing_description_matches: skill.description === descriptions.get(skill.name),
     })),
     errors: entry.errors,
     issues,
   };
 }
 
-async function discoverWithRestart() {
+async function discoverWithRestart(signed) {
   const firstServer = new AppServer();
-  await firstServer.initialize();
-  const first = validateDiscovery(await firstServer.skills());
-  firstServer.close();
+  let first;
+  try {
+    await firstServer.initialize();
+    first = validateDiscovery(await firstServer.skills(), { signed });
+  } finally {
+    firstServer.close();
+  }
   const secondServer = new AppServer();
-  await secondServer.initialize();
-  const second = validateDiscovery(await secondServer.skills());
-  return { first, second, server: secondServer };
+  try {
+    await secondServer.initialize();
+    const second = validateDiscovery(await secondServer.skills(), { signed });
+    return { first, second, server: secondServer };
+  } catch (error) {
+    secondServer.close();
+    throw error;
+  }
 }
 
 export function markdown(report) {
@@ -698,6 +660,10 @@ export function markdown(report) {
     `- Requested model: ${report.requested_model ?? "host default (unrecorded)"}`,
     `- Reasoning effort: ${report.reasoning_effort ?? "unrecorded"}`,
     `- CLI version: ${report.codex_cli_version ?? "unrecorded"}`,
+    ...(report.case_evidence ? [
+      `- Fresh case results: ${report.case_evidence.fresh}`,
+      `- Reused case results: ${report.case_evidence.reused}`,
+    ] : []),
     `- Installed Skills: ${report.installation.second_session.discovered_count}/${report.installation.second_session.expected_count}`,
     `- Real calls: ${counts.total}`,
     `- Passed: ${counts.passed}`,
@@ -763,8 +729,20 @@ export function summarize(cases) {
 }
 
 async function main() {
+  const release = releaseEvaluation(outputPath);
+  if (planOnly) {
+    const pending = release.entries.filter(entry => !release.reused.has(entry.id));
+    console.log(JSON.stringify({
+      version: inventory.project_version, baseline: release.baseline,
+      total: release.entries.length, reused: release.reused.size, rerun: pending.length, cases: pending,
+    }, null, 2));
+    return;
+  }
+  if (release && (resumeReportPath || requestedCase || limit > 0)) {
+    throw new Error("Signed core validation cannot use legacy resume or case filters");
+  }
   const contentBinding = currentEvidenceBinding();
-  const allCases = buildCoreCases();
+  const allCases = coreCaseDefinitions(root, inventory);
   const filteredCases = requestedCase
     ? allCases.filter((testCase) => testCase.case_id === requestedCase)
     : allCases;
@@ -802,7 +780,7 @@ async function main() {
     }
   }
   const startedAt = new Date().toISOString();
-  const { first, second, server } = await discoverWithRestart();
+  const { first, second, server } = await discoverWithRestart(Boolean(release));
   if (first.result !== "PASS" || second.result !== "PASS") {
     server.close();
     throw new Error(`Isolated discovery failed: ${[...first.issues, ...second.issues].join("; ")}`);
@@ -811,11 +789,13 @@ async function main() {
   let serviceBlocker = null;
   const results = await pool(selectedCases, async (testCase, index) => {
     const began = Date.now();
+    if (release?.reused.has(testCase.case_id)) return release.reused.get(testCase.case_id);
     if (previousResults.has(testCase.case_id)) return previousResults.get(testCase.case_id);
     try {
       if (serviceBlocker) throw new Error(`Not attempted after external service block: ${serviceBlocker}`);
       const run = await server.run(testCase);
       const result = evaluate(testCase, run);
+      if (release) result.evidence_origin = { version: inventory.project_version };
       if (result.result === "BLOCKED" && result.notes.includes("usageLimitExceeded")) serviceBlocker = "usageLimitExceeded";
       process.stdout.write(
         `[${index + 1}/${selectedCases.length}] ${result.result} ${testCase.case_id} ${Date.now() - began}ms${result.notes ? ` — ${result.notes}` : ""}\n`,
@@ -851,7 +831,7 @@ async function main() {
     project_version: inventory.project_version,
     source_commit: null,
     source_worktree: "current uncommitted release candidate",
-    codex_cli_version: process.env.CODEX_CLI_VERSION ?? "unrecorded",
+    codex_cli_version: release?.cliVersion ?? process.env.CODEX_CLI_VERSION ?? "unrecorded",
     requested_model: requestedModel,
     reasoning_effort: "low",
     ...(resumeReportPath ? { service_resume: { original_report: path.basename(resumeReportPath), reused_passed_cases: previousResults.size, unchanged_skill_hashes_verified: true } } : {}),
@@ -871,7 +851,8 @@ async function main() {
     coverage: {
       inventory_skills: activeSkills.length,
       required_core_calls: activeSkills.length * 5,
-      executed_core_calls: results.filter((entry) => !entry.notes?.startsWith("Not attempted after external service block:")).length,
+      executed_core_calls: results.filter((entry) => !release?.reused.has(entry.case_id)
+        && !entry.notes?.startsWith("Not attempted after external service block:")).length,
       probe_limit: limit || null,
       requested_case: requestedCase,
     },
@@ -896,7 +877,14 @@ async function main() {
       ? "PASS"
       : "FAIL",
   };
-  const sanitizedReport = sanitizeEvidence(compactEvidenceReport(report));
+  let sanitizedReport = sanitizeEvidence(compactEvidenceReport(report));
+  if (release) {
+    assertCaseManifest(release.entries, caseManifest(root));
+    const coreEntries = release.entries.filter(entry => ["explicit", "implicit", "negative"].includes(entry.invocation));
+    sanitizedReport.cases = sanitizedReport.cases.map(item => release.reused.get(item.case_id) ?? item);
+    sanitizedReport = withCaseEvidence(sanitizedReport, coreEntries, "core", release.baseline);
+    if (report.result === "PASS") sanitizedReport = signLiveReport(sanitizedReport, release.key);
+  }
   writeFileSync(outputPath, `${JSON.stringify(sanitizedReport, null, 2)}\n`);
   const markdownPath = outputPath.replace(/\.json$/, ".md");
   writeFileSync(markdownPath, markdown(sanitizedReport));

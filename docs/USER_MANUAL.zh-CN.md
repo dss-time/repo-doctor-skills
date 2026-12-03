@@ -146,10 +146,10 @@ Fast 不代表跳过安全，Audit 也不会用于每一个小问题。只有任
 本项目不宣传或保证自动更新能力。
 
 1. 阅读发布说明，选择你信任的准确 release tag。
-2. 刷新或替换已配置的 marketplace source，使它指向该 tag。仅在正式发布后，使用以下命令选择 `v0.13.0`；公开稳定版目前为 `v0.12.0`。
+2. 刷新或替换已配置的 marketplace source，使它指向该 tag。下面的命令选择公开稳定版 `v0.12.0`。
 
    ```bash
-   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.13.0
+   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.12.0
    ```
 
 3. 使用当前宿主提供的控件重新安装或刷新 **Repo Doctor**。

@@ -67,15 +67,53 @@ npm run eval:report -- --input /safe/local/path/observed.json
 
 The report computes Top-1 and acceptable routing accuracy, missed and false-trigger rates, forbidden-Skill hits, permission violations, stop-condition compliance, bilingual consistency, workflow completeness, and handoff recovery. Partial runs remain `PARTIAL`.
 
-## Reproduce the 328-case Codex evaluation
+## Incremental Live-model release validation
 
-These commands make real, metered model calls using the host's existing authentication. Use a temporary empty Git workspace and install Full Skills into `<temporary-skill-home>/skills` first. Generate the current inventory with `npm run release:inventory` before starting. The explicit model must match across both phases:
+Use the signed release workflow below for new releases. Existing reports use whole-tree hashes and cannot serve as signed baselines. Run the full suite once with the proposed release and retain the signed JSON. Each subsequent release can use that JSON as its baseline.
+
+Once, generate a maintainer Ed25519 key pair. Keep the private key outside the checkout and review only the public key into the repository at the path pinned in the release contract.
+
+```bash
+umask 077
+openssl genpkey -algorithm ED25519 -out /secure/path/live-evidence-private.pem
+openssl pkey -in /secure/path/live-evidence-private.pem -pubout -out tools/live-evidence-public.pem
+```
+
+Use an empty temporary Git repository, a signed-in isolated Codex profile, and a Full install under the temporary Skill home. Choose an exact model supported by your account. Run both stages with the same options. The plan command makes no model calls.
+
+```bash
+MODEL=gpt-6.1-sol
+LIVE_WORKSPACE=/tmp/repo-doctor-live-workspace
+SKILL_HOME=/tmp/repo-doctor-live-skills
+SIGNING_KEY=/secure/path/live-evidence-private.pem
+VERSION=$(node -p 'require("./package.json").version')
+CORE_REPORT=/tmp/repo-doctor-live-core.json
+git init "$LIVE_WORKSPACE"
+node bin/repo-doctor-skills.mjs install --preset full --agent codex --target-dir "$SKILL_HOME/skills"
+
+node evals/runners/live-codex-validation.mjs --plan --model "$MODEL"
+node evals/runners/live-codex-validation.mjs \
+  --workspace "$LIVE_WORKSPACE" --skill-home "$SKILL_HOME" --model "$MODEL" \
+  --signing-key "$SIGNING_KEY" --output "$CORE_REPORT"
+node evals/runners/live-codex-advanced-validation.mjs \
+  --workspace "$LIVE_WORKSPACE" --skill-home "$SKILL_HOME" --model "$MODEL" \
+  --signing-key "$SIGNING_KEY" --base-report "$CORE_REPORT" \
+  --output "tests/reports/live-codex-skill-validation-$VERSION.json"
+```
+
+For an incremental run, append `--baseline /path/to/previous-signed-report.json` to all three commands. Keep the candidate report and core output distinct from the baseline. Set the release contract’s `liveModelReport` to the final JSON when declaring `PASS`; then run `npm run release:check`. The gate checks the signature, current source and runtime hashes, and the exact case inventory. The report records fresh and reused counts and the original run version for every reused case.
+
+A change to a Skill, its installed resources, or a consumed shared reference reruns its dependent cases. Routing metadata changes also rerun implicit and adjacent routing cases. An affected workflow reruns from its first step. Evaluator changes invalidate that evidence, and a different model or Codex CLI version requires a full run with no baseline. The signing key attests the maintainer’s run; it does not provide a model-provider signature or attest that the provider’s behavior has stayed fixed. Coordination and the other release gates still run independently.
+
+## Unsigned Codex diagnostics
+
+These commands make real, metered model calls using the host's existing authentication. Use a temporary empty Git workspace and install Full Skills into `<temporary-skill-home>/skills` first. The runners read the current Skill inventory directly from the canonical packs. The explicit model must match across both phases:
 
 ```bash
 node evals/runners/live-codex-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-0.8.0.json
 node evals/runners/live-codex-advanced-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-0.8.0.json --output tests/reports/live-codex-skill-validation-0.8.0.json
 ```
 
-The core phase contains 205 cases; advanced validation adds 44 bilingual workflow steps, 65 mode/verdict cases and 14 permission cases. For quota or service interruptions, preserve the original core report and add `--resume-report <saved-core-report.json>` to the first command. Resume requires identical version, model, fixtures and installed Skill hashes; semantic failures require review. Advanced service-only mode/permission retries use the existing `--retry-service-failures --base-report <saved-328-case-report.json>` option. Preserve original attempts and never report unexecuted cases as passed.
+The historical 0.8.0 suite contained 328 cases. The current suite size follows the current Skill inventory and case definitions. For quota or service interruptions, preserve the original core report and add `--resume-report <saved-core-report.json>` to the first command. Resume requires identical version, model, fixtures and installed Skill hashes; semantic failures require review. Advanced service-only mode/permission retries use the existing `--retry-service-failures --base-report <saved-full-report.json>` option. Preserve original attempts and never report unexecuted cases as passed.
 
 Reports record per-case model and token usage when supplied by the service. These fixtures assess structured routing, workflow artifacts, declared modes and permission boundaries; they do not establish production task effectiveness. Host authentication and capability metadata can remain visible despite isolated Skill roots and SQLite state.

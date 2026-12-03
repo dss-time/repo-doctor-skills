@@ -5,7 +5,8 @@ import { walkFiles, toPosixPath } from "../../tools/deterministic-files.mjs";
 
 // Paths and executable bits matter as well as bytes. Hash complete trees so
 // references, scripts, assets, workflow registries, additions and removals count.
-function treeHash(directory) {
+export function treeHash(directory) {
+  if (!lstatSync(directory).isDirectory()) throw new Error(`Evidence input must be a regular directory: ${directory}`);
   const files = walkFiles(directory);
   if (!files.length) throw new Error(`Missing evidence inputs: ${directory}`);
   const hash = createHash("sha256");

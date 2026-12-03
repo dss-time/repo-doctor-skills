@@ -34,6 +34,38 @@ This entry describes the unpublished candidate.
 
 - Add bilingual quick demos for Receipt export and Skill lint.
 
+## [0.13.0-beta.1] - 2026-12-01
+
+Prerelease candidate targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-corpus Live-model validation is UNKNOWN.
+
+### Breaking Changes
+
+- Removed `--language bilingual`. Both default English and explicit `--language zh-CN` install the English-source rules offline with Chinese activation summaries and replies in the user's language.
+- Replaced Router in the recommended preset with `debug-and-fix`, `scan-and-fix`, and `review-and-harden`. The CLI suggests `debug-and-fix` by default. Router remains individually installable.
+
+### Added
+
+- Export PR Verification Receipts in Markdown or JSON and lint Skills offline with `skills lint`.
+- Run scoped, isolated repairs with dirty-worktree protection and independent verification.
+- Install optional Change Guard hooks for Codex, Claude Code, and Cursor.
+
+### Changed
+
+- Group terminal lint findings by priority and file, with a compact boundary summary.
+- Pruned raw evaluation logs and split repository scripts across `src/`, `tools/`, `evals/runners/`, and `tests/unit/`.
+
+### Fixed
+
+- Preserve observed change indicators when disabled Git filters are the only coverage limitation.
+
+### Security
+
+- Receipt export omits source bodies, environment values, and credential-like metadata. Existing files are protected from replacement.
+
+### Documentation
+
+- Archived historical release documents under `docs/releases/` and added bilingual candidate notes.
+
 ## [0.12.0] - 2026-11-25
 
 ### Added
@@ -774,3 +806,5 @@ This entry describes the unpublished candidate.
 [0.11.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.10.1...v0.11.0
 
 [0.12.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.11.1...v0.12.0
+
+[0.13.0-beta.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.12.0...v0.13.0-beta.1
