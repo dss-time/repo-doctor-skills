@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Archive 6 unreferenced historical oversized JSON reports (~3.9 MiB) into `tests/reports/archived-reports-manifest.json` with SHA-256 digests and summaries, and add `npm run reports:audit` (`tools/prune-report-artifacts.mjs`).
 - Extract `releaseContract` from `tools/release-metadata.mjs` into declarative `tools/release-contract.json`.
 - Unify repository YAML parsing (`tools/validate-yaml-schemas.mjs` and `tools/sync-pack-plugin.mjs`) onto the standard `yaml` library while preserving strict indentation and duplicate-key diagnostics.
 - Consolidate `test:core`, `test:workflow`, `test:release`, `test:eval`, and `test:ux` in `package.json` onto native `node --test` parallel execution.

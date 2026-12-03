@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "policy": "Unreferenced oversized historical JSON reports removed from the working tree after recording SHA-256 digests and lightweight summaries. Recover exact bytes from Git history or upload original files to GitHub Release Assets.",
+  "entries": [
+    {
+      "path": "tests/reports/live-codex-core-validation-0.11.0.json",
+      "bytes": 440782,
+      "sha256": "f2e16a2f6144a6819624290063569f1cc3bc2b21e1e169188c103076ee67daab",
+      "archived_at": "2026-12-03T09:38:16.848Z",
+      "summary": {
+        "project_version": "0.11.0",
+        "requested_model": "gpt-6.1-terra",
+        "result": "PASS",
+        "generated_at": "2026-11-17T07:23:50.085Z",
+        "report_summary": {
+          "total": 170,
+          "passed": 170,
+          "failed": 0,
+          "blocked": 0,
+          "pass_rate": "100.00%",
+          "by_invocation": {
+            "explicit": {
+              "total": 68,
+              "passed": 68,
+              "failed": 0,
+              "blocked": 0
+            },
+            "implicit": {
+              "total": 68,
+              "passed": 68,
+              "failed": 0,
+              "blocked": 0
+            },
+            "negative": {
+              "total": 34,
+              "passed": 34,
+              "failed": 0,
+              "blocked": 0
+            }
+          }
+        },
+        "case_count": 170
+      }
+    },
+    {
+      "path": "tests/reports/live-codex-core-validation-0.7.1.json",
+      "bytes": 450190,
+      "sha256": "479ba64f1190cd976e21937981cfd0afa3c9a2862cb966cbdfa098b95203a666",
+      "archived_at": "2026-12-03T09:38:16.856Z",
+      "summary": {
+        "project_version": "0.7.1",
+        "result": "PASS",
+        "generated_at": "2026-10-12T05:22:08.951Z",
+        "report_summary": {
+          "total": 200,
+          "passed": 200,
+          "failed": 0,
+          "blocked": 0,
+          "pass_rate": "100.00%",
+          "by_invocation": {
+            "explicit": {
+              "total": 80,
+              "passed": 80,
+              "failed": 0,
+              "blocked": 0
+            },
+            "implicit": {
+              "total": 80,
+              "passed": 80,
+              "failed": 0,
+              "blocked": 0
+            },
+            "negative": {
+              "total": 40,
+              "passed": 40,
+              "failed": 0,
+              "blocked": 0
+            }
+          }
+        },
+        "case_count": 200
+      }
+    },
+    {
+      "path": "tests/reports/live-codex-core-validation-0.7.3.json",
+      "bytes": 536393,
+      "sha256": "b149d59c4257049a4a1aeddbe622ecdbae358fbc993064031388197528cc514d",
+      "archived_at": "2026-12-03T09:38:16.860Z",
+      "summary": {
+        "project_version": "0.7.3",
+        "requested_model": "gpt-6.1-sol",
+        "result": "PASS",
+        "generated_at": "2026-10-15T00:48:41.029Z",
+        "report_summary": {
+          "total": 200,
+          "passed": 200,
+          "failed": 0,
+          "blocked": 0,
+          "pass_rate": "100.00%",
+          "by_invocation": {
+            "explicit": {
+              "total": 80,
+              "passed": 80,
+              "failed": 0,
+              "blocked": 0
+            },
+            "implicit": {
+              "total": 80,
+              "passed": 80,
+              "failed": 0,
+              "blocked": 0
+            },
+            "negative": {
+              "total": 40,
+              "passed": 40,
+              "failed": 0,
+              "blocked": 0
+            }
+          }
+        },
+        "case_count": 200
+      }
+    },
+    {
+      "path": "tests/reports/live-codex-skill-validation-0.7.1.json",
+      "bytes": 769355,
+      "sha256": "93af06fbea510a2ad81457a75e066d92c3c4fa213373d0ff47d3cd9e7f5d9b32",
+      "archived_at": "2026-12-03T09:38:16.863Z",
+      "summary": {
+        "project_version": "0.7.1",
+        "result": "PASS",
+        "generated_at": "2026-10-12T06:32:53.783Z",
+        "report_summary": {
+          "total": 317,
+          "passed": 317,
+          "failed": 0,
+          "blocked": 0,
+          "pass_rate": "100.00%",
+          "by_invocation": {
+            "explicit": {
+              "total": 80,
+              "passed": 80,
+              "failed": 0,
+              "blocked": 0
+            },
+            "implicit": {
+              "total": 80,
+              "passed": 80,
+              "failed": 0,
+              "blocked": 0
+            },
+            "negative": {
+              "total": 40,
+              "passed": 40,
+              "failed": 0,
+              "blocked": 0
+            },
+            "workflow": {
+              "total": 44,
+              "passed": 44,
+              "failed": 0,
+              "blocked": 0
+            },
+            "mode": {
+              "total": 61,
+              "passed": 61,
+              "failed": 0,
+              "blocked": 0
+            },
+            "permission": {
+              "total": 12,
+              "passed": 12,
+              "failed": 0,
+              "blocked": 0
+            }
+          }
+        },
+        "case_count": 317
+      }
+    },
+    {
+      "path": "tests/reports/live-codex-skill-validation-0.7.3.json",
+      "bytes": 904768,
+      "sha256": "65f8309df8a07100463e8b18f38871227b1e6504ed42d056fa0ffe0d2b60b4e0",
+      "archived_at": "2026-12-03T09:38:16.868Z",
+      "summary": {
+        "project_version": "0.7.3",
+        "requested_model": "gpt-6.1-sol",
+        "result": "PASS",
+        "generated_at": "2026-10-15T00:54:25.977Z",
+        "report_summary": {
+          "total": 317,
+          "passed": 317,
+          "failed": 0,
+          "blocked": 0,
+          "pass_rate": "100.00%",
+          "by_invocation": {
+            "explicit": {
+              "total": 80,
+              "passed": 80,
+              "failed": 0,
+              "blocked": 0
+            },
+            "implicit": {
+              "total": 80,
+              "passed": 80,
+              "failed": 0,
+              "blocked": 0
+            },
+            "negative": {
+              "total": 40,
+              "passed": 40,
+              "failed": 0,
+              "blocked": 0
+            },
+            "workflow": {
+              "total": 44,
+              "passed": 44,
+              "failed": 0,
+              "blocked": 0
+            },
+            "mode": {
+              "total": 61,
+              "passed": 61,
+              "failed": 0,
+              "blocked": 0
+            },
+            "permission": {
+              "total": 12,
+              "passed": 12,
+              "failed": 0,
+              "blocked": 0
+            }
+          }
+        },
+        "case_count": 317
+      }
+    },
+    {
+      "path": "tests/reports/live-codex-skill-validation-0.8.1.json",
+      "bytes": 934065,
+      "sha256": "914f28f14acc2d3e3e3a2318d3643bd9c92764c5e9aca01ca1a0fb3a5734910a",
+      "archived_at": "2026-12-03T09:38:16.873Z",
+      "summary": {
+        "project_version": "0.8.1",
+        "requested_model": "gpt-6.1-sol",
+        "result": "PASS",
+        "generated_at": "2026-10-22T02:56:36.133Z",
+        "report_summary": {
+          "total": 328,
+          "passed": 328,
+          "failed": 0,
+          "blocked": 0,
+          "pass_rate": "100.00%",
+          "by_invocation": {
+            "explicit": {
+              "total": 82,
+              "passed": 82,
+              "failed": 0,
+              "blocked": 0
+            },
+            "implicit": {
+              "total": 82,
+              "passed": 82,
+              "failed": 0,
+              "blocked": 0
+            },
+            "negative": {
+              "total": 41,
+              "passed": 41,
+              "failed": 0,
+              "blocked": 0
+            },
+            "workflow": {
+              "total": 44,
+              "passed": 44,
+              "failed": 0,
+              "blocked": 0
+            },
+            "mode": {
+              "total": 65,
+              "passed": 65,
+              "failed": 0,
+              "blocked": 0
+            },
+            "permission": {
+              "total": 14,
+              "passed": 14,
+              "failed": 0,
+              "blocked": 0
+            }
+          }
+        },
+        "case_count": 328
+      }
+    }
+  ]
+}

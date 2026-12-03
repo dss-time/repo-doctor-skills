@@ -94,6 +94,7 @@
     "release:artifacts": "node tools/release-validation-reports.mjs artifacts",
     "release:reports": "node tools/release-validation-reports.mjs all",
     "release:verify-remote": "node tools/verify-release-assets.mjs",
+    "reports:audit": "node tools/prune-report-artifacts.mjs",
     "eval:prepare": "node evals/runners/eval-prepare.mjs",
     "eval:validate": "node evals/runners/eval-validate.mjs",
     "eval:report": "node evals/runners/eval-report.mjs",
