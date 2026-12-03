@@ -1,12 +1,17 @@
 {
-  "projectVersion": "0.13.0-beta.1",
-  "stableInstallVersion": "0.12.0",
+  "projectVersion": "0.13.0",
+  "stableInstallVersion": "0.13.0",
   "releaseDate": "2026-12-03",
-  "releaseChannel": "beta",
+  "releaseChannel": "stable",
   "liveModelStatus": "UNKNOWN",
-  "liveModelWaiver": null,
-  "liveModelReport": "tests/reports/live-codex-skill-validation-0.13.0-beta.1.json",
-  "liveModelEvidenceVersion": "0.13.0-beta.1",
+  "liveModelWaiver": {
+    "authorized": true,
+    "version": "0.13.0",
+    "scope": "live-model-and-coordination-status-only",
+    "record": "docs/releases/RELEASE_WAIVER_0.13.0.md"
+  },
+  "liveModelReport": "tests/reports/live-codex-skill-validation-0.13.0.json",
+  "liveModelEvidenceVersion": "0.13.0",
   "liveModelPublicKey": "tools/live-evidence-public.pem",
   "historicalProjectVersion": "0.1.0",
   "historicalReleaseDate": "2026-07-09",
@@ -63,14 +68,9 @@
     "skillCount": 1
   },
   "changelogPath": "CHANGELOG.md",
-  "releaseDocument": "docs/RELEASE_NOTES_0.13.0-beta.1.md",
+  "releaseDocument": "docs/RELEASE_NOTES_0.13.0.md",
   "promotionRecord": null,
-  "coordinationReport": "tests/reports/coordination-release-0.13.0-beta.1.json",
-  "coordinationWaiver": {
-    "authorized": true,
-    "version": "0.13.0-beta.1",
-    "scope": "coordination-only",
-    "record": "docs/releases/RELEASE_WAIVER_0.13.0-beta.1.md"
-  },
+  "coordinationReport": "tests/reports/coordination-release-0.13.0.json",
+  "coordinationWaiver": null,
   "marketplacePath": ".agents/plugins/marketplace.json"
 }

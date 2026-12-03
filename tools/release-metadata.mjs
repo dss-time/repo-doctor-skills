@@ -673,13 +673,17 @@ export function inspectReleaseMetadata(root = scriptRoot, contract = releaseCont
   auditChangelog(resolvedRoot, development ? historicalContract : contract, errors);
   if (!development) {
     auditReleaseDocument(resolvedRoot, contract, errors);
-    auditLiveModelWaiver(resolvedRoot, contract, errors);
+    const liveWaiverErrors = [];
+    auditLiveModelWaiver(resolvedRoot, contract, liveWaiverErrors);
+    errors.push(...liveWaiverErrors);
     const eligibleEvidenceVersion = promotionEvidenceVersion(resolvedRoot, contract, errors);
     auditLiveModelEvidence(resolvedRoot, contract, errors, eligibleEvidenceVersion);
     const waiver = contract.liveModelWaiver;
-    const coordinationWaived = contract.projectVersion === "0.12.0"
+    const coordinationWaived = (contract.projectVersion === "0.12.0" || contract.projectVersion === "0.13.0")
       && contract.liveModelStatus === "UNKNOWN"
+      && liveWaiverErrors.length === 0
       && waiver?.authorized === true
+      && waiver.version === contract.projectVersion
       && waiver.scope === "live-model-and-coordination-status-only";
     const betaCoordinationWaived = auditBetaCoordinationWaiver(resolvedRoot, contract, errors);
     if (contract.coordinationReport && !coordinationWaived && !betaCoordinationWaived) {

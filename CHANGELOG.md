@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-03
+
+Stable non-prerelease targeting Git tag `v0.13.0` and npm `latest`. Full-corpus Live-model validation is UNKNOWN and independent coordination acceptance is incomplete under the explicit [one-time v0.13.0 maintainer waiver](docs/releases/RELEASE_WAIVER_0.13.0.md). All deterministic tests, static typecheck, schema validation, skill-lint strict checks, build integrity, and cross-platform CI gates remain mandatory.
+
+### Breaking Changes
+
+- Removed `--language bilingual`. Default installation already includes English-source rules with Chinese trigger summaries and reply-in-user-language instructions; `--language zh-CN` installs identical files offline for compatibility.
+- Replaced Router in the recommended preset with `debug-and-fix`, `scan-and-fix`, and `review-and-harden`, suggesting `debug-and-fix` by default. Router remains individually installable.
+
 ### Added
 
 - Add a zero-dependency stdio MCP Server (`repo-doctor-skills mcp` / `src/mcp-server.mjs`) exposing `repo_doctor_skill_lint`, `repo_doctor_change_guard`, `repo_doctor_receipt_export`, `repo_doctor_installations_check`, and `repo_doctor_shell_policy_check`.
@@ -17,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Add `--shell-policy strict|verify-and-readonly|advisory` for `hooks install`, `hooks update`, and `workflow isolate --host`, recording the active shell policy in Stop Hook PR receipts while keeping `strict` as the default.
 - Add `hooks update` (to set or clear `--verify-command` or change `--shell-policy` without mutating the baseline) and `hooks uninstall` (to remove Repo Doctor handlers and state across Codex, Claude Code, and Cursor while preserving user hooks and PR receipts).
 - Add `install --prune` to safely clean up retired or renamed legacy Repo Doctor Skills and `uninstall (--skill SLUG | --all)` to remove Repo Doctor Skills while preserving third-party Skills and symlinks.
+- Export PR Verification Receipts in Markdown or JSON, lint Skills offline with `skills lint`, and run scoped, isolated repairs (`debug-and-fix`, `scan-and-fix`, `review-and-harden`) with Change Guard hooks.
 
 ### Changed
 
@@ -32,12 +42,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Recognize top-level `## Permissions` declarations and non-write prose in `skills lint` so official Skills pass self-check with zero warnings while keeping unbounded-effect warnings active.
 - Report `git-workspace` as a warning when Git status is unavailable in `tools/doctor.mjs` instead of a false-positive clean pass.
 - Include localized Chinese trigger summaries (`中文触发：...`) in `qwen-en` and `kimi-en` prompt-pack build outputs.
+- Preserve observed change indicators when disabled Git filters are the only coverage limitation reported.
+
+### Security
+
+- Enforce strict shell-command tokenization and protected-path/escape blocking in `verify-and-readonly` Hook mode, pass all GitHub Action inputs via `env:` instead of inline shell interpolation, and omit source bodies and credential-like values from Verification Receipts.
 
 ### Documentation
 
 - Refactor `docs/VERSIONING.md` and `docs/VERSIONING.zh-CN.md` into timeless policy documents decoupled from stale release snapshots.
 - Clarify in CLI help and bilingual READMEs that default installation already includes Chinese trigger summaries and `--language zh-CN` installs identical files offline.
-- Remove duplicate unpublished `0.13.0` changelog header, fix broken anchor links in `0.13.0` candidate release notes, align `CONTRIBUTING.md` language policy wording with the offline installer, and mark `skills/**` and `plugins/**` as `linguist-generated=true` in `.gitattributes`.
+- Update stable release notes, manuals, and `.gitattributes` (`linguist-generated=true` for `skills/**` and `plugins/**`).
 
 ## [0.13.0-beta.1] - 2026-12-03
 

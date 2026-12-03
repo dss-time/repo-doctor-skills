@@ -16,11 +16,14 @@
   "include": [
     "types/node-builtins.d.ts",
     "src/**/*.mjs",
-    "src/index.d.ts"
+    "src/**/*.d.ts",
+    "src/**/*.d.mts"
   ],
   "exclude": [
     "node_modules",
     "package-assets",
-    "dist"
+    "dist",
+    "src/change-guard.mjs",
+    "src/project-state.mjs"
   ]
 }

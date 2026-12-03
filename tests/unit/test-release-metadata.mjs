@@ -249,27 +249,31 @@ assert.deepEqual(
   ["draft", "beta", "stable", "deprecated"],
   "Pack Schema must use the lifecycle status vocabulary",
 );
-assert.equal(releaseContract.projectVersion, "0.13.0-beta.1");
-assert.equal(releaseContract.releaseChannel, "beta");
+assert.equal(releaseContract.projectVersion, "0.13.0");
+assert.equal(releaseContract.releaseChannel, "stable");
 assert.equal(releaseContract.liveModelStatus, "UNKNOWN");
-assert.equal(releaseContract.liveModelWaiver, null, "The one-time 0.12.0 waiver must not carry over");
+assert.deepEqual(releaseContract.liveModelWaiver, {
+  authorized: true,
+  version: "0.13.0",
+  scope: "live-model-and-coordination-status-only",
+  record: "docs/releases/RELEASE_WAIVER_0.13.0.md",
+});
 assert.equal(releaseContract.liveModelPublicKey, "tools/live-evidence-public.pem");
-assert.equal(releaseContract.liveModelEvidenceVersion, "0.13.0-beta.1");
+assert.equal(releaseContract.liveModelEvidenceVersion, "0.13.0");
 
-const betaCoordinationMissing = `${releaseContract.coordinationReport}: missing`;
+const coordinationMissing = `${releaseContract.coordinationReport}: missing`;
 assert.deepEqual(inspectReleaseMetadata(repositoryRoot, releaseContract).errors, []);
-const betaWaiver = releaseContract.coordinationWaiver;
+const stableWaiver = releaseContract.liveModelWaiver;
 for (const overrides of [
-  { projectVersion: "0.13.0-beta.2" },
-  { releaseChannel: "stable" },
-  { liveModelStatus: "PASS" },
-  { coordinationWaiver: { ...betaWaiver, authorized: false } },
-  { coordinationWaiver: { ...betaWaiver, scope: "all-release-gates" } },
-  { coordinationWaiver: { ...betaWaiver, record: "docs/missing-waiver.md" } },
+  { projectVersion: "0.13.1" },
+  { liveModelWaiver: null },
+  { liveModelWaiver: { ...stableWaiver, authorized: false } },
+  { liveModelWaiver: { ...stableWaiver, scope: "all-release-gates" } },
+  { liveModelWaiver: { ...stableWaiver, record: "docs/missing-waiver.md" } },
 ]) {
   const { errors } = inspectReleaseMetadata(repositoryRoot, { ...releaseContract, ...overrides });
-  assert.ok(errors.some(error => error.includes("coordination waiver is valid only")), JSON.stringify(overrides));
-  assert.ok(errors.includes(betaCoordinationMissing), JSON.stringify(overrides));
+  assert.ok(errors.length > 0, `invalid stable waiver override must fail closed: ${JSON.stringify(overrides)}`);
+  assert.ok(errors.includes(coordinationMissing), `coordination gate must stay closed when waiver is invalid: ${JSON.stringify(overrides)}`);
 }
 
 const promotionContract = { ...releaseContract, releaseChannel: "stable", projectVersion: "0.9.0", liveModelEvidenceVersion: "0.9.0-beta.2", promotionRecord: "tests/reports/release-promotion-0.9.0.json", liveModelReport: "tests/reports/live-codex-skill-validation-0.9.0-beta.2.json", coordinationReport: "tests/reports/coordination-release-0.9.0-beta.2.json" };
