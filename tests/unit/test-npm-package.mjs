@@ -46,6 +46,9 @@ for (const symbol of [
   "recommendedSkills",
   "inspectInstallations",
   "legacySkillSlugs",
+  "mcpTools",
+  "handleMcpMessage",
+  "startMcpServer",
 ]) {
   assert.ok(symbol in publicApi, `public JS API missing export ${symbol}`);
 }

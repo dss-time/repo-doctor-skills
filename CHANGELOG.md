@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Add a zero-dependency stdio MCP Server (`repo-doctor-skills mcp` / `src/mcp-server.mjs`) exposing `repo_doctor_skill_lint`, `repo_doctor_change_guard`, `repo_doctor_receipt_export`, `repo_doctor_installations_check`, and `repo_doctor_shell_policy_check`.
 - Expose a curated programmatic JS API (`src/index.mjs` + TypeScript declarations `src/index.d.ts` via `package.json` `exports`) and enable zero-runtime-dependency `npm run typecheck` (`tsc --noEmit` with `checkJs`) across `src/` in CI.
 - Add a reusable composite GitHub Action (`action.yml` + `tools/github-action.mjs`) for offline `skills-lint`, `change-check`, and `receipt-export` in PR workflows.
 - Add `--strict` to `skills lint` (exits 1 on warnings) and enforce zero-warning self-linting of `skills/` and `plugins/` in CI.

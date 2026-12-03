@@ -39,3 +39,8 @@ export {
   readInstallationState,
   legacySkillSlugs,
 } from "./installation-state.mjs";
+export {
+  mcpTools,
+  handleMcpMessage,
+  startMcpServer,
+} from "./mcp-server.mjs";

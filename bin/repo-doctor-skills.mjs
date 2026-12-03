@@ -19,6 +19,7 @@ if (args.length === 0 || (cliArgs.includes("--help") && !["install", "uninstall"
     "  repo-doctor-skills install [options]",
     "  repo-doctor-skills uninstall (--skill SLUG | --all) [--agent codex|shared] [--target-dir PATH]",
     "  repo-doctor-skills skills lint [PATH ...] [--json] [--strict]",
+    "  repo-doctor-skills mcp",
     workspaceUsage,
     "  repo-doctor-skills --help",
     "  repo-doctor-skills --version",
@@ -50,6 +51,14 @@ if (args.length === 0 || (cliArgs.includes("--help") && !["install", "uninstall"
 } else if (args[0] === "skills") {
   const { runSkillLintCli } = await import("../src/skill-lint.mjs");
   process.exitCode = runSkillLintCli(args.slice(1));
+} else if (args[0] === "mcp") {
+  if (args.length > 1) {
+    process.stderr.write("Usage: repo-doctor-skills mcp\n");
+    process.exitCode = 2;
+  } else {
+    const { startMcpServer } = await import("../src/mcp-server.mjs");
+    process.exitCode = await startMcpServer();
+  }
 } else if (["project", "task", "change", "receipt", "installations", "hooks", "workflow"].includes(args[0])) {
   process.exitCode = await runWorkspaceCli(args);
 } else {

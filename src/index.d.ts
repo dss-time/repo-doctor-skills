@@ -182,3 +182,23 @@ export declare function inspectInstallations(options: {
   activeSlugs?: string[];
   sourceRoot?: string;
 }): Record<string, unknown>;
+
+export interface McpToolDefinition {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  annotations?: Record<string, boolean>;
+}
+
+export declare const mcpTools: readonly McpToolDefinition[];
+export declare function handleMcpMessage(
+  message: Record<string, unknown>,
+  context?: { cwd?: string; home?: string; env?: Record<string, string | undefined> },
+): Promise<Record<string, unknown> | null>;
+export declare function startMcpServer(options?: {
+  stdin?: AsyncIterable<string | Uint8Array>;
+  stdout?: { write(chunk: string | Uint8Array): boolean };
+  cwd?: string;
+  home?: string;
+  env?: Record<string, string | undefined>;
+}): Promise<number>;
