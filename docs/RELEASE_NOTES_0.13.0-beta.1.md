@@ -2,7 +2,7 @@
 
 [简体中文](RELEASE_NOTES_0.13.0-beta.1.zh-CN.md)
 
-This prerelease targets Git tag `v0.13.0-beta.1` and npm dist-tag `beta`. After publication, opt in with `npm install repo-doctor-skills@beta`. The public stable baseline stays at `v0.12.0`. Full-corpus Live-model validation is **UNKNOWN**. Scoped coordination evidence is evaluated separately by the release gate.
+This prerelease targets Git tag `v0.13.0-beta.1` and npm dist-tag `beta`. After publication, opt in with `npm install repo-doctor-skills@beta`. The public stable baseline stays at `v0.12.0`. Full-corpus Live-model validation is **UNKNOWN**. Coordination acceptance is **incomplete**. The earlier scoped run passed the simple and workflow cases, while `review-core` was blocked. The maintainer authorized a [one-time waiver for the coordination gate](releases/RELEASE_WAIVER_0.13.0-beta.1.md).
 
 ## Breaking changes
 
@@ -15,6 +15,7 @@ This prerelease targets Git tag `v0.13.0-beta.1` and npm dist-tag `beta`. After 
 - Run `skills lint` offline, with JSON diagnostics for CI.
 - Scan and fix a selected issue, diagnose and fix a failure, or review and harden a diff. The workflows lock the scope, repair in a separate worktree, protect preexisting edits, and verify the result.
 - Install optional Change Guard hooks for Codex, Claude Code, and Cursor to check scoped writes and export receipts for supported host events.
+- Signed incremental Live-model evaluation can reuse compatible case evidence after a maintainer establishes the first signed baseline.
 
 ## Maintenance
 

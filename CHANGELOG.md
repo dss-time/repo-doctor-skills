@@ -34,9 +34,9 @@ This entry describes the unpublished candidate.
 
 - Add bilingual quick demos for Receipt export and Skill lint.
 
-## [0.13.0-beta.1] - 2026-12-01
+## [0.13.0-beta.1] - 2026-12-03
 
-Prerelease candidate targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-corpus Live-model validation is UNKNOWN.
+Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-corpus Live-model validation is UNKNOWN. Coordination acceptance is incomplete under the [one-time beta waiver](docs/releases/RELEASE_WAIVER_0.13.0-beta.1.md).
 
 ### Breaking Changes
 
@@ -45,6 +45,7 @@ Prerelease candidate targeting npm dist-tag `beta`. The stable baseline is v0.12
 
 ### Added
 
+- Signed incremental Live-model evaluation for future releases, with a no-call rerun plan and complete case coverage checks.
 - Export PR Verification Receipts in Markdown or JSON and lint Skills offline with `skills lint`.
 - Run scoped, isolated repairs with dirty-worktree protection and independent verification.
 - Install optional Change Guard hooks for Codex, Claude Code, and Cursor.

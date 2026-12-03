@@ -34,7 +34,7 @@ const maturityRank = new Map([
 export const releaseContract = Object.freeze({
   projectVersion: "0.13.0-beta.1",
   stableInstallVersion: "0.12.0",
-  releaseDate: "2026-12-01",
+  releaseDate: "2026-12-03",
   releaseChannel: "beta",
   liveModelStatus: "UNKNOWN",
   liveModelWaiver: null,
@@ -90,6 +90,12 @@ export const releaseContract = Object.freeze({
   releaseDocument: "docs/RELEASE_NOTES_0.13.0-beta.1.md",
   promotionRecord: null,
   coordinationReport: "tests/reports/coordination-release-0.13.0-beta.1.json",
+  coordinationWaiver: Object.freeze({
+    authorized: true,
+    version: "0.13.0-beta.1",
+    scope: "coordination-only",
+    record: "docs/releases/RELEASE_WAIVER_0.13.0-beta.1.md",
+  }),
   marketplacePath: ".agents/plugins/marketplace.json",
 });
 
@@ -560,6 +566,37 @@ function auditLiveModelWaiver(root, contract, errors) {
   }
 }
 
+function auditBetaCoordinationWaiver(root, contract, errors) {
+  const waiver = contract.coordinationWaiver;
+  if (!waiver) return false;
+  if (contract.projectVersion !== "0.13.0-beta.1" || waiver.version !== contract.projectVersion
+    || contract.releaseChannel !== "beta" || contract.liveModelStatus !== "UNKNOWN"
+    || contract.releaseDate !== "2026-12-03" || waiver.authorized !== true || waiver.scope !== "coordination-only"
+    || waiver.record !== "docs/releases/RELEASE_WAIVER_0.13.0-beta.1.md") {
+    errors.push("release contract: coordination waiver is valid only for the authorized v0.13.0-beta.1 beta release");
+    return false;
+  }
+  const filename = path.join(root, waiver.record);
+  if (!existsSync(filename)) {
+    errors.push(`${waiver.record}: coordination waiver record is missing`);
+    return false;
+  }
+  const record = readFileSync(filename, "utf8");
+  const required = [
+    "Beta release target: v0.13.0-beta.1",
+    "Maintainer waiver: explicitly authorized on 2026-12-03",
+    "Waiver scope: coordination gate only for v0.13.0-beta.1",
+    "Coordination acceptance: incomplete (review-core BLOCKED)",
+    "Full-corpus Live-model status: UNKNOWN",
+    "All other release gates remain mandatory.",
+  ];
+  if (required.some(statement => !record.includes(statement))) {
+    errors.push(`${waiver.record}: missing auditable coordination waiver statements`);
+    return false;
+  }
+  return true;
+}
+
 export function promotionEvidenceVersion(root, contract, errors) {
   const version = contract.liveModelEvidenceVersion ?? contract.projectVersion;
   if (!contract.promotionRecord) return contract.projectVersion;
@@ -696,7 +733,8 @@ export function inspectReleaseMetadata(root = scriptRoot, contract = releaseCont
       && contract.liveModelStatus === "UNKNOWN"
       && waiver?.authorized === true
       && waiver.scope === "live-model-and-coordination-status-only";
-    if (contract.coordinationReport && !coordinationWaived) {
+    const betaCoordinationWaived = auditBetaCoordinationWaiver(resolvedRoot, contract, errors);
+    if (contract.coordinationReport && !coordinationWaived && !betaCoordinationWaived) {
       const report = readJson(resolvedRoot, contract.coordinationReport, errors);
       if (report) errors.push(...inspectCoordinationRelease(resolvedRoot, report, eligibleEvidenceVersion));
     }

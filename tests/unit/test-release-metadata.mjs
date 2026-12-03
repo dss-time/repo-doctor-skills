@@ -256,6 +256,22 @@ assert.equal(releaseContract.liveModelWaiver, null, "The one-time 0.12.0 waiver 
 assert.equal(releaseContract.liveModelPublicKey, "tools/live-evidence-public.pem");
 assert.equal(releaseContract.liveModelEvidenceVersion, "0.13.0-beta.1");
 
+const betaCoordinationMissing = `${releaseContract.coordinationReport}: missing`;
+assert.deepEqual(inspectReleaseMetadata(repositoryRoot, releaseContract).errors, []);
+const betaWaiver = releaseContract.coordinationWaiver;
+for (const overrides of [
+  { projectVersion: "0.13.0-beta.2" },
+  { releaseChannel: "stable" },
+  { liveModelStatus: "PASS" },
+  { coordinationWaiver: { ...betaWaiver, authorized: false } },
+  { coordinationWaiver: { ...betaWaiver, scope: "all-release-gates" } },
+  { coordinationWaiver: { ...betaWaiver, record: "docs/missing-waiver.md" } },
+]) {
+  const { errors } = inspectReleaseMetadata(repositoryRoot, { ...releaseContract, ...overrides });
+  assert.ok(errors.some(error => error.includes("coordination waiver is valid only")), JSON.stringify(overrides));
+  assert.ok(errors.includes(betaCoordinationMissing), JSON.stringify(overrides));
+}
+
 const promotionContract = { ...releaseContract, releaseChannel: "stable", projectVersion: "0.9.0", liveModelEvidenceVersion: "0.9.0-beta.2", promotionRecord: "tests/reports/release-promotion-0.9.0.json", liveModelReport: "tests/reports/live-codex-skill-validation-0.9.0-beta.2.json", coordinationReport: "tests/reports/coordination-release-0.9.0-beta.2.json" };
 const promotionRoot = mkdtempSync(path.join(tmpdir(), "release-promotion-"));
 try {
