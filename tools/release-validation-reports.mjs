@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -10,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTargets } from "./build-skills.mjs";
 import { compareNames, walkFiles } from "./deterministic-files.mjs";
+import { listZipEntries } from "./deterministic-zip.mjs";
 import { discoverActivePackSkills, discoverPackRoots } from "./sync-pack-plugin.mjs";
 import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
 
@@ -327,11 +327,9 @@ function validateZip(filename) {
   const issues = [];
   let entries = [];
   try {
-    execFileSync("unzip", ["-tqq", filename], { stdio: "pipe" });
-    entries = execFileSync("unzip", ["-Z1", filename], { encoding: "utf8" })
-      .split(/\r?\n/).filter(Boolean);
+    entries = listZipEntries(filename);
   } catch (error) {
-    issues.push(`ZIP integrity failed with exit ${error.status ?? "unknown"}`);
+    issues.push(`ZIP integrity failed: ${error.message}`);
   }
   if (!entries.includes("SKILL.md")) issues.push("SKILL.md is missing");
   if (!entries.includes("agents/openai.yaml")) issues.push("agents/openai.yaml is missing");

@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
@@ -20,6 +19,7 @@ import {
   toPosixPath,
   walkFiles,
 } from "./deterministic-files.mjs";
+import { readZipArchive } from "./deterministic-zip.mjs";
 import { buildTargets } from "./build-skills.mjs";
 import { permissionRiskIssues } from "./skill-metadata.mjs";
 import { changeGuardModules, discoverActivePackSkills } from "./sync-pack-plugin.mjs";
@@ -505,6 +505,15 @@ function auditChatGptPackage({ plugin, prefix, displayPrefix, skillPath }) {
   if (JSON.stringify(actualExpanded) !== JSON.stringify(expectedPaths)) {
     errors.push(`${relative(expandedRoot)}: ChatGPT expanded file list differs from plugin ${plugin}/${slug}`);
   }
+  let archivedEntries = null;
+  let archivedByName = null;
+  try {
+    archivedEntries = readZipArchive(archive);
+    archivedByName = new Map(archivedEntries.map((entry) => [entry.name, entry.data]));
+  } catch (error) {
+    errors.push(`${relative(archive)}: cannot read archive (${error.message})`);
+  }
+
   for (const [archivePath, expectedContent] of expectedFiles) {
     const expandedFile = path.join(expandedRoot, ...archivePath.split("/"));
     if (existsSync(expandedFile) && !expectedContent.equals(readFileSync(expandedFile))) {
@@ -518,32 +527,30 @@ function auditChatGptPackage({ plugin, prefix, displayPrefix, skillPath }) {
         publishedSlug,
       );
     }
-    try {
-      const archivedContent = execFileSync("unzip", ["-p", archive, archivePath]);
-      if (!expectedContent.equals(archivedContent)) {
-        errors.push(`${relative(archive)}: archived ${archivePath} differs from synchronized plugin source`);
+    if (archivedByName) {
+      const archivedContent = archivedByName.get(archivePath);
+      if (!archivedContent) {
+        errors.push(`${relative(archive)}: cannot read archived ${archivePath} (entry missing)`);
+      } else {
+        if (!expectedContent.equals(archivedContent)) {
+          errors.push(`${relative(archive)}: archived ${archivePath} differs from synchronized plugin source`);
+        }
+        if (archivePath === "SKILL.md") {
+          auditPublishedSkillContent(
+            archivedContent.toString("utf8"),
+            `${relative(archive)}: archived SKILL.md`,
+            sourceDocument,
+            publishedSlug,
+          );
+        }
       }
-      if (archivePath === "SKILL.md") {
-        auditPublishedSkillContent(
-          archivedContent.toString("utf8"),
-          `${relative(archive)}: archived SKILL.md`,
-          sourceDocument,
-          publishedSlug,
-        );
-      }
-    } catch (error) {
-      errors.push(`${relative(archive)}: cannot read archived ${archivePath} (${error.message})`);
     }
   }
-  try {
-    const archivePaths = execFileSync("unzip", ["-Z1", archive], { encoding: "utf8" })
-      .split(/\r?\n/)
-      .filter(Boolean);
+  if (archivedEntries) {
+    const archivePaths = archivedEntries.map((entry) => entry.name);
     if (JSON.stringify(archivePaths) !== JSON.stringify(expectedPaths)) {
       errors.push(`${relative(archive)}: archive entry order or file list differs from synchronized plugin source`);
     }
-  } catch (error) {
-    errors.push(`${relative(archive)}: cannot list archive entries (${error.message})`);
   }
 }
 

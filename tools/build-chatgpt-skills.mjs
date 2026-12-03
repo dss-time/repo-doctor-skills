@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -15,6 +14,7 @@ import {
   toPosixPath,
   walkFiles,
 } from "./deterministic-files.mjs";
+import { createDeterministicZip } from "./deterministic-zip.mjs";
 import { discoverActivePackSkills } from "./sync-pack-plugin.mjs";
 import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
 import { syncRepoDoctorPlugin } from "./sync-repo-doctor-plugin.mjs";
@@ -220,9 +220,7 @@ export function buildChatGptSkills() {
 
       const archive = path.join(outputRoot, `${publishedSlug}.zip`);
       const archiveEntries = orderedArchiveEntries(skillRoot);
-      execFileSync("zip", ["-q", "-X", archive, ...archiveEntries], {
-        cwd: skillRoot,
-      });
+      createDeterministicZip(skillRoot, archiveEntries, archive);
       console.log(`Built ${path.relative(root, archive)}`);
     }
   }

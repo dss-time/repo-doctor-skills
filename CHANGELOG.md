@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Add `hooks update` (to set or clear `--verify-command` or change `--shell-policy` without mutating the baseline) and `hooks uninstall` (to remove Repo Doctor handlers and state across Codex, Claude Code, and Cursor while preserving user hooks and PR receipts).
 - Add `install --prune` to safely clean up retired or renamed legacy Repo Doctor Skills and `uninstall (--skill SLUG | --all)` to remove Repo Doctor Skills while preserving third-party Skills and symlinks.
 
+### Changed
+
+- Replace external `zip`/`unzip` binary invocations across ChatGPT Skill packaging, quality checks, release validation, and build-integrity tests with a zero-dependency pure-Node deterministic ZIP implementation (`tools/deterministic-zip.mjs` using `node:zlib`).
+- Remove unused empty directory `packs/office/`.
+
 ### Fixed
 
 - Recognize top-level `## Permissions` declarations and non-write prose in `skills lint` so official Skills pass self-check with zero warnings while keeping unbounded-effect warnings active.
@@ -22,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Documentation
 
+- Refactor `docs/VERSIONING.md` and `docs/VERSIONING.zh-CN.md` into timeless policy documents decoupled from stale release snapshots.
 - Clarify in CLI help and bilingual READMEs that default installation already includes Chinese trigger summaries and `--language zh-CN` installs identical files offline.
 - Remove duplicate unpublished `0.13.0` changelog header, fix broken anchor links in `0.13.0` candidate release notes, align `CONTRIBUTING.md` language policy wording with the offline installer, and mark `skills/**` and `plugins/**` as `linguist-generated=true` in `.gitattributes`.
 

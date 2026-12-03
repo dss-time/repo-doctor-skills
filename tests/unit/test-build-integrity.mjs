@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -21,6 +21,7 @@ import {
 } from "../../tools/build-chatgpt-skills.mjs";
 import { discoverCanonicalSkillDirs } from "../../tools/build-skills.mjs";
 import { compareNames } from "../../tools/deterministic-files.mjs";
+import { createDeterministicZip, listZipEntries, readZipEntry } from "../../tools/deterministic-zip.mjs";
 import { discoverActivePackSkills } from "../../tools/sync-pack-plugin.mjs";
 
 const root = process.cwd();
@@ -270,10 +271,14 @@ try {
     }
     const entries = orderedArchiveEntries(skillRoot);
     const archive = path.join(tempRoot, `${name}.zip`);
-    execFileSync("zip", ["-q", "-X", archive, ...entries], { cwd: skillRoot });
-    const rawEntries = execFileSync("unzip", ["-Z1", archive], { encoding: "utf8" })
-      .split(/\r?\n/)
-      .filter(Boolean);
+    createDeterministicZip(skillRoot, entries, archive);
+    const rawEntries = listZipEntries(archive);
+    for (const entry of entries) {
+      expect(
+        readZipEntry(archive, entry).toString("utf8") === `${entry}\n`,
+        `ZIP round-trip content should match for ${entry}`,
+      );
+    }
     return { archive, entries, rawEntries };
   }
   const firstArchive = buildArchiveFixture("archive-first", archiveFiles);

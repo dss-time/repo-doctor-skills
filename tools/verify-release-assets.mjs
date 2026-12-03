@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { extractZipArchive, readZipArchive } from "./deterministic-zip.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const defaultRepository = "dss-time/repo-doctor-skills";
@@ -177,19 +178,27 @@ function validateZip(zipPath, tag, extractRoot) {
   const match = zipName.match(new RegExp(`^((?:rd|pt|sm)-[a-z0-9]+(?:-[a-z0-9]+)*)-${escapedTag}\\.zip$`));
   if (!match) fail(`${zipName}: filename does not encode a supported published Skill and ${tag}`);
   const publishedName = match[1];
-  run("unzip", ["-tqq", zipPath]);
-  const longListing = run("unzip", ["-Z", "-l", zipPath]);
-  if (longListing.split(/\r?\n/).some((line) => /^[bclps]/.test(line))) {
+  let archiveEntries;
+  try {
+    archiveEntries = readZipArchive(zipPath);
+  } catch (error) {
+    fail(`${zipName}: ${error.message}`);
+  }
+  if (archiveEntries.some((entry) => entry.isSpecialOrSymlink)) {
     fail(`${zipName}: ZIP contains a symlink or special filesystem entry`);
   }
-  const entries = run("unzip", ["-Z1", zipPath]).split(/\r?\n/).filter(Boolean);
+  const entries = archiveEntries.map((entry) => entry.name);
   if (entries.length === 0) fail(`${zipName}: ZIP is empty`);
   const normalized = entries.map(validateZipEntry);
   if (new Set(normalized).size !== normalized.length) fail(`${zipName}: ZIP contains duplicate entries`);
   if (!normalized.includes("SKILL.md")) fail(`${zipName}: root SKILL.md is missing`);
   if (!normalized.includes("agents/openai.yaml")) fail(`${zipName}: agents/openai.yaml is missing`);
   const destination = path.join(extractRoot, publishedName);
-  run("unzip", ["-qq", zipPath, "-d", destination]);
+  try {
+    extractZipArchive(zipPath, destination);
+  } catch (error) {
+    fail(`${zipName}: ${error.message}`);
+  }
   const skillContent = validateExtractedTree(destination, zipName);
   validateSkillContent(skillContent, publishedName, zipName);
   return { zip: zipName, published_name: publishedName, entry_count: normalized.length };
