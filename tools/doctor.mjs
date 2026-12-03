@@ -84,7 +84,12 @@ export function inspectDoctor(root = scriptRoot) {
 
   record("node-runtime", Number(process.versions.node.split(".")[0]) >= 18, `Node ${process.versions.node}; required >=18`);
   record("git-branch", Boolean(branch), branch ? `branch ${branch}` : "Git branch unavailable", "warning");
-  record("git-workspace", !workspace, workspace ? "workspace has local changes" : "workspace clean", "warning");
+  record(
+    "git-workspace",
+    workspace === "",
+    workspace === null ? "Git workspace status unavailable" : workspace ? "workspace has local changes" : "workspace clean",
+    "warning",
+  );
   record("package-version", Boolean(packageJson?.version), packageJson ? `project ${packageJson.name}@${packageJson.version}` : "missing package.json");
 
   const inventory = inspectSkillInventory(root);

@@ -8,31 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.13.0] - 2026-11-26
-
-This entry describes the unpublished candidate.
-
-### Added
-
-- Export Verification Receipts as Markdown or JSON using local Change Guard and optional Task State evidence.
-- Lint standalone `SKILL.md` files offline with JSON output for CI.
-
-### Changed
-
-- Group terminal lint findings by priority and file, with a compact summary of boundary warnings.
-
 ### Fixed
 
-- Preserve observed change indicators when disabled Git filters are the only coverage limitation reported.
-- Remove an unused workflow validator constant.
-
-### Security
-
-- Receipt export omits source bodies, environment values, and credential-like metadata, and refuses to replace existing files.
+- Recognize top-level `## Permissions` declarations and non-write prose in `skills lint` so official Skills pass self-check with zero warnings while keeping unbounded-effect warnings active.
+- Report `git-workspace` as a warning when Git status is unavailable in `tools/doctor.mjs` instead of a false-positive clean pass.
+- Include localized Chinese trigger summaries (`中文触发：...`) in `qwen-en` and `kimi-en` prompt-pack build outputs.
 
 ### Documentation
 
-- Add bilingual quick demos for Receipt export and Skill lint.
+- Remove duplicate unpublished `0.13.0` changelog header, fix broken anchor links in `0.13.0` candidate release notes, align `CONTRIBUTING.md` language policy wording with the offline installer, and mark `skills/**` and `plugins/**` as `linguist-generated=true` in `.gitattributes`.
 
 ## [0.13.0-beta.1] - 2026-12-03
 
@@ -57,7 +41,8 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 
 ### Fixed
 
-- Preserve observed change indicators when disabled Git filters are the only coverage limitation.
+- Preserve observed change indicators when disabled Git filters are the only coverage limitation reported.
+- Remove an unused workflow validator constant.
 
 ### Security
 
@@ -65,7 +50,7 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 
 ### Documentation
 
-- Archived historical release documents under `docs/releases/` and added bilingual candidate notes.
+- Archived historical release documents under `docs/releases/` and added bilingual candidate notes and quick demos.
 
 ## [0.12.0] - 2026-11-25
 

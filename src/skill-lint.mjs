@@ -44,7 +44,7 @@ function readSkill(file) {
 }
 
 const capabilities = [
-  ['file-write', /\b(?:writ(?:e|es|ing)|creat(?:e|es|ing)|edit(?:s|ing)?|modif(?:y|ies|ying)|delet(?:e|es|ing)|updat(?:e|es|ing)|sav(?:e|es|ing)|overwrit(?:e|es|ing))\b.{0,38}\b(?:files?|folders?|director(?:y|ies)|workspace|disk|source code|repository|configs?)\b|(?:写入|覆盖|编辑|修改|删除|新建).{0,12}(?:文件|目录|配置|代码)/i,
+  ['file-write', /\b(?:writ(?:e|es|ing)(?!\s+in\b)|creat(?:e|es|ing)|edit(?:s|ing)?|modif(?:y|ies|ying)|delet(?:e|es|ing)|updat(?:e|es|ing)|sav(?:e|es|ing)|overwrit(?:e|es|ing))\b.{0,38}\b(?:files?(?!\s+paths?\b)|folders?|director(?:y|ies)|workspace|disk|source code|repository|configs?)\b|(?:写入|覆盖|编辑|修改|删除|新建).{0,12}(?:文件|目录|配置|代码)/i,
     'State which paths may be changed and when user approval is required.'],
   ['shell', /\b(?:run|execute|invoke|launch|use)\b.{0,36}\b(?:shell|terminal|bash|powershell|commands?|scripts?|npm|git)\b|^\s*\x60{3,}\s*(?:sh|bash|shell|zsh|fish|cmd|powershell|pwsh|console)\b|(?:执行|运行|调用).{0,12}(?:命令|脚本|shell|终端)/i,
     'State which commands may be run and what authorization or preflight is required.'],
@@ -52,7 +52,28 @@ const capabilities = [
     'State which destinations and data are allowed and when network access needs approval.'],
 ];
 const scopeOrApproval = /\b(?:only (?:with|after|if|when|within|under|to)|(?:require|obtain|ask for|with|after|without) (?:explicit )?(?:user |maintainer )?(?:approval|authorization|consent|confirmation|permission)|allowlist(?:ed)?)\b|(?:仅限|仅在|只有|需(?:经|要|获|征得)|未经|已授权|白名单)/i;
-const restriction = /\b(?:do not|must not|never|prohibited|read.only)\b|(?:不得|禁止|不要|不能|只读)/i;
+const restriction = /\b(?:do not|must not|never|prohibited|read.only|without (?:writ(?:ing|es?)|creat(?:ing|es?)|edit(?:ing|s)?|modif(?:ying|ies?)|delet(?:ing|s)?|updat(?:ing|s)?|sav(?:ing|s)?|overwrit(?:ing|s)?|run(?:ning)?|execut(?:ing|es?)|invok(?:ing|es?)|using|file writes?))\b|(?:不得|禁止|不要|不能|只读|不(?:修改|编辑|写入|删除|执行))/i;
+const permissionLabels = new Map([
+  ['file-write', /\b(?:file[- ]?writes?|write(?:s| files?)?)\s*:\s*([^|.\n]+)/i],
+  ['shell', /\b(?:shell(?: commands?)?|terminal|commands?)\s*:\s*([^|.\n]+)/i],
+  ['network', /\b(?:network|internet|web)\s*:\s*([^|.\n]+)/i],
+]);
+const boundedPermissionValue = /\b(?:prohibited|denied|disabled|none|forbidden|read.only|authorized[- ]scope only|scoped|restricted|approval required|only (?:with|after|if|when|within|under|to)\b)\b|(?:禁止|只读|仅限|需(?:要|经)授权)/i;
+
+function declaredPermissionBoundaries(lines) {
+  const bounded = new Set();
+  let inPermissions = false;
+  for (const line of lines) {
+    if (/^#{1,3}\s+permissions?\b/i.test(line)) { inPermissions = true; continue; }
+    if (inPermissions && /^#{1,6}\s+/.test(line)) break;
+    if (!inPermissions) continue;
+    for (const [kind, pattern] of permissionLabels) {
+      const match = pattern.exec(line);
+      if (match && boundedPermissionValue.test(match[1])) bounded.add(kind);
+    }
+  }
+  return bounded;
+}
 const stop = new Set('a an and are as at be by for from in is it of on or that the this to use when with you your skill helps can'.split(' '));
 
 function normalize(value) {
@@ -122,8 +143,10 @@ function inspect(text, file, add, yaml) {
     add('warning', 'budget.body', 'Body has ' + lines.length + ' lines and about ' + estimated + ' tokens (rough estimate).',
       'Aim for 500 lines or fewer and about 5,000 tokens or fewer. Move extended examples into references.');
   }
+  const declaredBoundaries = declaredPermissionBoundaries(lines);
   const instructions = [...(validDescription ? description.split(/\r?\n/) : []), ...lines];
   for (const [kind, operation, suggestion] of capabilities) {
+    if (declaredBoundaries.has(kind)) continue;
     if (instructions.some((line, index) => operation.test(line)
       && !restriction.test(line)
       && ![instructions[index - 1], line, instructions[index + 1]].some(value => value && scopeOrApproval.test(value)))) {

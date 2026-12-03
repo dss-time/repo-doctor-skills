@@ -182,6 +182,19 @@ try {
   cpSync(repoDoctorPack, path.join(canonicalBuildRoot, "packs", "engineering", "repo-doctor"), { recursive: true });
   const canonicalBuild = runIsolatedBuild(canonicalBuildRoot);
   expect(canonicalBuild.status === 0, `isolated canonical Codex build should pass: ${canonicalBuild.stderr}`);
+  for (const target of ["qwen-en", "kimi-en"]) {
+    const localizedBuild = spawnSync(process.execPath, [buildScript, "--target", target], {
+      cwd: canonicalBuildRoot,
+      encoding: "utf8",
+    });
+    expect(localizedBuild.status === 0, `isolated canonical ${target} build should pass: ${localizedBuild.stderr}`);
+    const debugSkillPath = path.join(canonicalBuildRoot, "dist", target, "debug-and-fix.md");
+    expect(existsSync(debugSkillPath), `${target} build should emit debug-and-fix.md`);
+    if (existsSync(debugSkillPath)) {
+      const content = readFileSync(debugSkillPath, "utf8");
+      expect(content.includes("中文触发："), `${target} output should include localized Chinese trigger summary`);
+    }
+  }
   for (const slug of discoverActivePackSkills(repoDoctorPack)) {
     const yaml = readFileSync(path.join(repoDoctorPack, "skills", slug, "skill.yaml"), "utf8");
     const expectedPolicy = yaml.match(/^\s{2}allow_implicit_invocation:\s*(true|false)$/m)?.[1];

@@ -600,9 +600,14 @@ function auditDist(canonicalSlugs) {
     }
     for (const filename of walk(targetRoot)) {
       if (filename.endsWith(".zh-CN.md")) errors.push(`${relative(filename)}: Chinese Skill text is generated at installation`);
-      if (/\.(?:md|mdc)$|agents[/\\]openai\.yaml$/u.test(filename)
-        && /\p{Script=Han}/u.test(readFileSync(filename, "utf8").replace(/^---\n[\s\S]*?\n---\n/, ""))) {
-        errors.push(`${relative(filename)}: published content must be in English`);
+      if (/\.(?:md|mdc)$|agents[/\\]openai\.yaml$/u.test(filename)) {
+        let body = readFileSync(filename, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+        if (target === "qwen-en" || target === "kimi-en") {
+          body = body.replace(/^([\s\S]*?\n## Permissions\b)/, (header) => header.replace(/ 中文触发：[^\n]*/g, ""));
+        }
+        if (/\p{Script=Han}/u.test(body)) {
+          errors.push(`${relative(filename)}: published content must be in English`);
+        }
       }
     }
   }

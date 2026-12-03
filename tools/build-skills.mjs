@@ -44,7 +44,9 @@ function renderSkill(skillDir, target) {
   const metadata = readSkillMetadata(skillDir);
   const skillName = path.basename(skillDir);
   const { name: { en: name }, id, visibility } = metadata;
-  const description = target.startsWith("claude-code") || target.startsWith("cursor") ? localizedDescription(metadata) : metadata.description.en;
+  const description = target.startsWith("claude-code") || target.startsWith("cursor") || target.startsWith("qwen") || target.startsWith("kimi")
+    ? localizedDescription(metadata)
+    : metadata.description.en;
   let instructions = readFileSync(path.join(skillDir, "instructions.en.md"), "utf8")
     .replaceAll("../../references/", "__PACK_REFERENCE__");
   if (target.startsWith("claude-code")) {

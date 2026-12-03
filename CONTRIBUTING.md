@@ -33,7 +33,7 @@ Rejected examples:
 
 ## Language Policy
 
-Maintain Skill metadata, instructions, output contracts, examples, and references in English. The installer generates Simplified Chinese on demand from the English package. Keep Chinese user documentation and activation fixtures as needed. Do not add a second Skill body or a checked-in translated artifact.
+Maintain Skill metadata, instructions, output contracts, examples, and references in English. Both default English and `--language zh-CN` install identical English rules offline, with Chinese activation metadata and instructions to reply in the user's language. Keep Chinese user documentation and activation fixtures as needed. Do not add a second Skill body or a checked-in translated artifact.
 
 ## Quality Gates
 

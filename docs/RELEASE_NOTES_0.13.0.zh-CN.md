@@ -4,4 +4,4 @@
 
 - 导出 Markdown 或 JSON 变更验证证明包，区分实际观察、已记录证据和缺失或陈旧的覆盖。
 - 离线体检通用 Skill。终端按优先级归纳问题，JSON 保留 CI 所需的详细诊断。
-- 见 [快速体验](../README.zh-CN.md#30-秒快速体验) · [English](RELEASE_NOTES_0.13.0.md)。
+- 见 [README](../README.zh-CN.md) · [Change Guard 示例](guides/change-guard-demo.zh-CN.md) · [v0.13.0-beta.1 说明](RELEASE_NOTES_0.13.0-beta.1.zh-CN.md) · [English](RELEASE_NOTES_0.13.0.md)。

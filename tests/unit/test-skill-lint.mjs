@@ -152,3 +152,46 @@ test('handles input errors, ignores discovered links and never installs or execu
   assert.equal(JSON.parse(run('empty', '--json').stdout).diagnostics[0].rule_id, 'input.no-skills');
   assert.equal(run('--unsupported').status, 2);
 });
+
+test('recognizes top-level Permissions blocks and avoids prose false positives while keeping unbounded warnings', t => {
+  const { put, run } = fixture(t);
+  put('prose-safe', skill('prose-safe', 'Summarize changes in the user language.', [
+    'Reply in the user language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, and identifiers exact.',
+    'Report findings without editing files.',
+  ].join('\n')));
+  put('declared-bounded', skill('declared-bounded', 'Apply one scoped update.', [
+    '## Permissions',
+    '',
+    'Read: authorized-scope only | Write: authorized-scope only | Shell: prohibited | Network: prohibited.',
+    '',
+    '## Workflow',
+    'Edit the target file and note documented shell commands.',
+  ].join('\n')));
+  put('declared-unbounded', skill('declared-unbounded', 'Apply unrestricted changes.', [
+    '## Permissions',
+    '',
+    'Write: allowed | Shell: allowed.',
+    '',
+    '## Workflow',
+    'Write files into the repository.',
+    'Execute shell commands.',
+  ].join('\n')));
+
+  const result = run('--json');
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const report = JSON.parse(result.stdout);
+  assert.deepEqual(report.diagnostics.map(({ path, rule_id }) => ({ path, rule_id })), [
+    { path: 'declared-unbounded/SKILL.md', rule_id: 'boundary.file-write' },
+    { path: 'declared-unbounded/SKILL.md', rule_id: 'boundary.shell' },
+  ]);
+
+  const repoSkills = spawnSync(process.execPath, [bin, 'skills', 'lint', 'skills', '--json'], {
+    cwd: fileURLToPath(new URL('../..', import.meta.url)),
+    encoding: 'utf8',
+  });
+  assert.equal(repoSkills.status, 0, repoSkills.stderr || repoSkills.stdout);
+  const repoReport = JSON.parse(repoSkills.stdout);
+  assert.ok(repoReport.summary.files > 0);
+  assert.equal(repoReport.summary.errors, 0);
+  assert.equal(repoReport.summary.warnings, 0, JSON.stringify(repoReport.diagnostics, null, 2));
+});

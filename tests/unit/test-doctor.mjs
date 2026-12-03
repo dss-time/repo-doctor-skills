@@ -40,6 +40,12 @@ try {
   inventory = inspectSkillInventory(fixture);
   assert.deepEqual(inventory.pluginDiff, { missing: [], unexpected: [] });
   assert.deepEqual(inventory.zipDiff, { missing: [], unexpected: [] });
+
+  const nonGitDoctor = inspectDoctor(fixture);
+  const gitWorkspaceCheck = nonGitDoctor.checks.find((check) => check.id === "git-workspace");
+  assert.equal(gitWorkspaceCheck?.status, "WARN", "unavailable Git status must warn instead of reporting workspace clean");
+  assert.equal(gitWorkspaceCheck?.detail, "Git workspace status unavailable");
+  assert.equal(nonGitDoctor.environment.workspace_clean, false);
 } finally {
   rmSync(fixture, { recursive: true, force: true });
 }
