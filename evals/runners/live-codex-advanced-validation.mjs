@@ -26,14 +26,10 @@ import {
 
 import { assertLiveEvidenceBinding } from "./live-evidence-binding.mjs";
 import { loadCheckpoint, saveCheckpoint } from "./live-evidence-checkpoint.mjs";
+import { option } from "./runner-utils.mjs";
 
 import { buildModeCases, permissionDefinitions, workflowCaseIds, workflowDefinitions } from "./live-case-definitions.mjs";
 import { assertCaseManifest, caseManifest, signLiveReport, verifyLiveReport, withCaseEvidence } from "./incremental-live-evidence.mjs";
-
-function option(name, fallback = null) {
-  const index = process.argv.indexOf(name);
-  return index === -1 ? fallback : process.argv[index + 1];
-}
 
 const outputPath = path.resolve(option(
   "--output",

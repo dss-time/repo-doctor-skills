@@ -10,7 +10,7 @@ import {
   discoverActivePackSkills,
   discoverPackRoots,
 } from "./sync-pack-plugin.mjs";
-import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
+import { posixRelative, readYamlFile as readYaml } from "./shared-utils.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const activePackOrder = [
@@ -48,14 +48,6 @@ const readmeZhMarkers = Object.freeze({
   start: "<!-- SKILL_CATALOG_ZH_START -->",
   end: "<!-- SKILL_CATALOG_ZH_END -->",
 });
-
-function readYaml(filename) {
-  return parseYamlSubset(readFileSync(filename, "utf8"));
-}
-
-function posixRelative(root, filename) {
-  return path.relative(root, filename).split(path.sep).join("/");
-}
 
 function comparePack(left, right) {
   const leftIndex = activePackOrder.indexOf(left.metadata.id);

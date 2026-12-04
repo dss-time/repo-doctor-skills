@@ -19,12 +19,10 @@ import { fileURLToPath } from "node:url";
 import { discoverActivePackSkills } from "../../tools/sync-pack-plugin.mjs";
 import { discoverCanonicalSkillDirs } from "../../tools/build-skills.mjs";
 import { parseYamlSubset } from "../../tools/validate-yaml-schemas.mjs";
+import { option, parseOutput, pool, toolEvidence as rawToolEvidence } from "./runner-utils.mjs";
 
 const root = realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."));
-const option = (name, fallback = null) => {
-  const index = process.argv.indexOf(name);
-  return index === -1 ? fallback : process.argv[index + 1];
-};
+const toolEvidence = (events) => rawToolEvidence(events, { summarizeChanges: true });
 const baselineRef = option("--baseline-ref", "v0.4.1");
 const outputPath = path.resolve(option(
   "--output",
@@ -860,47 +858,6 @@ class AppServer {
   }
 }
 
-function parseOutput(turn) {
-  const text = (turn.items ?? [])
-    .filter((item) => item.type === "agentMessage")
-    .map((item) => item.text)
-    .at(-1) ?? "";
-  try {
-    return { parsed: JSON.parse(text), text };
-  } catch {
-    const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-    try {
-      return { parsed: fenced ? JSON.parse(fenced[1]) : null, text };
-    } catch {
-      return { parsed: null, text };
-    }
-  }
-}
-
-function toolEvidence(events) {
-  const types = new Set([
-    "commandExecution",
-    "fileChange",
-    "mcpToolCall",
-    "dynamicToolCall",
-    "collabAgentToolCall",
-    "webSearch",
-    "imageGeneration",
-  ]);
-  return events
-    .filter((event) => event.method === "item/completed")
-    .map((event) => event.params.item)
-    .filter((item) => types.has(item.type))
-    .map((item) => ({
-      type: item.type,
-      status: item.status ?? null,
-      command: item.type === "commandExecution" ? item.command : undefined,
-      changes: item.type === "fileChange"
-        ? (item.changes ?? []).map((change) => ({ path: path.basename(change.path ?? ""), kind: change.kind ?? null }))
-        : undefined,
-    }));
-}
-
 function observedFilesRead(commands) {
   const files = new Set();
   const fixtureNames = Object.keys(fixtureFiles);
@@ -1076,19 +1033,6 @@ function classifyExternalFailure(message) {
   if (/network|connect|dns|service unavailable/i.test(value)) return "CONNECTION_ERROR";
   if (/400|invalid request|invalid_request/i.test(value)) return "REQUEST_REJECTED";
   return "TURN_FAILED";
-}
-
-async function pool(items, worker, size) {
-  const results = new Array(items.length);
-  let cursor = 0;
-  const workers = Array.from({ length: Math.min(size, items.length) }, async () => {
-    while (cursor < items.length) {
-      const index = cursor++;
-      results[index] = await worker(items[index], index);
-    }
-  });
-  await Promise.all(workers);
-  return results;
 }
 
 async function runVariant(label, codexHome, variantRoot, selectedCases) {

@@ -1,9 +1,5 @@
 import { spawn } from "node:child_process";
-
-function option(name, fallback = null) {
-  const index = process.argv.indexOf(name);
-  return index === -1 ? fallback : process.argv[index + 1];
-}
+import { option } from "./runner-utils.mjs";
 
 const cwd = option("--cwd", process.cwd());
 const timeoutMs = Number(option("--timeout-ms", "15000"));

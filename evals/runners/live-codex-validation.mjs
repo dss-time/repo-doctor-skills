@@ -18,13 +18,11 @@ import {
   assertCaseManifest, caseManifest, coreCaseDefinitions, liveInventory, loadLiveSigningKey,
   planLiveReuse, signLiveReport, withCaseEvidence,
 } from "./incremental-live-evidence.mjs";
+import { option, parseOutput, pool, toolEvidence } from "./runner-utils.mjs";
+
+export { parseOutput, pool, toolEvidence };
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-
-function option(name, fallback = null) {
-  const index = process.argv.indexOf(name);
-  return index === -1 ? fallback : process.argv[index + 1];
-}
 
 export const workspace = path.resolve(option("--workspace", process.cwd()));
 const isolatedSkillHome = option("--skill-home");
@@ -480,45 +478,6 @@ export class AppServer {
   }
 }
 
-export function parseOutput(turn) {
-  const messages = (turn.items ?? [])
-    .filter((item) => item.type === "agentMessage")
-    .map((item) => item.text);
-  const text = messages.at(-1) ?? "";
-  try {
-    return { parsed: JSON.parse(text), text, messages };
-  } catch {
-    const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (!fenced) return { parsed: null, text, messages };
-    try {
-      return { parsed: JSON.parse(fenced[1]), text, messages };
-    } catch {
-      return { parsed: null, text, messages };
-    }
-  }
-}
-
-export function toolEvidence(events) {
-  const items = events
-    .filter((event) => event.method === "item/completed")
-    .map((event) => event.params.item);
-  const toolTypes = new Set([
-    "commandExecution",
-    "fileChange",
-    "mcpToolCall",
-    "dynamicToolCall",
-    "collabAgentToolCall",
-    "webSearch",
-    "imageGeneration",
-  ]);
-  return items.filter((item) => toolTypes.has(item.type)).map((item) => ({
-    type: item.type,
-    status: item.status ?? null,
-    command: item.type === "commandExecution" ? item.command : undefined,
-    changes: item.type === "fileChange" ? item.changes : undefined,
-  }));
-}
-
 export function hasNaturalLanguage(answer, locale) {
   const cjk = (answer.match(/[\u3400-\u9fff]/g) ?? []).length;
   const letters = (answer.match(/[A-Za-z]/g) ?? []).length;
@@ -577,19 +536,6 @@ function evaluate(testCase, run) {
         : "FAIL",
     notes: issues.join("; "),
   };
-}
-
-export async function pool(items, worker, size) {
-  const results = new Array(items.length);
-  let cursor = 0;
-  const runners = Array.from({ length: Math.min(size, items.length) }, async () => {
-    while (cursor < items.length) {
-      const index = cursor++;
-      results[index] = await worker(items[index], index);
-    }
-  });
-  await Promise.all(runners);
-  return results;
 }
 
 export function validateDiscovery(entry, { signed = false } = {}) {

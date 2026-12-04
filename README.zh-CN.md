@@ -222,7 +222,7 @@ npx repo-doctor-skills uninstall --skill debug-and-fix
 npx repo-doctor-skills uninstall --all
 ```
 
-安装过程始终离线、确定性、无运行时翻译依赖，激活测试验证路由约定，不保证所有模型的实际命中率。维护者如需在发布阶段制作中文派生材料，可在可丢弃的产物副本上显式运行 `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`，使用经过审核的本地译文字典。它不属于安装流程，安装用户不需要 API Key，也不会被主构建或安装命令调用。
+安装过程始终离线、确定性、无运行时翻译依赖，安装用户不需要 API Key；激活测试验证路由约定，不保证所有模型的实际命中率。
 
 ## CLI 命令速查
 

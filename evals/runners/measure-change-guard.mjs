@@ -6,12 +6,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
+import { option } from './runner-utils.mjs';
 
 const cli = fileURLToPath(new URL('../../bin/repo-doctor-skills.mjs', import.meta.url));
-function option(name, fallback) {
-  const index = process.argv.indexOf(name);
-  return index < 0 ? fallback : process.argv[index + 1];
-}
 
 const counts = option('--dirty', '0,25,250').split(',').map(Number);
 const runs = Number(option('--runs', '10'));

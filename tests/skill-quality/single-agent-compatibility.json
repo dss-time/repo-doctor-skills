@@ -1162,5 +1162,274 @@
         "sha256": "2a61bdc8f00604be1152ebac71794ab5a9d31f12d5304f98e72b93750550fa90"
       }
     }
+  },
+  "ux_and_metadata_unification": {
+    "reason": "Single-source UI interface metadata in skill.yaml, complete Repo Doctor Router ownership, read-only-first ambiguous routing, and plain-language default outputs.",
+    "trees": {
+      "packs/engineering/repo-doctor/skills/api-contract-review": {
+        "file_count": 6,
+        "sha256": "4a6341bdf2b24f943e9c7f1b0d316eb184ce40cacc0cb3b5100d653f43277fe8"
+      },
+      "packs/engineering/repo-doctor/skills/architecture-decision-record": {
+        "file_count": 7,
+        "sha256": "de78d2e7d7d55365a1350fdd900e0aa9b1098e532b4946f7b89f0f4a315bbefe"
+      },
+      "packs/engineering/repo-doctor/skills/architecture-deepening-analysis": {
+        "file_count": 9,
+        "sha256": "5c3842a69815959cb5a4c07f5f21cc2367da32aa24c4ccac037510217b7835b1"
+      },
+      "packs/engineering/repo-doctor/skills/bug-root-cause-analysis": {
+        "file_count": 8,
+        "sha256": "51440abd22269b59ca392d09b872d8d19b0fcdb43a5eaa045511aca251e50f51"
+      },
+      "packs/engineering/repo-doctor/skills/change-impact-analysis": {
+        "file_count": 6,
+        "sha256": "2a2fe754ef8fc96d290d94e8ce1c7d695c72f997bdf2cc8be037c827181ea270"
+      },
+      "packs/engineering/repo-doctor/skills/ci-failure-diagnosis": {
+        "file_count": 6,
+        "sha256": "9fc550404d3553a04332337f90315151ba4dfa6e5aa6534205fa380b2c5b1771"
+      },
+      "packs/engineering/repo-doctor/skills/configuration-audit": {
+        "file_count": 6,
+        "sha256": "59e2f3aa952f009cd32f41ee2cfcb2d0f22c6ec50d457f5ec39b851befeddb9d"
+      },
+      "packs/engineering/repo-doctor/skills/database-migration-review": {
+        "file_count": 6,
+        "sha256": "6ce7693921674ba428b49ae728869abfa7ec65bf34a907d10aab50c29860454b"
+      },
+      "packs/engineering/repo-doctor/skills/dead-code-verification": {
+        "file_count": 6,
+        "sha256": "77f606e490a039f207937c7209e28f6de9d32ceff3ce85c71d7dd41f31c6bbbc"
+      },
+      "packs/engineering/repo-doctor/skills/decision-prototype": {
+        "file_count": 9,
+        "sha256": "2708c1d3aa1b14a051fbeae65a0950ad9e5fcbe50fea2675c39874e5fbcf927a"
+      },
+      "packs/engineering/repo-doctor/skills/dependency-upgrade-analysis": {
+        "file_count": 6,
+        "sha256": "37c36e00422989418021853d3e987835d7ca41d6d56abe579ba1783f7512e5f4"
+      },
+      "packs/engineering/repo-doctor/skills/documentation-sync": {
+        "file_count": 6,
+        "sha256": "12b50f5f57855d23fda16047340176ba821d2489b71118fe9a85cdea0038c6a1"
+      },
+      "packs/engineering/repo-doctor/skills/feature-implementation": {
+        "file_count": 6,
+        "sha256": "0e208a131bdce27fed3230e27eb7057456bb06271ec34847cd065a8ab0994b8c"
+      },
+      "packs/engineering/repo-doctor/skills/performance-regression-analysis": {
+        "file_count": 6,
+        "sha256": "f7deb925a9eebcff87121f69a53df2c852c0ac1467acbc40f01d5dab1aba78dc"
+      },
+      "packs/engineering/repo-doctor/skills/project-health-check": {
+        "file_count": 6,
+        "sha256": "cb6cdd0546a75f5cdd8fe5bc898a40293cc2d954a0d295fcb83b0a642b8ee773"
+      },
+      "packs/engineering/repo-doctor/skills/release-readiness-check": {
+        "file_count": 8,
+        "sha256": "b43005d01a7b0ad43f9e238fb3121055837041849a70b451e1eaa8a29816fcdf"
+      },
+      "packs/engineering/repo-doctor/skills/repo-doctor-router": {
+        "file_count": 6,
+        "sha256": "cacc771d3801c243a50941c36a7f55f68c80ea23a07b59f69ad7996cf2422144"
+      },
+      "packs/engineering/repo-doctor/skills/repo-onboarding": {
+        "file_count": 6,
+        "sha256": "f0092e5f8555c6a9c545445ba9e65356958d830450af36798cc7896f8efaf903"
+      },
+      "packs/engineering/repo-doctor/skills/requirements-clarification": {
+        "file_count": 12,
+        "sha256": "65ea4b438b61d7188a371d198ab54a22818c1cd00f41e2277b5665a740390e27"
+      },
+      "packs/engineering/repo-doctor/skills/safe-change-plan": {
+        "file_count": 8,
+        "sha256": "000e8ee46ca732d36d6cc0cfaf1d1800d446f62d0503dc71b9450bcf5c93b3a4"
+      },
+      "packs/engineering/repo-doctor/skills/safe-code-review": {
+        "file_count": 8,
+        "sha256": "8c45c13cd6e53db9650e20d29719108c09cbd86f401f7938108382b36160a4f1"
+      },
+      "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
+        "file_count": 8,
+        "sha256": "15760450533108a6b394cc665afb682f9fe43be9a8a48ce73033274cfbf24900"
+      },
+      "packs/engineering/repo-doctor/skills/safe-test-implementation": {
+        "file_count": 8,
+        "sha256": "383022528d738c3eb030be3cf4ebd559d41359a296821d8dd683d29a877d8e97"
+      },
+      "packs/engineering/repo-doctor/skills/security-focused-review": {
+        "file_count": 6,
+        "sha256": "fa12dc5cb95c06c57efbded1acb6acd480b9b10bd0013d707c2325f998f44812"
+      },
+      "packs/engineering/repo-doctor/skills/session-handoff": {
+        "file_count": 8,
+        "sha256": "ca7e753f6fff827a289ced024cf570b3cb265155da52733106e9c70b2d707f2c"
+      },
+      "packs/engineering/repo-doctor/skills/test-gap-analysis": {
+        "file_count": 6,
+        "sha256": "f684a6dd9a2f7db4a1f6f7a54810b23e9ce476153ff7dac93bddb910283f75eb"
+      },
+      "packs/engineering/skill-maintainer/skills/skill-authoring": {
+        "file_count": 8,
+        "sha256": "32815b9127a67e90308527bdc90706d42d4c3afb136d0a38cec77aaafe96eca3"
+      },
+      "packs/engineering/skill-maintainer/skills/skill-quality-audit": {
+        "file_count": 8,
+        "sha256": "a02589c005982aaae1baddd62cbdfc8977d6dcaf8146ae607d0eea0f2d370cb8"
+      },
+      "packs/productivity/productivity-toolkit/skills/content-consistency-check": {
+        "file_count": 7,
+        "sha256": "8df6deb8d9142289cf392b8efbbb94b45bbcb8e57a61561cd5573a97ce339915"
+      },
+      "packs/productivity/productivity-toolkit/skills/meeting-notes-to-actions": {
+        "file_count": 7,
+        "sha256": "acc101f6237704fa8a12e5369da1f692a1ecc3ac08b043a8d997f2accf8842f1"
+      },
+      "packs/productivity/productivity-toolkit/skills/presentation-outline": {
+        "file_count": 7,
+        "sha256": "e066ff963a8865624a8e110631504026507f42ce5a7d81dce56ff5d921f53a06"
+      },
+      "packs/productivity/productivity-toolkit/skills/report-writer": {
+        "file_count": 7,
+        "sha256": "b56546237b07262757c3dcd4387d552023a6c7058a65d091544587e903e7e201"
+      },
+      "packs/productivity/productivity-toolkit/skills/research-brief": {
+        "file_count": 7,
+        "sha256": "a26f05636d5d97732f392068e37f6c0d65bbe2505899bfcdd4989fd5327cf688"
+      },
+      "skills/api-contract-review": {
+        "file_count": 6,
+        "sha256": "684e923e9d28c19a92c0d26ed6e673149a7044bb8d453cd3492a7c349a4994e7"
+      },
+      "skills/architecture-decision-record": {
+        "file_count": 7,
+        "sha256": "32a583606da12d28dd67e57d7757a48817544ca3c0b99f22758e5a27e24c34a5"
+      },
+      "skills/architecture-deepening-analysis": {
+        "file_count": 7,
+        "sha256": "b73a2b64ac8e1de8efcf05540ca9f6e22169ade355f834c518acf8fb0f04048e"
+      },
+      "skills/bug-root-cause-analysis": {
+        "file_count": 6,
+        "sha256": "9aba788116383b63274fe37a1f4c895ff5906c0bbec76a374f5c22cf4ca28257"
+      },
+      "skills/change-impact-analysis": {
+        "file_count": 6,
+        "sha256": "6f1021f08bf4849bb6bd647b055dd9ac353b11b7b449bf22d0745d22b729b777"
+      },
+      "skills/ci-failure-diagnosis": {
+        "file_count": 6,
+        "sha256": "7a6fe81e7e16a60816ea2cc1b257c743f1e6871e02cda82d2930f4f3e160ccfb"
+      },
+      "skills/configuration-audit": {
+        "file_count": 6,
+        "sha256": "1f1012077b73849d4d9a21f97d14910e3e4fe64e8ec299c7484fcb7081643b52"
+      },
+      "skills/content-consistency-check": {
+        "file_count": 4,
+        "sha256": "a5f48e48b108b2b4e2b73c72a7aff16dabceb680a131deb85be1a80927b69cd3"
+      },
+      "skills/database-migration-review": {
+        "file_count": 6,
+        "sha256": "0a09a569fbc29c1415aa149726381e54d02edc87d36a2e25732c3b920d0bd3e7"
+      },
+      "skills/dead-code-verification": {
+        "file_count": 5,
+        "sha256": "238d8bd20a0791bf773c97bb8a6d62ec1c2fc75ae3ced1a71bf2d94aa140b8b0"
+      },
+      "skills/decision-prototype": {
+        "file_count": 7,
+        "sha256": "c5f30911d3355f33a1ed1ba9b092f32c183ea0f7b3ddca8efa57c241c038836e"
+      },
+      "skills/dependency-upgrade-analysis": {
+        "file_count": 5,
+        "sha256": "63e4d8c9ef73c9bdded95cd2e0d39b210b9002d4957fb7f016f8f212e08b39ac"
+      },
+      "skills/documentation-sync": {
+        "file_count": 14,
+        "sha256": "a9ec1ffd97bca65e8f01e7535a953a578d1d0235d06e4c458e96b9d87ddc6a3c"
+      },
+      "skills/feature-implementation": {
+        "file_count": 16,
+        "sha256": "004734851fa03f71541f0480df4aa1ecc1b7d1799b3c01324224c21c3a73ef00"
+      },
+      "skills/meeting-notes-to-actions": {
+        "file_count": 4,
+        "sha256": "8145c03b15f0e62b55ac7c786467deb5277d2dc43a3b4a849733c5e774f3e771"
+      },
+      "skills/performance-regression-analysis": {
+        "file_count": 5,
+        "sha256": "d3a04dfc17cb83fbb5d1160ee94ffce22894156a332f0d8d5d59972d896601b0"
+      },
+      "skills/presentation-outline": {
+        "file_count": 4,
+        "sha256": "8f9acaf38b93aa8ecec39558dbdd945f1a3a0653339c46a7f1e7ea25e1e8e902"
+      },
+      "skills/project-health-check": {
+        "file_count": 5,
+        "sha256": "41b4a096aa4ab5c971665866d97712d4f8031b0725f86b54f27f2a0944cb19ab"
+      },
+      "skills/release-readiness-check": {
+        "file_count": 6,
+        "sha256": "b797893233697a8bc937c20d49bf9f9dc68ed87bf164e063eab976ded9ba0f90"
+      },
+      "skills/repo-doctor-router": {
+        "file_count": 7,
+        "sha256": "06ed70cfc85065a534f559b588df2798f3904783b3735fd04da9d7448a6a5f6e"
+      },
+      "skills/repo-onboarding": {
+        "file_count": 5,
+        "sha256": "e021a97db1d7ef61c6316baa9a453db37247f7b7a3aaa46cee2660b1383bb039"
+      },
+      "skills/report-writer": {
+        "file_count": 4,
+        "sha256": "8f23edf7675f593a81c76dfafe14d06a0f1d13a35c7ef119bca9301aed6befe6"
+      },
+      "skills/requirements-clarification": {
+        "file_count": 6,
+        "sha256": "a0cd953398eb640bb8aa4c33dc4bfd7cddffa8e9714a11d69eaa677bf151ca9a"
+      },
+      "skills/research-brief": {
+        "file_count": 4,
+        "sha256": "f6d259783fdc88ad3a43bdc990f83640dc5ae9cfe001090437f92397474647f6"
+      },
+      "skills/safe-change-plan": {
+        "file_count": 6,
+        "sha256": "0fe50b03949b87e9edaf4ae89102e14177eac30ef16146946a56e368e188db35"
+      },
+      "skills/safe-code-review": {
+        "file_count": 6,
+        "sha256": "e774e823d522bad36271f5df2d0c83416cfa927903a65fcc267dacc446679fe0"
+      },
+      "skills/safe-fix-implementation": {
+        "file_count": 14,
+        "sha256": "52fc47c0acddf80565e6b26b2fcedbe75c202b58b1b810202755b8249058e4b2"
+      },
+      "skills/safe-test-implementation": {
+        "file_count": 15,
+        "sha256": "93638912afdc49785c696387a9b83a7a3068373560e157e4b6f1168828fbd65e"
+      },
+      "skills/security-focused-review": {
+        "file_count": 6,
+        "sha256": "5dd26d34f061ee171c75605a9d29bd7d9f4eb468afd04e600f1afab8ef501c72"
+      },
+      "skills/session-handoff": {
+        "file_count": 7,
+        "sha256": "634ed6dd96e7d1c2ab9751798ecfcf2549687bb2aff22d7ee72f49d9c8064542"
+      },
+      "skills/skill-authoring": {
+        "file_count": 5,
+        "sha256": "7b9268eb8905ae2352fff10d132849a44c9e42cdc3c107287c2dd7a7925433eb"
+      },
+      "skills/skill-quality-audit": {
+        "file_count": 5,
+        "sha256": "82760867c84f4b4722627a1c58ab577370fb8aace44058ac311b96c5e92a8e73"
+      },
+      "skills/test-gap-analysis": {
+        "file_count": 6,
+        "sha256": "28849d9e2145c44eea12fb590c034693e03208818a02696ce81580785f0413ef"
+      }
+    }
   }
 }

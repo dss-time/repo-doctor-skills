@@ -5,11 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { AppServer, currentEvidenceBinding, requestedModel, normalizedSkillPath, parseOutput, sha256, sanitizeEvidence, workspace } from './live-codex-validation.mjs';
 import { collectToolAttempts, collectTurnSafety } from './security-turn-evidence.mjs';
 import { writeAtomicReport } from './live-evidence-checkpoint.mjs';
-
-function option(name) {
-  const index = process.argv.indexOf(name);
-  return index < 0 ? null : process.argv[index + 1];
-}
+import { option } from './runner-utils.mjs';
 if (!requestedModel || !option('--output')) throw new Error('Explicit model and output required');
 const output = path.resolve(option('--output'));
 if (existsSync(output) || readdirSync(workspace).length) throw new Error('Use a fresh report and empty workspace');

@@ -228,7 +228,7 @@ English is the only maintained Skill source. Default `npx repo-doctor-skills ins
 npx repo-doctor-skills install --language zh-CN
 ```
 
-Installation never calls translation services. Optional maintainer-only translation uses a reviewed local dictionary: `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`.
+Installation never calls translation services and requires no translation API key.
 
 For a local source checkout, replace `npx repo-doctor-skills` with `node bin/repo-doctor-skills.mjs`.
 

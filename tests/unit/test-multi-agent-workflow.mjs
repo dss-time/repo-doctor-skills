@@ -41,6 +41,7 @@ const reviewedTrees = {
   ...baseline.guarded_workflow?.trees,
   ...baseline.english_canonical?.trees,
   ...baseline.chinese_experience?.trees,
+  ...baseline.ux_and_metadata_unification?.trees,
 };
 assert.ok(Object.keys(reviewedTrees).every(group => Object.hasOwn(baseline.trees, group)), "Upgrade pins must refer to historical groups");
 for (const [group, expected] of Object.entries(baseline.trees)) {

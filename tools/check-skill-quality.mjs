@@ -17,8 +17,9 @@ import {
   compareNames,
   sortedDirectoryEntries,
   toPosixPath,
-  walkFiles,
+  walkFiles as walk,
 } from "./deterministic-files.mjs";
+import { englishArtifactBody } from "./shared-utils.mjs";
 import { readZipArchive } from "./deterministic-zip.mjs";
 import { buildTargets } from "./build-skills.mjs";
 import { permissionRiskIssues } from "./skill-metadata.mjs";
@@ -65,10 +66,6 @@ const scaffoldPlaceholders = [
   "Describe the workflow this skill should follow.",
   "描述这个 Skill 应遵循的工作流程。",
 ];
-
-function walk(dir, predicate = () => true, results = []) {
-  return walkFiles(dir, predicate, results);
-}
 
 function relative(file) {
   return path.relative(root, file) || ".";
@@ -608,11 +605,7 @@ function auditDist(canonicalSlugs) {
     for (const filename of walk(targetRoot)) {
       if (filename.endsWith(".zh-CN.md")) errors.push(`${relative(filename)}: Chinese Skill text is generated at installation`);
       if (/\.(?:md|mdc)$|agents[/\\]openai\.yaml$/u.test(filename)) {
-        let body = readFileSync(filename, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
-        if (target === "qwen-en" || target === "kimi-en") {
-          body = body.replace(/^([\s\S]*?\n## Permissions\b)/, (header) => header.replace(/ 中文触发：[^\n]*/g, ""));
-        }
-        if (/\p{Script=Han}/u.test(body)) {
+        if (/\p{Script=Han}/u.test(englishArtifactBody(readFileSync(filename, "utf8"), target))) {
           errors.push(`${relative(filename)}: published content must be in English`);
         }
       }

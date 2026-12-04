@@ -18,6 +18,7 @@ import { createDeterministicZip } from "./deterministic-zip.mjs";
 import { discoverActivePackSkills } from "./sync-pack-plugin.mjs";
 import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
 import { syncRepoDoctorPlugin } from "./sync-repo-doctor-plugin.mjs";
+import { yamlString } from "./shared-utils.mjs";
 
 const root = process.cwd();
 const outputRoot = path.join(root, "dist", "chatgpt-skills");
@@ -42,10 +43,6 @@ const pluginBuilds = [
   },
 ];
 const reproducibleTimestamp = new Date("2000-01-01T00:00:00Z");
-
-function yamlString(value) {
-  return JSON.stringify(value);
-}
 
 function titleCase(slug) {
   return slug

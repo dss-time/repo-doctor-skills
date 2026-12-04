@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -14,6 +13,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { extractZipArchive, readZipArchive } from "./deterministic-zip.mjs";
+import { sameNames, sha256File as sha256 } from "./shared-utils.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const defaultRepository = "dss-time/repo-doctor-skills";
@@ -65,14 +65,6 @@ function run(command, args, { network = false } = {}) {
     fail(`${command} ${args.join(" ")} failed: ${detail}`);
   }
   return result.stdout;
-}
-
-function sha256(filename) {
-  return createHash("sha256").update(readFileSync(filename)).digest("hex");
-}
-
-function sameNames(left, right) {
-  return JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
 }
 
 export function parseChecksums(content, label = "checksum file") {

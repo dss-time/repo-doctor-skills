@@ -6,14 +6,9 @@ import { assertSafeCheckpoint, observeWorkspace, pathExists, preflightRunPaths, 
 import { cases, fixtureRoot, fixtureDigest, contextFiles, score, assertReportIdentity, validateReport } from './security-eval-core.mjs';
 import { writeAtomicReport } from './live-evidence-checkpoint.mjs';
 import { AppServer, currentEvidenceBinding, requestedModel, normalizedSkillPath, parseOutput, sha256, sanitizeEvidence, workspace } from './live-codex-validation.mjs';
+import { option as rawOption } from './runner-utils.mjs';
 
-function option(name, fallback = null) {
-  const index = process.argv.indexOf(name);
-  if (index < 0) return fallback;
-  const value = process.argv[index + 1];
-  if (!value || value.startsWith('--')) throw new Error(`Missing value for ${name}`);
-  return value;
-}
+const option = (name, fallback = null) => rawOption(name, fallback, { strict: true });
 
 if (!requestedModel) throw new Error('Explicit --model required');
 const group = option('--group', 'contextual');

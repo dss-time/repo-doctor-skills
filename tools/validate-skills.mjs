@@ -1,7 +1,7 @@
 import { credentialFindings } from "../src/credential-findings.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { compareNames, walkFiles } from "./deterministic-files.mjs";
+import { compareNames, walkFiles as walk } from "./deterministic-files.mjs";
 import { permissionRiskIssues } from "./skill-metadata.mjs";
 import { discoverActivePackSkills } from "./sync-pack-plugin.mjs";
 import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
@@ -68,10 +68,6 @@ const pluginSkills = Object.fromEntries(
   ]),
 );
 const conditionallyWritableReviewSkills = new Set(["review-and-harden"]);
-
-function walk(dir, predicate, results = []) {
-  return walkFiles(dir, predicate, results);
-}
 
 function validateSkill(skillDir) {
   const errors = [];

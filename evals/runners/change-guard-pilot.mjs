@@ -10,13 +10,12 @@ import { liveEvidenceBinding } from './live-evidence-binding.mjs';
 import { credentialFindings } from '../../src/credential-findings.mjs';
 import { observedSkillLoad } from './coordination-trial-events.mjs';
 import { initProject } from '../../src/project-state.mjs';
+import { option as rawOption } from './runner-utils.mjs';
+
+const option = (name) => rawOption(name, undefined);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-function option(name) {
-  const index = process.argv.indexOf(name);
-  return index < 0 ? undefined : process.argv[index + 1];
-}
 const preflight = process.argv.includes('--preflight');
 const bundled = process.argv.includes('--bundled');
 const controlSkills = option('--control-skills');

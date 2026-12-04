@@ -11,7 +11,7 @@ import { buildTargets } from "./build-skills.mjs";
 import { compareNames, walkFiles } from "./deterministic-files.mjs";
 import { listZipEntries } from "./deterministic-zip.mjs";
 import { discoverActivePackSkills, discoverPackRoots } from "./sync-pack-plugin.mjs";
-import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
+import { englishArtifactBody, posixRelative, readYamlFile as readYaml } from "./shared-utils.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const reportsDir = path.join(root, "tests", "reports");
@@ -27,13 +27,7 @@ const requiredSkillFiles = Object.freeze([
 const absoluteMachinePath = /(?:\/Users\/[^/\s]+|\/home\/[^/\s]+|[A-Za-z]:\\Users\\[^\\\s]+)/;
 const forbiddenArtifactNames = new Set([".DS_Store", "node_modules"]);
 
-function relative(filename) {
-  return path.relative(root, filename).split(path.sep).join("/");
-}
-
-function readYaml(filename) {
-  return parseYamlSubset(readFileSync(filename, "utf8"));
-}
+const relative = (filename) => posixRelative(root, filename);
 
 function writeJson(filename, value) {
   mkdirSync(reportsDir, { recursive: true });
@@ -306,14 +300,8 @@ function validateTarget(target, inventory) {
     issues.push(...scanArtifactTree(directory));
     for (const filename of artifactFiles(directory)) {
       if (filename.endsWith(".zh-CN.md")) issues.push(`${relative(filename)} ships a Chinese source reference`);
-      if (/\.(?:md|mdc)$/i.test(filename)) {
-        let body = readFileSync(filename, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
-        if (target === "qwen-en" || target === "kimi-en") {
-          body = body.replace(/^([\s\S]*?\n## Permissions\b)/, (header) => header.replace(/ 中文触发：[^\n]*/g, ""));
-        }
-        if (/\p{Script=Han}/u.test(body)) {
-          issues.push(`${relative(filename)} contains Chinese text in an English artifact`);
-        }
+      if (/\.(?:md|mdc)$/i.test(filename) && /\p{Script=Han}/u.test(englishArtifactBody(readFileSync(filename, "utf8"), target))) {
+        issues.push(`${relative(filename)} contains Chinese text in an English artifact`);
       }
     }
     if (artifactFiles(directory).some((filename) => filename.endsWith("skill.yaml"))) {

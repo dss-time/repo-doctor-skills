@@ -11,6 +11,7 @@ import {
 } from "./deterministic-files.mjs";
 import { discoverPackRoots } from "./sync-pack-plugin.mjs";
 import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
+import { posixRelative, sameNames } from "./shared-utils.mjs";
 import { inspectCoordinationRelease } from './check-coordination-release.mjs';
 import { liveEvidenceBinding, assertLiveEvidenceBinding } from "../evals/runners/live-evidence-binding.mjs";
 
@@ -46,10 +47,6 @@ export function loadReleaseContract(file = releaseContractPath) {
 // Skill versions are protected against invalid values and known regressions
 // without being forced to match their Pack.
 export const releaseContract = loadReleaseContract();
-
-function posixRelative(root, filename) {
-  return path.relative(root, filename).split(path.sep).join("/") || ".";
-}
 
 function isSemver(value) {
   return typeof value === "string" && semverPattern.test(value);
@@ -150,10 +147,6 @@ function pluginSkillDirectories(pluginRoot) {
   return sortedDirectoryEntries(skillsRoot)
     .filter((entry) => entry.isDirectory() && existsSync(path.join(skillsRoot, entry.name, "SKILL.md")))
     .map((entry) => entry.name);
-}
-
-function sameNames(left, right) {
-  return JSON.stringify([...left].sort(compareNames)) === JSON.stringify([...right].sort(compareNames));
 }
 
 function auditPackage(root, contract, errors) {

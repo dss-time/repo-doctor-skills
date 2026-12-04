@@ -14,6 +14,7 @@ import {
   sortedDirectoryEntries,
 } from "./deterministic-files.mjs";
 import { parseYaml, parseYamlSubset } from "./validate-yaml-schemas.mjs";
+import { yamlString } from "./shared-utils.mjs";
 
 export function readSkillMetadata(skillDir) {
   return parseYaml(readFileSync(path.join(skillDir, "skill.yaml"), "utf8"));
@@ -25,10 +26,6 @@ export const changeGuardModules = Object.freeze([
   "change-guard-cli.mjs", "change-guard.mjs", "credential-findings.mjs", "local-state-files.mjs",
   "project-state.mjs", "state-cli-options.mjs", "workspace-runtime.mjs",
 ]);
-
-function yamlString(value) {
-  return JSON.stringify(value);
-}
 
 export function permissionContract(permissions) {
   const summary = [
