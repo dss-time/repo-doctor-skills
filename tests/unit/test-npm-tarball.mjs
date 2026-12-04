@@ -153,12 +153,12 @@ try {
   const fullTarget = path.join(tempRoot, "full");
   const full = runNpx(tarball, ["install", "--preset", "full", "--target-dir", fullTarget]);
   assert.equal(full.status, 0, full.stderr || full.stdout);
-  assert.equal(installedCount(fullTarget), 37);
-  assert.match(full.stdout, /Installed: 37 Skills/);
+  assert.equal(installedCount(fullTarget), 39);
+  assert.match(full.stdout, /Installed: 39 Skills/);
   assert.match(full.stdout, /Preset: Full/);
   const installedState = runState(["installations", "check", "--target-dir", fullTarget]);
   assert.equal(installedState.targets[0].ledger_status, "valid");
-  assert.equal(installedState.targets[0].records.length, 37);
+  assert.equal(installedState.targets[0].records.length, 39);
 
   const collision = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
   assert.equal(collision.status, 0, collision.stderr);
@@ -210,4 +210,4 @@ try {
 }
 
 assert.ok(!existsSync(tempRoot), "npm tarball test temp directory was not cleaned");
-console.log("npm tarball tests passed: minimal contents, isolated CLI, Recommended 7/7, Full 37/37, options, safety, and cleanup.");
+console.log("npm tarball tests passed: minimal contents, isolated CLI, Recommended 7/7, Full 39/39, options, safety, and cleanup.");
