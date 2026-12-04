@@ -1,6 +1,6 @@
 ---
 name: bug-root-cause-analysis
-description: "Use when a local crash, error or unexpected result needs a root-cause diagnosis. Do NOT use for CI failures or when the user asks to fix and verify the bug. 中文触发：复现具体故障并定位有证据支持的根因；本地跑不起来，哪儿出错了；点保存就挂了，怎么回事；帮我看看为啥报错"
+description: "Use when a local crash, error, or unexpected result needs diagnosis, or when the user reports a bug without asking for a code fix yet. Do NOT use for CI failures or when the user asks to fix and verify the bug. 中文触发：复现具体故障并定位有证据支持的根因；本地跑不起来，哪儿出错了；点保存就挂了，怎么回事；帮我看看为啥报错"
 ---
 
 ## Permissions
@@ -115,7 +115,8 @@ Before editing user files or running test/build/diagnostic commands, read [user 
 
 # Output Contract
 
-Default `fast`: conclusion, decisive signal/evidence and confidence. Add a next diagnostic or regression recommendation only when useful.
+Default `fast`: write in plain language — root cause conclusion, decisive evidence, and confidence. Add a next diagnostic or regression recommendation only when useful.
+When a confirmed cause is found and the user has not asked to edit code yet, end with one concise offer to apply and verify a scoped fix if they want to proceed.
 `standard` adds minimum reproduction, leading falsifiable hypotheses and trigger/direct/systemic cause separation.
 `audit` adds Executed diagnostic commands, Command results, working directories, exit codes and permission decisions, using `Observed` / `Reproduced` / `Inferred` / `Unverified` / `Blocked`.
 Include Unverified and blocked items only when present and material; omit empty sections.

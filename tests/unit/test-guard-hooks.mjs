@@ -65,7 +65,7 @@ for (const [host, [filename, events, tool]] of Object.entries(hosts)) {
     assert.match(runHook(0, edit('src/dirty.txt')), /preexisting user work/);
     assert.match(runHook(0, { tool_name: host === 'cursor' ? 'Shell' : 'Bash', tool_input: { command: 'node -e 0' } }), /terminal effects are opaque/);
     writeFileSync(path.join(root, 'src/allowed.txt'), 'scoped fix\n');
-    const verified = command(root, 'workflow', 'verify', '--id', 'fixture', '--', process.execPath, '-e', 'process.exit(0)');
+    const verified = command(root, 'workflow', 'verify', '--id', 'fixture', '--json', '--', process.execPath, '-e', 'process.exit(0)');
     assert.equal(verified.status, 0, verified.stderr);
     assert.match(verified.stdout, /"status": "passed"/);
     runHook(2, host === 'cursor' ? { cwd: undefined, workspace_roots: [root] } : {});
@@ -73,7 +73,7 @@ for (const [host, [filename, events, tool]] of Object.entries(hosts)) {
     assert.equal(receipts.length, 1);
     const receipt = readFileSync(path.join(root, '.repo-doctor/hooks', receipts[0]), 'utf8');
     assert.match(receipt, /Status: passed/);
-    const failed = command(root, 'workflow', 'verify', '--id', 'fixture', '--', process.execPath, '-e', 'process.exit(3)');
+    const failed = command(root, 'workflow', 'verify', '--id', 'fixture', '--json', '--', process.execPath, '-e', 'process.exit(3)');
     assert.equal(failed.status, 1);
     assert.match(failed.stdout, /"exitCode": 3/);
     writeFileSync(path.join(root, 'README.md'), 'rogue write\n');
@@ -106,7 +106,7 @@ test('isolation checks dirty scope and keeps staged, unstaged and untracked work
   const blocked = command(root, 'workflow', 'isolate', '--id', 'unsafe', '--scope', 'src');
   assert.notEqual(blocked.status, 0);
   assert.match(blocked.stderr, /overlaps preexisting work/);
-  const result = command(root, 'workflow', 'isolate', '--id', 'fixture', '--scope', 'src/allowed.txt');
+  const result = command(root, 'workflow', 'isolate', '--id', 'fixture', '--scope', 'src/allowed.txt', '--json');
   assert.equal(result.status, 0, result.stderr);
   const { worktree, baseline } = JSON.parse(result.stdout);
   t.after(() => rmSync(path.dirname(worktree), { recursive: true, force: true }));
@@ -116,6 +116,7 @@ test('isolation checks dirty scope and keeps staged, unstaged and untracked work
   const check = command(worktree, 'workflow', 'verify', '--id', 'fixture', '--', process.execPath, '-e',
     'require("node:assert/strict").equal(require("node:fs").readFileSync("src/allowed.txt", "utf8"), "candidate fix\\n")');
   assert.equal(check.status, 0, check.stderr);
+  assert.match(check.stdout, /Repo Doctor verification passed \(exit code: 0\)/);
   assert.equal(readFileSync(path.join(root, 'src/allowed.txt'), 'utf8'), 'original\n');
   assert.equal(readFileSync(dirty, 'utf8'), 'unstaged\n');
   assert.equal(git(root, 'status', '--porcelain=v1'), before);
@@ -134,7 +135,7 @@ test('approved overlapping edits become the isolated patch baseline', t => {
   const directoryScope = command(root, 'workflow', 'isolate', '--id', 'broad', '--scope', 'src', '--snapshot-dirty');
   assert.notEqual(directoryScope.status, 0);
   assert.match(directoryScope.stderr, /explicitly scoped/);
-  const result = command(root, 'workflow', 'isolate', '--id', 'approved', '--scope', filename, '--snapshot-dirty');
+  const result = command(root, 'workflow', 'isolate', '--id', 'approved', '--scope', filename, '--snapshot-dirty', '--json');
   assert.equal(result.status, 0, result.stderr);
   const { worktree, baseline, snapshot } = JSON.parse(result.stdout);
   t.after(() => rmSync(path.dirname(worktree), { recursive: true, force: true }));
@@ -157,7 +158,7 @@ test('approved overlapping edits become the isolated patch baseline', t => {
 
 test('isolated worktree installs the host Hook before locking its baseline', { skip: process.platform === 'win32' }, t => {
   const root = fixture(t);
-  const result = command(root, 'workflow', 'isolate', '--host', 'codex', '--id', 'hooked', '--scope', 'src/allowed.txt');
+  const result = command(root, 'workflow', 'isolate', '--host', 'codex', '--id', 'hooked', '--scope', 'src/allowed.txt', '--json');
   assert.equal(result.status, 0, result.stderr);
   const { worktree, hookConfig } = JSON.parse(result.stdout);
   t.after(() => rmSync(path.dirname(worktree), { recursive: true, force: true }));
@@ -175,7 +176,9 @@ test('unconfigured folders quietly skip and Windows commands use Node without Ba
   assert.deepEqual(await handleGuardHook('codex', 'pre', plain, 'fixture', [], {}), {});
   const root = fixture(t);
   assert.deepEqual(await handleGuardHook('codex', 'pre', root, 'fixture', [], {}), {});
-  assert.equal(command(root, 'hooks', 'install', '--host', 'codex', '--id', 'fixture', '--scope', 'src/allowed.txt').status, 0);
+  const humanInstall = command(root, 'hooks', 'install', '--host', 'codex', '--id', 'fixture', '--scope', 'src/allowed.txt');
+  assert.equal(humanInstall.status, 0);
+  assert.match(humanInstall.stdout, /Repo Doctor hooks installed \(codex\): task fixture/);
   const policy = path.join(root, '.repo-doctor/hooks/fixture-codex.json');
   const originalPolicy = readFileSync(policy, 'utf8');
   writeFileSync(policy, '{broken');
@@ -199,7 +202,7 @@ test('hooks update modifies or clears verifyCommand without mutating baseline, a
   });
   assert.match(JSON.stringify(blocked), /terminal effects are opaque/);
 
-  const updated = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'upd', '--verify-command', 'npm test');
+  const updated = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'upd', '--verify-command', 'npm test', '--json');
   assert.equal(updated.status, 0, updated.stderr);
   assert.equal(JSON.parse(updated.stdout).status, 'updated');
   assert.equal(JSON.parse(updated.stdout).verifyCommand, 'npm test');
@@ -213,7 +216,7 @@ test('hooks update modifies or clears verifyCommand without mutating baseline, a
   assert.equal(scopeRejected.status, 1);
   assert.match(scopeRejected.stderr, /Cannot change --scope/);
 
-  const cleared = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'upd', '--clear-verify-command');
+  const cleared = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'upd', '--clear-verify-command', '--json');
   assert.equal(cleared.status, 0, cleared.stderr);
   assert.equal(JSON.parse(cleared.stdout).verifyCommand, null);
 
@@ -237,7 +240,7 @@ test('hooks uninstall removes Repo Doctor handlers and state across hosts while 
       hooks: { [events[0]]: [customHook] },
     }, null, 2) + '\n');
 
-    const noop = command(root, 'hooks', 'uninstall', '--host', host);
+    const noop = command(root, 'hooks', 'uninstall', '--host', host, '--json');
     assert.equal(noop.status, 0, noop.stderr);
     assert.equal(JSON.parse(noop.stdout).status, 'not_installed');
 
@@ -249,7 +252,7 @@ test('hooks uninstall removes Repo Doctor handlers and state across hosts while 
     assert.equal(wrongId.status, 1);
     assert.match(wrongId.stderr, /different task ID/);
 
-    const uninstalled = command(root, 'hooks', 'uninstall', '--host', host, '--id', 'first-task');
+    const uninstalled = command(root, 'hooks', 'uninstall', '--host', host, '--id', 'first-task', '--json');
     assert.equal(uninstalled.status, 0, uninstalled.stderr);
     const report = JSON.parse(uninstalled.stdout);
     assert.equal(report.status, 'uninstalled');
@@ -334,7 +337,7 @@ test('hooks --shell-policy tiers enforce strict, verify-and-readonly, and adviso
   assert.match(badPolicy.stderr, /Unsupported --shell-policy/);
 
   const installed = command(root, 'hooks', 'install', '--host', 'codex', '--id', 'tiered', '--scope', 'src/allowed.txt',
-    '--verify-command', 'npm test', '--shell-policy', 'verify-and-readonly');
+    '--verify-command', 'npm test', '--shell-policy', 'verify-and-readonly', '--json');
   assert.equal(installed.status, 0, installed.stderr);
   assert.equal(JSON.parse(installed.stdout).shellPolicy, 'verify-and-readonly');
 
@@ -363,7 +366,7 @@ test('hooks --shell-policy tiers enforce strict, verify-and-readonly, and adviso
   assert.equal(receipts.length, 1);
   assert.match(readFileSync(path.join(root, '.repo-doctor/hooks', receipts[0]), 'utf8'), /Shell policy: verify-and-readonly/);
 
-  const switched = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'tiered', '--shell-policy', 'advisory');
+  const switched = command(root, 'hooks', 'update', '--host', 'codex', '--id', 'tiered', '--shell-policy', 'advisory', '--json');
   assert.equal(switched.status, 0, switched.stderr);
   assert.equal(JSON.parse(switched.stdout).shellPolicy, 'advisory');
 

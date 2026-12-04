@@ -1,6 +1,6 @@
 ---
 name: safe-code-review
-description: "Use when a concrete diff or pull request needs review for correctness, intent and risk. Do NOT use for drafting a PR description or when the user also asks to fix findings. 中文触发：审查代码改动并按优先级报告可操作问题；看下 PR；帮我看看这次改得有没有问题；审一下这个 diff"
+description: "Use when a concrete diff or pull request needs review for correctness, intent, and risk, including when the user does not ask to edit code. Do NOT use for drafting a PR description or when the user asks to fix findings. 中文触发：审查代码改动并按优先级报告可操作问题；看下 PR；帮我看看这次改得有没有问题；审一下这个 diff"
 ---
 
 ## Permissions
@@ -58,8 +58,8 @@ For applicable changes, Axis B checks preserved authorization/business behavior 
 
 # Output Contract
 
-Default `fast`: conclusion, scope and evidence-backed P0/P1/P2 findings. Each finding includes severity, file/location, problem and impact, decisive evidence and an actionable recommendation without duplicate fields.
-State no findings briefly; add material evidence gaps only when present. Omit empty risks, blockers and forced next steps.
+Default `fast`: write in plain language — conclusion, scope, and evidence-backed P0/P1/P2 findings. Each finding includes severity, file/location, problem and impact, decisive evidence, and an actionable recommendation without duplicate fields.
+State no findings briefly; add material evidence gaps only when present. Omit empty risks, blockers, and forced next steps. When confirmed P0/P1/P2 findings exist and the user has not asked to edit code yet, end with one short offer to fix the confirmed issues in scope.
 `standard` adds the three axis results, validation advice and useful P3 findings.
 `audit` adds sources, commands, skipped checks and permissions.
 Complete all three checks; never invent findings or implement fixes.

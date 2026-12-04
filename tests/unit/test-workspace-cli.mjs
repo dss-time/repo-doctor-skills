@@ -13,7 +13,7 @@ function run(root, args, expected = 0) {
   assert.equal(result.status, expected, result.stderr || result.stdout);
   return result;
 }
-function json(root, args) { return JSON.parse(run(root, args).stdout); }
+function json(root, args) { return JSON.parse(run(root, args.includes("--json") ? args : [...args, "--json"]).stdout); }
 function fixture() {
   const root = mkdtempSync(path.join(tmpdir(), "repo-doctor-state-cli-"));
   writeFileSync(path.join(root, "package.json"), JSON.stringify({ scripts: { test: "node --test" } }));
@@ -24,10 +24,12 @@ function fixture() {
 test("normal CLI previews, initializes, detects drift and explicitly refreshes project state", () => {
   const root = fixture();
   try {
+    assert.match(run(root, ["project", "init"]).stdout, /project init preview/);
     assert.equal(json(root, ["project", "init"]).status, "PREVIEW");
     assert.equal(existsSync(path.join(root, ".repo-doctor")), false);
     const initialized = json(root, ["project", "init", "--apply"]);
     assert.equal(initialized.project.revision, 1);
+    assert.match(run(root, ["project", "check"]).stdout, /project check: CURRENT/);
     assert.equal(json(root, ["project", "check"]).status, "CURRENT");
     writeFileSync(path.join(root, "package.json"), JSON.stringify({ scripts: { test: "node --test", build: "node build.mjs" } }));
     assert.equal(json(root, ["project", "check"]).status, "STALE");
@@ -47,6 +49,8 @@ test("normal CLI persists and resumes task context with conflict and authority c
     const created = json(root, ["task", "create", "--id", "fix-one", "--goal", "Fix one approved behavior", "--acceptance", "behavior-fixed", "--skill", "safe-fix-implementation"]);
     assert.equal(created.revision, 1);
     assert.deepEqual(json(root, ["task", "list"]).tasks.map(task => task.id), ["fix-one"]);
+    assert.match(run(root, ["task", "list"]).stdout, /Repo Doctor tasks \(1\):/);
+    assert.match(run(root, ["task", "resume", "--id", "fix-one"]).stdout, /task fix-one resumed: UNKNOWN/);
     created.context.scope.files = ["module.mjs"];
     created.context.steps.task.status = "running";
     created.context.next_actions = ["old recommendation"];

@@ -1,3 +1,9 @@
 ## Output Contract
 
-Report findings by severity, the selected issue and authorized paths, the isolated worktree and patch summary, the actual verification command and result, Change Guard findings, the PR receipt path, and any blocked or unverified work.
+In `fast` and `standard` modes, write in plain language without internal workflow jargon (save Change Guard and receipt details for `audit` mode or when requested / emitted by Hooks):
+
+1. Top findings by severity and the issue fixed (files and behavior).
+2. Actual verification command and observed result.
+3. Remaining risks, blocked items, or unverified scope (omit if none).
+
+Include the isolated worktree or patch location when used. In `audit` mode (or when requested / emitted by Hooks), also report authorized paths, Change Guard findings, and the PR receipt path.

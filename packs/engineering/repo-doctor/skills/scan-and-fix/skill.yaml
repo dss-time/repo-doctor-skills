@@ -8,7 +8,7 @@ status: beta
 default_locale: en
 supported_locales: [en]
 description:
-  en: "Use when asked to scan a repository, select a confirmed problem and fix it within scope. Do NOT use for a read-only health report or an already identified bug."
+  en: "Use when asked to scan a repository, select a confirmed problem, and fix it in the same run. Do NOT use for a read-only health report, a scan without a repair request, or an already identified bug."
 summary:
   zh-CN: 扫描仓库问题并验证一个范围受限的隔离修复
 interface:

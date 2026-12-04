@@ -8,7 +8,7 @@ status: beta
 default_locale: en
 supported_locales: [en]
 description:
-  en: "Use when asked to review a concrete diff or security boundary and repair confirmed findings. Do NOT use for a read-only PR review or for drafting a PR description."
+  en: "Use when asked to review a concrete diff or security boundary and fix confirmed findings in the same run. Do NOT use for a read-only PR review, a review without a fix request, or drafting a PR description."
 summary:
   zh-CN: 审查差异、修复确认问题并生成验证证明
 interface:

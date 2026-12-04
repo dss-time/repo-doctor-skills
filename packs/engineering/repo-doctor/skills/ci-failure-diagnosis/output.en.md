@@ -11,4 +11,4 @@
 9. Validation recommendations
 10. Confidence and unknowns
 
-Redact sensitive values. Do not include a patch or claim a cascade error is the root cause.
+Redact sensitive values. Do not include a patch or claim a cascade error is the root cause. Keep `fast` responses concise in plain language (omitting empty items); once the first credible cause is confirmed and the user has not asked to edit code yet, end with one short offer to apply and verify a scoped fix.

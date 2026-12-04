@@ -1,6 +1,6 @@
 ---
 name: debug-and-fix
-description: "Use when a concrete runtime error or CI failure needs diagnosis, repair and a regression check. Do NOT use when the user only asks why it failed or already specifies the exact edit. 中文触发：诊断具体故障并完成范围受限的隔离修复；跑不起来，帮我修一下；点保存就报错，帮我修好；CI 挂了，修好再跑一遍"
+description: "Use when a concrete runtime error or CI failure needs diagnosis, repair, and a regression check in the same request. Do NOT use when the user only reports an error without asking to fix it, or already specifies the exact edit. 中文触发：诊断具体故障并完成范围受限的隔离修复；跑不起来，帮我修一下；点保存就报错，帮我修好；CI 挂了，修好再跑一遍"
 ---
 
 ## Permissions
@@ -25,4 +25,10 @@ Use the [workspace checklist](references/user-workspace-safety.en.md) and inspec
 
 ## Output Contract
 
-Report what changed, the actual check and result, and remaining gaps. Include the isolated worktree or patch location when used and the PR receipt when requested or emitted by Hooks.
+In `fast` and `standard` modes, write for the user in plain language without internal workflow jargon (omit terms like Scope Gate, Change Guard, or PR receipt unless requested or emitted by Hooks):
+
+1. Confirmed cause and what changed (files and behavior).
+2. Actual check run and observed result.
+3. Remaining gaps or risks (omit if none).
+
+Include the isolated worktree or patch location when used. In `audit` mode (or when requested / emitted by Hooks), also include the verification receipt path and Change Guard summary.

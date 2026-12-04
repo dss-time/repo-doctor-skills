@@ -5,22 +5,22 @@ import { readJson } from "./local-state-files.mjs";
 import { targetFromAgent } from "./install.mjs";
 
 export const workspaceUsage = [
-  "  repo-doctor-skills project init [--root PATH] [--apply]",
-  "  repo-doctor-skills project check [--root PATH]",
-  "  repo-doctor-skills project refresh --revision N [--root PATH] [--apply]",
-  "  repo-doctor-skills task create --id ID --goal TEXT --acceptance TEXT [--acceptance TEXT ...] (--skill SLUG | --workflow ID) [--root PATH]",
-  "  repo-doctor-skills task list [--root PATH]",
-  "  repo-doctor-skills task save --id ID --input CONTEXT.json --revision N [--root PATH]",
-  "  repo-doctor-skills task resume --id ID [--root PATH]",
+  "  repo-doctor-skills project init [--root PATH] [--apply] [--json]",
+  "  repo-doctor-skills project check [--root PATH] [--json]",
+  "  repo-doctor-skills project refresh --revision N [--root PATH] [--apply] [--json]",
+  "  repo-doctor-skills task create --id ID --goal TEXT --acceptance TEXT [--acceptance TEXT ...] (--skill SLUG | --workflow ID) [--root PATH] [--json]",
+  "  repo-doctor-skills task list [--root PATH] [--json]",
+  "  repo-doctor-skills task save --id ID --input CONTEXT.json --revision N [--root PATH] [--json]",
+  "  repo-doctor-skills task resume --id ID [--root PATH] [--json]",
   "  repo-doctor-skills change begin --id ID [--scope PATH ...] [--root PATH] [--json]",
   "  repo-doctor-skills change check --id ID [--root PATH] [--json]",
   "  repo-doctor-skills change status --id ID [--root PATH] [--json]",
   "  repo-doctor-skills receipt export --id ID [--root PATH] [--format json|markdown | --json] [--out FILE]",
-  "  repo-doctor-skills workflow isolate --id ID --scope PATH [--root PATH] [--snapshot-dirty] [--host codex|claude|cursor] [--verify-command COMMAND] [--shell-policy strict|verify-and-readonly|advisory]",
-  "  repo-doctor-skills workflow verify --id ID [--root PATH] -- EXECUTABLE [ARG ...]",
-  "  repo-doctor-skills hooks install --host codex|claude|cursor --id ID --scope PATH [--root PATH] [--verify-command COMMAND] [--shell-policy strict|verify-and-readonly|advisory]",
-  "  repo-doctor-skills hooks update --host codex|claude|cursor --id ID [--verify-command COMMAND | --clear-verify-command] [--shell-policy strict|verify-and-readonly|advisory] [--root PATH]",
-  "  repo-doctor-skills hooks uninstall --host codex|claude|cursor [--id ID] [--root PATH]",
+  "  repo-doctor-skills workflow isolate --id ID --scope PATH [--root PATH] [--snapshot-dirty] [--host codex|claude|cursor] [--verify-command COMMAND] [--shell-policy strict|verify-and-readonly|advisory] [--json]",
+  "  repo-doctor-skills workflow verify --id ID [--root PATH] [--json] -- EXECUTABLE [ARG ...]",
+  "  repo-doctor-skills hooks install --host codex|claude|cursor --id ID --scope PATH [--root PATH] [--verify-command COMMAND] [--shell-policy strict|verify-and-readonly|advisory] [--json]",
+  "  repo-doctor-skills hooks update --host codex|claude|cursor --id ID [--verify-command COMMAND | --clear-verify-command] [--shell-policy strict|verify-and-readonly|advisory] [--root PATH] [--json]",
+  "  repo-doctor-skills hooks uninstall --host codex|claude|cursor [--id ID] [--root PATH] [--json]",
   "  repo-doctor-skills installations check [--target-dir PATH ...] [--json]",
 ].join("\n");
 
@@ -74,6 +74,72 @@ function formatInstallationsReport(report) {
   if (hasLegacy || hasDrift) {
     const pruneFlag = hasLegacy ? " --prune" : "";
     lines.push(`Tip: run "npx repo-doctor-skills install${pruneFlag}" to refresh managed Skills${hasLegacy ? " and remove legacy entries" : ""}.`);
+  }
+  lines.push("Use --json for the full structured report.");
+  return lines.join("\n") + "\n";
+}
+
+function formatWorkspaceResult(group, action, result) {
+  if (group === "installations") return formatInstallationsReport(result);
+  const lines = [];
+  if (group === "hooks") {
+    if (action === "install") {
+      lines.push(`Repo Doctor hooks installed (${result.host}): task ${result.id}`);
+      lines.push(`  Config: ${result.config}`);
+      lines.push(`  Scope: ${(result.scope ?? []).join(", ")}`);
+      lines.push(`  Shell policy: ${result.shellPolicy}`);
+    } else if (action === "update") {
+      lines.push(`Repo Doctor hooks ${result.status} (${result.host}): task ${result.id}`);
+      lines.push(`  Config: ${result.config}`);
+      lines.push(`  Shell policy: ${result.shellPolicy}`);
+      lines.push(`  Verify command: ${result.verifyCommand ?? "(none)"}`);
+    } else if (result.status === "not_installed") {
+      lines.push(`Repo Doctor hooks not installed for ${result.host} (${result.config}).`);
+    } else {
+      lines.push(`Repo Doctor hooks uninstalled (${result.host}): removed ${result.removedHandlers} handler(s)`);
+      lines.push(`  Config: ${result.config}`);
+      if (result.removedStateFiles?.length) lines.push(`  Removed state: ${result.removedStateFiles.join(", ")}`);
+    }
+  } else if (group === "workflow") {
+    if (action === "isolate") {
+      lines.push(`Repo Doctor isolated worktree ready: task ${result.id}`);
+      lines.push(`  Worktree: ${result.worktree}`);
+      lines.push(`  Scope: ${(result.scope ?? []).join(", ")}`);
+      if (result.hookConfig) lines.push(`  Hooks: ${result.hookConfig} (shell policy: ${result.shellPolicy})`);
+      if (result.snapshot?.paths?.length) lines.push(`  Snapshotted edits: ${result.snapshot.paths.join(", ")}`);
+    } else {
+      lines.push(`Repo Doctor verification ${result.status} (exit code: ${result.exitCode === null ? "unavailable" : result.exitCode})`);
+    }
+  } else if (group === "project") {
+    if (action === "init") {
+      if (result.existing) lines.push(`Repo Doctor project already initialized (revision ${result.project?.revision ?? "?"}).`);
+      else if (!result.applied) lines.push("Repo Doctor project init preview (not applied). Re-run with --apply to save.");
+      else lines.push(`Repo Doctor project initialized (revision ${result.project?.revision ?? 1}).`);
+    } else if (action === "check") {
+      lines.push(`Repo Doctor project check: ${result.status} (revision ${result.project?.revision ?? "?"})`);
+      if (result.changed_paths?.length) lines.push(`  Changed paths: ${result.changed_paths.join(", ")}`);
+      if (result.status === "STALE") lines.push(`Tip: run "repo-doctor-skills project refresh --revision ${result.project?.revision ?? 1} --apply" to refresh.`);
+    } else {
+      if (!result.applied) lines.push(`Repo Doctor project refresh preview (from revision ${result.expectedRevision ?? "?"}). Re-run with --apply to save.`);
+      else lines.push(`Repo Doctor project refreshed (revision ${result.project?.revision ?? "?"}).`);
+    }
+  } else if (group === "task") {
+    if (action === "create" || action === "save") {
+      lines.push(`Repo Doctor task ${result.status.toLowerCase()}: ${result.id} (revision ${result.revision})`);
+    } else if (action === "list") {
+      if (!result.tasks?.length) lines.push("Repo Doctor tasks: 0 saved tasks.");
+      else {
+        lines.push(`Repo Doctor tasks (${result.tasks.length}):`);
+        for (const task of result.tasks) {
+          const target = [task.skill ? `skill: ${task.skill}` : null, task.workflow ? `workflow: ${task.workflow}` : null].filter(Boolean).join(", ");
+          lines.push(`  - ${task.id} (rev ${task.revision}${target ? `, ${target}` : ""})`);
+        }
+      }
+    } else {
+      lines.push(`Repo Doctor task ${result.id} resumed: ${result.status} (revision ${result.revision})`);
+      if (result.changed_paths?.length) lines.push(`  Changed paths: ${result.changed_paths.join(", ")}`);
+      if (result.registry_changed) lines.push("  Note: workflow registry changed since checkpoint; manual reselection required.");
+    }
   }
   lines.push("Use --json for the full structured report.");
   return lines.join("\n") + "\n";
@@ -159,12 +225,11 @@ export async function runWorkspaceCli(args, { stdout = process.stdout, stderr = 
         targets: unique.map((directory, index) => ({ label: `target-${index + 1}`, path: directory })),
         activeSlugs: [...runtime.inventory.keys()], sourceRoot: bundledSkillsRoot(),
       });
-      if (!options["--json"]) {
-        stdout.write(formatInstallationsReport(result));
-        return 0;
-      }
     } else throw new Error("Unknown command; see --help");
-    stdout.write(JSON.stringify(result, null, 2) + "\n");
+    const separator = args.indexOf("--");
+    const flagSlice = separator < 0 ? args : args.slice(0, separator);
+    const wantJson = flagSlice.includes("--json");
+    stdout.write(wantJson ? JSON.stringify(result, null, 2) + "\n" : formatWorkspaceResult(group, action, result));
     if (group === "workflow" && action === "verify") return result.status === "passed" ? 0 : 1;
     return 0;
   } catch (error) {

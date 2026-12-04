@@ -102,7 +102,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Version / status / risk:** `0.3.3` / `beta` / `tool_execution`
 - **Invocation identifier:** `bug-root-cause-analysis`
 - **Execution profile:** classification=`standard`; default=`fast`; implicit invocation=yes
-- **Canonical purpose and boundary:** Use when a local crash, error or unexpected result needs a root-cause diagnosis. Do NOT use for CI failures or when the user asks to fix and verify the bug.
+- **Canonical purpose and boundary:** Use when a local crash, error, or unexpected result needs diagnosis, or when the user reports a bug without asking for a code fix yet. Do NOT use for CI failures or when the user asks to fix and verify the bug.
 - **Use example:** Reproduce this timeout and trace the first trustworthy failure to its root cause without fixing it.
 - **Do-not-use example:** Fix the confirmed null dereference and add its regression test. → route to `safe-fix-implementation`
 - **Declared permissions:** read files=yes; write files=no; run shell=yes; access network=no; destructive actions=no
@@ -116,7 +116,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Version / status / risk:** `0.1.4` / `beta` / `read_only`
 - **Invocation identifier:** `project-health-check`
 - **Execution profile:** classification=`heavyweight`; default=`standard`; implicit invocation=no
-- **Canonical purpose and boundary:** Use only when explicitly asked for a read-only health assessment of the whole repository. Do NOT use for one bug, one diff or a request to repair findings.
+- **Canonical purpose and boundary:** Use only when explicitly asked for a read-only health assessment of the whole repository without requesting fixes. Do NOT use for one bug, one diff, or a request to repair findings.
 - **Use example:** Run a broad health check on this repository
 - **Do-not-use example:** Review this pull request for bugs, compatibility risks, and missing tests; do not audit the whole repository. → route to `safe-code-review`
 - **Declared permissions:** read files=yes; write files=no; run shell=no; access network=no; destructive actions=no
@@ -130,7 +130,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Version / status / risk:** `0.3.4` / `beta` / `read_only`
 - **Invocation identifier:** `safe-code-review`
 - **Execution profile:** classification=`standard`; default=`fast`; implicit invocation=yes
-- **Canonical purpose and boundary:** Use when a concrete diff or pull request needs review for correctness, intent and risk. Do NOT use for drafting a PR description or when the user also asks to fix findings.
+- **Canonical purpose and boundary:** Use when a concrete diff or pull request needs review for correctness, intent, and risk, including when the user does not ask to edit code. Do NOT use for drafting a PR description or when the user asks to fix findings.
 - **Use example:** Review this pull request for bugs and risks
 - **Do-not-use example:** Perform only a scoped security assessment of this upload trust boundary, including exploit prerequisites and severity. → route to `security-focused-review`
 - **Declared permissions:** read files=yes; write files=no; run shell=no; access network=no; destructive actions=no
@@ -186,7 +186,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Version / status / risk:** `0.1.3` / `beta` / `read_only`
 - **Invocation identifier:** `ci-failure-diagnosis`
 - **Execution profile:** classification=`standard`; default=`fast`; implicit invocation=yes
-- **Canonical purpose and boundary:** Use when a failed CI job or pipeline log needs diagnosis, including failures that only occur on CI. Do NOT use for a local runtime error or a request to also repair the failure.
+- **Canonical purpose and boundary:** Use when a CI workflow or job fails and needs diagnosis, or when the user asks why CI is red without requesting a fix yet. Do NOT use for local runtime bugs or when the user also asks to apply a fix.
 - **Use example:** Diagnose this failed CI workflow and compare its runner environment with local execution without editing files.
 - **Do-not-use example:** Fix the confirmed CI configuration bug and update the workflow file. → route to `safe-fix-implementation`
 - **Declared permissions:** read files=yes; write files=no; run shell=no; access network=no; destructive actions=no
@@ -410,7 +410,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Version / status / risk:** `0.1.0` / `beta` / `safe_edit`
 - **Invocation identifier:** `scan-and-fix`
 - **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
-- **Canonical purpose and boundary:** Use when asked to scan a repository, select a confirmed problem and fix it within scope. Do NOT use for a read-only health report or an already identified bug.
+- **Canonical purpose and boundary:** Use when asked to scan a repository, select a confirmed problem, and fix it in the same run. Do NOT use for a read-only health report, a scan without a repair request, or an already identified bug.
 - **Use example:** Scan this existing repository, pick the confirmed issue I authorize, and fix and verify it in isolation.
 - **Do-not-use example:** Give me a read-only health assessment across the repository. → route to `project-health-check`
 - **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=no; destructive actions=no
@@ -424,7 +424,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Version / status / risk:** `0.1.0` / `beta` / `safe_edit`
 - **Invocation identifier:** `debug-and-fix`
 - **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
-- **Canonical purpose and boundary:** Use when a concrete runtime error or CI failure needs diagnosis, repair and a regression check. Do NOT use when the user only asks why it failed or already specifies the exact edit.
+- **Canonical purpose and boundary:** Use when a concrete runtime error or CI failure needs diagnosis, repair, and a regression check in the same request. Do NOT use when the user only reports an error without asking to fix it, or already specifies the exact edit.
 - **Use example:** Find why this CI job failed, fix the verified cause in a separate worktree, and run a regression check.
 - **Do-not-use example:** Explain the root cause of this reproduced bug without making a fix. → route to `bug-root-cause-analysis`
 - **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=no; destructive actions=no
@@ -438,7 +438,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Version / status / risk:** `0.1.0` / `beta` / `safe_edit`
 - **Invocation identifier:** `review-and-harden`
 - **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
-- **Canonical purpose and boundary:** Use when asked to review a concrete diff or security boundary and repair confirmed findings. Do NOT use for a read-only PR review or for drafting a PR description.
+- **Canonical purpose and boundary:** Use when asked to review a concrete diff or security boundary and fix confirmed findings in the same run. Do NOT use for a read-only PR review, a review without a fix request, or drafting a PR description.
 - **Use example:** Review this diff and harden any confirmed issue inside the scope I approve. Give me a PR receipt.
 - **Do-not-use example:** Review this pull request and report findings without editing. → route to `safe-code-review`
 - **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=no; destructive actions=no

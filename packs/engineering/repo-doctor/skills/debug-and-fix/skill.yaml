@@ -8,7 +8,7 @@ status: beta
 default_locale: en
 supported_locales: [en]
 description:
-  en: "Use when a concrete runtime error or CI failure needs diagnosis, repair and a regression check. Do NOT use when the user only asks why it failed or already specifies the exact edit."
+  en: "Use when a concrete runtime error or CI failure needs diagnosis, repair, and a regression check in the same request. Do NOT use when the user only reports an error without asking to fix it, or already specifies the exact edit."
 summary:
   zh-CN: 诊断具体故障并完成范围受限的隔离修复
 interface:

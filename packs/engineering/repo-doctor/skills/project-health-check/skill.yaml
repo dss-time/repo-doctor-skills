@@ -9,7 +9,7 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Use only when explicitly asked for a read-only health assessment of the whole repository. Do NOT use for one bug, one diff or a request to repair findings."
+  en: "Use only when explicitly asked for a read-only health assessment of the whole repository without requesting fixes. Do NOT use for one bug, one diff, or a request to repair findings."
 summary:
   zh-CN: 评估项目的架构、质量、安全、测试和发布风险
 interface:

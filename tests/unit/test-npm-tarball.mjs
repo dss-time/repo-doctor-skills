@@ -122,7 +122,7 @@ try {
   const projectTarget = path.join(tempRoot, "project-state");
   mkdirSync(projectTarget);
   const runState = (args) => {
-    const result = runNpx(tarball, args);
+    const result = runNpx(tarball, args.includes("--json") ? args : [...args, "--json"]);
     assert.equal(result.status, 0, result.stderr || result.stdout);
     return JSON.parse(result.stdout);
   };

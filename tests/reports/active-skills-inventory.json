@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T06:14:05.132Z",
+  "generated_at": "2026-12-04T06:25:19.713Z",
   "project_version": "0.13.0",
   "packs": [
     {
@@ -265,7 +265,7 @@
         "en": "Bug Root Cause Analysis"
       },
       "description": {
-        "en": "Use when a local crash, error or unexpected result needs a root-cause diagnosis. Do NOT use for CI failures or when the user asks to fix and verify the bug."
+        "en": "Use when a local crash, error, or unexpected result needs diagnosis, or when the user reports a bug without asking for a code fix yet. Do NOT use for CI failures or when the user asks to fix and verify the bug."
       },
       "supported_locales": [
         "en"
@@ -300,7 +300,7 @@
         "en": "Project Health Check"
       },
       "description": {
-        "en": "Use only when explicitly asked for a read-only health assessment of the whole repository. Do NOT use for one bug, one diff or a request to repair findings."
+        "en": "Use only when explicitly asked for a read-only health assessment of the whole repository without requesting fixes. Do NOT use for one bug, one diff, or a request to repair findings."
       },
       "supported_locales": [
         "en"
@@ -335,7 +335,7 @@
         "en": "Safe Code Review"
       },
       "description": {
-        "en": "Use when a concrete diff or pull request needs review for correctness, intent and risk. Do NOT use for drafting a PR description or when the user also asks to fix findings."
+        "en": "Use when a concrete diff or pull request needs review for correctness, intent, and risk, including when the user does not ask to edit code. Do NOT use for drafting a PR description or when the user asks to fix findings."
       },
       "supported_locales": [
         "en"
@@ -475,7 +475,7 @@
         "en": "CI Failure Diagnosis"
       },
       "description": {
-        "en": "Use when a failed CI job or pipeline log needs diagnosis, including failures that only occur on CI. Do NOT use for a local runtime error or a request to also repair the failure."
+        "en": "Use when a CI workflow or job fails and needs diagnosis, or when the user asks why CI is red without requesting a fix yet. Do NOT use for local runtime bugs or when the user also asks to apply a fix."
       },
       "supported_locales": [
         "en"
@@ -1035,7 +1035,7 @@
         "en": "Scan and Fix"
       },
       "description": {
-        "en": "Use when asked to scan a repository, select a confirmed problem and fix it within scope. Do NOT use for a read-only health report or an already identified bug."
+        "en": "Use when asked to scan a repository, select a confirmed problem, and fix it in the same run. Do NOT use for a read-only health report, a scan without a repair request, or an already identified bug."
       },
       "supported_locales": [
         "en"
@@ -1070,7 +1070,7 @@
         "en": "Debug and Fix"
       },
       "description": {
-        "en": "Use when a concrete runtime error or CI failure needs diagnosis, repair and a regression check. Do NOT use when the user only asks why it failed or already specifies the exact edit."
+        "en": "Use when a concrete runtime error or CI failure needs diagnosis, repair, and a regression check in the same request. Do NOT use when the user only reports an error without asking to fix it, or already specifies the exact edit."
       },
       "supported_locales": [
         "en"
@@ -1105,7 +1105,7 @@
         "en": "Review and Harden"
       },
       "description": {
-        "en": "Use when asked to review a concrete diff or security boundary and repair confirmed findings. Do NOT use for a read-only PR review or for drafting a PR description."
+        "en": "Use when asked to review a concrete diff or security boundary and fix confirmed findings in the same run. Do NOT use for a read-only PR review, a review without a fix request, or drafting a PR description."
       },
       "supported_locales": [
         "en"

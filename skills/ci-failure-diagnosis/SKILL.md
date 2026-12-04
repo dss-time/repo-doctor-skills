@@ -1,6 +1,6 @@
 ---
 name: ci-failure-diagnosis
-description: "Use when a failed CI job or pipeline log needs diagnosis, including failures that only occur on CI. Do NOT use for a local runtime error or a request to also repair the failure. 中文触发：定位 CI 失败的首个可信错误及其原因；流水线红了，帮我看为啥；本地没事，怎么 CI 就挂了"
+description: "Use when a CI workflow or job fails and needs diagnosis, or when the user asks why CI is red without requesting a fix yet. Do NOT use for local runtime bugs or when the user also asks to apply a fix. 中文触发：定位 CI 失败的首个可信错误及其原因；流水线红了，帮我看为啥；本地没事，怎么 CI 就挂了"
 ---
 
 ## Permissions
@@ -55,4 +55,4 @@ Before editing user files or running test/build/diagnostic commands, read [user 
 9. Validation recommendations
 10. Confidence and unknowns
 
-Redact sensitive values. Do not include a patch or claim a cascade error is the root cause.
+Redact sensitive values. Do not include a patch or claim a cascade error is the root cause. Keep `fast` responses concise in plain language (omitting empty items); once the first credible cause is confirmed and the user has not asked to edit code yet, end with one short offer to apply and verify a scoped fix.

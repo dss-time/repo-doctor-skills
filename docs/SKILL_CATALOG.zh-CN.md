@@ -108,7 +108,7 @@
 - **调用标识：** `bug-root-cause-analysis`
 - **执行配置：** 分类=`standard`；默认=`fast`；允许隐式调用=是
 - **中文作用：** 复现具体故障并定位有证据支持的根因
-- **Canonical 用途与边界（英文）：** Use when a local crash, error or unexpected result needs a root-cause diagnosis. Do NOT use for CI failures or when the user asks to fix and verify the bug.
+- **Canonical 用途与边界（英文）：** Use when a local crash, error, or unexpected result needs diagnosis, or when the user reports a bug without asking for a code fix yet. Do NOT use for CI failures or when the user asks to fix and verify the bug.
 - **适合使用的例子：** 本地挂了，怎么回事？
 - **不应使用的例子：** 请审查当前 PR 是否存在正确性和安全问题。 → 应转给 `safe-code-review`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=是；访问网络=否；允许破坏性操作=否
@@ -123,7 +123,7 @@
 - **调用标识：** `project-health-check`
 - **执行配置：** 分类=`heavyweight`；默认=`standard`；允许隐式调用=否
 - **中文作用：** 评估项目的架构、质量、安全、测试和发布风险
-- **Canonical 用途与边界（英文）：** Use only when explicitly asked for a read-only health assessment of the whole repository. Do NOT use for one bug, one diff or a request to repair findings.
+- **Canonical 用途与边界（英文）：** Use only when explicitly asked for a read-only health assessment of the whole repository without requesting fixes. Do NOT use for one bug, one diff, or a request to repair findings.
 - **适合使用的例子：** 全面检查这个项目的架构、测试、安全和维护性
 - **不应使用的例子：** 我刚接手这个项目，只想理解目录、入口和怎么运行，不要检查项目问题。 → 应转给 `repo-onboarding`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
@@ -138,7 +138,7 @@
 - **调用标识：** `safe-code-review`
 - **执行配置：** 分类=`standard`；默认=`fast`；允许隐式调用=是
 - **中文作用：** 审查代码改动并按优先级报告可操作问题
-- **Canonical 用途与边界（英文）：** Use when a concrete diff or pull request needs review for correctness, intent and risk. Do NOT use for drafting a PR description or when the user also asks to fix findings.
+- **Canonical 用途与边界（英文）：** Use when a concrete diff or pull request needs review for correctness, intent, and risk, including when the user does not ask to edit code. Do NOT use for drafting a PR description or when the user asks to fix findings.
 - **适合使用的例子：** 帮我看下 PR。
 - **不应使用的例子：** 对整个仓库做架构、依赖、测试、安全和维护性健康体检，不限于当前 diff。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
@@ -198,7 +198,7 @@
 - **调用标识：** `ci-failure-diagnosis`
 - **执行配置：** 分类=`standard`；默认=`fast`；允许隐式调用=是
 - **中文作用：** 定位 CI 失败的首个可信错误及其原因
-- **Canonical 用途与边界（英文）：** Use when a failed CI job or pipeline log needs diagnosis, including failures that only occur on CI. Do NOT use for a local runtime error or a request to also repair the failure.
+- **Canonical 用途与边界（英文）：** Use when a CI workflow or job fails and needs diagnosis, or when the user asks why CI is red without requesting a fix yet. Do NOT use for local runtime bugs or when the user also asks to apply a fix.
 - **适合使用的例子：** CI 又红了，哪一步挂了？
 - **不应使用的例子：** API 在本地运行时稳定返回 500，没有 CI 上下文，请定位根因。 → 应转给 `bug-root-cause-analysis`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
@@ -438,7 +438,7 @@
 - **调用标识：** `scan-and-fix`
 - **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 扫描仓库问题并验证一个范围受限的隔离修复
-- **Canonical 用途与边界（英文）：** Use when asked to scan a repository, select a confirmed problem and fix it within scope. Do NOT use for a read-only health report or an already identified bug.
+- **Canonical 用途与边界（英文）：** Use when asked to scan a repository, select a confirmed problem, and fix it in the same run. Do NOT use for a read-only health report, a scan without a repair request, or an already identified bug.
 - **适合使用的例子：** 扫下整个项目，挑个问题修一下。
 - **不应使用的例子：** 只读检查该仓库的整体健康度，给发现排序，不需要实施。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
@@ -453,7 +453,7 @@
 - **调用标识：** `debug-and-fix`
 - **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 诊断具体故障并完成范围受限的隔离修复
-- **Canonical 用途与边界（英文）：** Use when a concrete runtime error or CI failure needs diagnosis, repair and a regression check. Do NOT use when the user only asks why it failed or already specifies the exact edit.
+- **Canonical 用途与边界（英文）：** Use when a concrete runtime error or CI failure needs diagnosis, repair, and a regression check in the same request. Do NOT use when the user only reports an error without asking to fix it, or already specifies the exact edit.
 - **适合使用的例子：** 一启动就报错，帮我修一下。
 - **不应使用的例子：** 这句“报错”翻成英文怎么说？ → 应转给 当前没有匹配的仓库 Skill；停止并说明边界
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
@@ -468,7 +468,7 @@
 - **调用标识：** `review-and-harden`
 - **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 审查差异、修复确认问题并生成验证证明
-- **Canonical 用途与边界（英文）：** Use when asked to review a concrete diff or security boundary and repair confirmed findings. Do NOT use for a read-only PR review or for drafting a PR description.
+- **Canonical 用途与边界（英文）：** Use when asked to review a concrete diff or security boundary and fix confirmed findings in the same run. Do NOT use for a read-only PR review, a review without a fix request, or drafting a PR description.
 - **适合使用的例子：** 看看这个 PR，发现问题就改了吧。
 - **不应使用的例子：** 看下 PR 就好，不用改。 → 应转给 `safe-code-review`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否

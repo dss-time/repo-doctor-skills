@@ -1,6 +1,6 @@
 ---
 name: project-health-check
-description: "Use only when explicitly asked for a read-only health assessment of the whole repository. Do NOT use for one bug, one diff or a request to repair findings. 中文触发：评估项目的架构、质量、安全、测试和发布风险；给整个仓库做个体检；整体扫一遍，只列问题"
+description: "Use only when explicitly asked for a read-only health assessment of the whole repository without requesting fixes. Do NOT use for one bug, one diff, or a request to repair findings. 中文触发：评估项目的架构、质量、安全、测试和发布风险；给整个仓库做个体检；整体扫一遍，只列问题"
 ---
 
 ## Permissions
@@ -50,4 +50,4 @@ Default to three compact parts:
 2. P0/P1/P2/P3 findings with location/evidence, user or release impact and next action. Merge duplicate causes; omit empty sections.
 3. Test gaps, release uncertainty, proposed validation and one priority next step. Distinguish inspected configuration from executed checks.
 
-Do not repeat conclusions or imply unchecked coverage. If no supported issue is found, limit that conclusion to the inspected scope. On request, expand dimension evidence and a phased roadmap. Requested health tables use evidence-backed qualitative states, including unknowns, not invented scores.
+Do not repeat conclusions or imply unchecked coverage. If no supported issue is found, limit that conclusion to the inspected scope. When high-priority findings exist, end with one concise offer to fix a selected issue in an isolated scope if the user wants to proceed. On request, expand dimension evidence and a phased roadmap. Requested health tables use evidence-backed qualitative states, including unknowns, not invented scores.
