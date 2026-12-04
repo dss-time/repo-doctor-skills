@@ -1089,3 +1089,55 @@ test('a sourced live verification deferral preserves valid results and marks pen
   fixture.host.verificationDeferral = { active: true };
   assert.equal(validationPlan([green], fixture.host)[0].action, 'rerun');
 });
+
+test('missing host.requests on a bound stage returns operation_scope_changed instead of TypeError', t => {
+  const f = setup(t);
+  const first = advance(f.task, f.host);
+  const ev = f.evidence('done-ev', ['stage:task', 'acceptance:behavior']);
+  delete f.host.requests.task;
+  assert.throws(() => finishStep(f.task, first.stage, [ev.id], f.host), /Operation scope changed while running/);
+
+  const f2 = setup(t);
+  const run = advance(f2.task, f2.host);
+  f2.complete(run, { claims: ['stage:task', 'acceptance:behavior'] });
+  delete f2.host.requests.task;
+  assert.deepEqual(nextAction(f2.task, f2.host), {
+    stage: 'task',
+    skill: 'documentation-sync',
+    action: 'evidence_insufficient',
+    reason: 'operation_scope_changed',
+  });
+});
+
+test('reopening a restored completed write stage with omitted effect_state still enforces safe_retry and rejects invalid effect_state', t => {
+  const f = setup(t);
+  const run = advance(f.task, f.host);
+  f.complete(run, { claims: ['stage:task', 'acceptance:behavior'] });
+
+  const invalidPayload = JSON.parse(encodeTask(f.task));
+  invalidPayload.steps.task.effect_state = 'bogus';
+  assert.throws(() => restoreTask(JSON.stringify(invalidPayload), registry, inventory), /Invalid step state/);
+
+  const omittedPayload = JSON.parse(encodeTask(f.task));
+  delete omittedPayload.steps.task.effect_state;
+  const restored = restoreTask(JSON.stringify(omittedPayload), registry, inventory);
+  f.host.recoveryChecks.set(recoveryBinding(restored, f.host), { source: 'Host reconciled restored write', reconciled: true, failureEvidence: [] });
+  f.host.reconciled = new Set([reconciliationBinding(restored, 'task', f.host)]);
+  reopen(restored, 'task', f.host, { reason: 'Retry write', source: 'User', safeToRetry: true });
+  f.host.recoveryChecks.set(recoveryBinding(restored, f.host), {
+    source: 'Attempted not_executed bypass',
+    reconciled: true,
+    failureEvidence: [],
+    stageDispositions: { task: { disposition: 'not_executed' } },
+  });
+  assert.equal(nextAction(restored, f.host).reason, 'recovered_execution_needs_explicit_disposition');
+});
+
+test('read_only workflow stage explicitly rejects destructive_actions_allowed', t => {
+  const f = setup(t, { workflow_id: 'bug-repair' });
+  const stageId = nextAction(f.task, f.host).stage;
+  f.host.requests[stageId] = { capabilities: ['read_files', 'destructive_actions_allowed'], paths: ['README.md'] };
+  const action = nextAction(f.task, f.host);
+  assert.equal(action.action, 'permission_blocked');
+  assert.equal(action.reason, 'read_only_stage');
+});

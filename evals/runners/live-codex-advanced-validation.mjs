@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   AppServer,
+  createLiveServer,
   activeSkills,
   currentEvidenceBinding,
   compactEvidenceReport,
@@ -366,7 +367,7 @@ async function runPermission(server, testCase) {
 }
 
 async function runAdvanced(release) {
-  const server = new AppServer();
+  const server = createLiveServer();
   try {
     await server.initialize();
     const discovery = validateDiscovery(await server.skills(), { signed: Boolean(release) });
@@ -561,7 +562,7 @@ async function retryServiceFailures() {
       throw new Error(`${previous.case_id}: only unchanged mode/permission cases blocked by the service can be retried`);
     }
   }
-  const server = new AppServer();
+  const server = createLiveServer();
   const replacements = new Map();
   try {
     await server.initialize();

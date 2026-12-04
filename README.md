@@ -21,7 +21,7 @@ Start `$debug-and-fix` with one request after installing the Skills.
 $debug-and-fix Diagnose this error, fix the confirmed cause, and run the smallest regression check.
 ```
 
-The recommended install adds the 7 core repair and review Skills (`debug-and-fix`, `scan-and-fix`, `review-and-harden`, `bug-root-cause-analysis`, `safe-code-review`, `safe-fix-implementation`, `safe-test-implementation`).
+The recommended install adds the 7 core repair and review Skills (`debug-and-fix`, `scan-and-fix`, `review-and-harden`, `bug-root-cause-analysis`, `change-impact-analysis`, `safe-fix-implementation`, `safe-code-review`).
 
 If you already use the external Skills CLI, install an entry directly:
 

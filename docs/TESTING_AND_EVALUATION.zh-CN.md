@@ -117,3 +117,20 @@ node evals/runners/live-codex-advanced-validation.mjs --workspace <临时Git工�
 历史 0.8.0 套件有 328 项。当前套件大小由现有 Skill 清单和用例定义决定。遇到额度或服务阻塞时先保留原核心报告，再为第一条命令增加 `--resume-report <已保存核心报告.json>`。续跑要求版本、模型、用例和安装的 Skill 哈希相同；语义失败必须先审查。高级阶段中仅由服务引起的模式/权限失败可使用已有的 `--retry-service-failures --base-report <已保存完整报告.json>`。保留原尝试，不将未执行项报告为通过。
 
 报告在服务提供数据时记录逐项模型和 token 用量。这组用例验证结构化路由、工作流产物、声明的模式和权限边界，不代表生产任务效果。隔离 Skill 根和 SQLite 状态后，宿主认证及能力元数据仍可能可见。
+
+## 多模型宿主实测（Codex / Claude / Gemini / Antigravity）
+
+`evals/runners/live-coordination-trial.mjs`、`evals/runners/live-codex-validation.mjs` 和 `evals/runners/live-codex-advanced-validation.mjs` 均通过 `evals/runners/live-host-adapter.mjs` 支持 `--provider codex|claude|gemini|agy`（默认为 `codex`）：
+
+```bash
+# 使用 Antigravity CLI (agy)、Claude Code CLI 或 Gemini CLI 运行多 Agent 协调验收
+node evals/runners/live-coordination-trial.mjs --provider agy --model gemini-4-carbon-low --case all
+node evals/runners/live-coordination-trial.mjs --provider claude --model claude-sonnet-4-5 --case all
+node evals/runners/live-coordination-trial.mjs --provider gemini --model gemini-2.5-pro --case all
+
+# 使用 Claude Code CLI 或 Gemini CLI 运行核心 + 高级 Skill 评测
+node evals/runners/live-codex-validation.mjs --provider claude --workspace <临时Git工作区> --skill-home <临时技能目录> --model claude-sonnet-4-5 --output /tmp/live-claude-core.json
+node evals/runners/live-codex-advanced-validation.mjs --provider claude --workspace <临时Git工作区> --skill-home <临时技能目录> --model claude-sonnet-4-5 --base-report /tmp/live-claude-core.json --output /tmp/live-claude-full.json
+```
+
+所有宿主都在隔离临时工作区中以纯参数数组（不经 Shell 拼接）调用，按只读/可写模式映射权限、统一解析 `stream-json` 工具与 Shell 事件流，并在增量基线中为非 Codex 宿主附加命名空间（`claude:<version>`、`gemini:<version>`），防止不同模型宿主之间误复用缓存。

@@ -883,7 +883,7 @@
     "trees": {
       "packs/engineering/repo-doctor/references": {
         "file_count": 9,
-        "sha256": "7a344170d9556bbaca6b8a6d3f886989837f1cca24231fe9844ae78293b8f584"
+        "sha256": "16483a276ac421c14e6b70614388c24f0701aeff7b8442261a50dc1019f2bb94"
       },
       "packs/engineering/repo-doctor/skills/api-contract-review": {
         "file_count": 6,
@@ -1107,7 +1107,7 @@
       },
       "skills/repo-doctor-router": {
         "file_count": 7,
-        "sha256": "f02ec44f61cd672de23b13b2b37cc88670c92eedfbd7d9c0e0e152bd1ec363df"
+        "sha256": "f402e975e8df6c1af4d4ea5633a731e9d821a1db4c9e5ceec81a933e9fe4c675"
       },
       "skills/repo-onboarding": {
         "file_count": 5,

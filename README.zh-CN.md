@@ -15,7 +15,7 @@
 npx repo-doctor-skills install
 ```
 
-默认安装 7 个核心推荐 Skill（`debug-and-fix`、`scan-and-fix`、`review-and-harden`、`bug-root-cause-analysis`、`safe-code-review`、`safe-fix-implementation`、`safe-test-implementation`）。以上 npm 命令安装当前已发布稳定版；未发布功能请在本地源码运行：
+默认安装 7 个核心推荐 Skill（`debug-and-fix`、`scan-and-fix`、`review-and-harden`、`bug-root-cause-analysis`、`change-impact-analysis`、`safe-fix-implementation`、`safe-code-review`）。以上 npm 命令安装当前已发布稳定版；未发布功能请在本地源码运行：
 
 ```bash
 node bin/repo-doctor-skills.mjs install

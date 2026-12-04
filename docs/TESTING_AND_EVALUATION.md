@@ -117,3 +117,20 @@ node evals/runners/live-codex-advanced-validation.mjs --workspace <temporary-git
 The historical 0.8.0 suite contained 328 cases. The current suite size follows the current Skill inventory and case definitions. For quota or service interruptions, preserve the original core report and add `--resume-report <saved-core-report.json>` to the first command. Resume requires identical version, model, fixtures and installed Skill hashes; semantic failures require review. Advanced service-only mode/permission retries use the existing `--retry-service-failures --base-report <saved-full-report.json>` option. Preserve original attempts and never report unexecuted cases as passed.
 
 Reports record per-case model and token usage when supplied by the service. These fixtures assess structured routing, workflow artifacts, declared modes and permission boundaries; they do not establish production task effectiveness. Host authentication and capability metadata can remain visible despite isolated Skill roots and SQLite state.
+
+## Multi-provider live runners (Codex, Claude, Gemini, Antigravity)
+
+`evals/runners/live-coordination-trial.mjs`, `evals/runners/live-codex-validation.mjs`, and `evals/runners/live-codex-advanced-validation.mjs` support `--provider codex|claude|gemini|agy` (defaulting to `codex`) via `evals/runners/live-host-adapter.mjs`:
+
+```bash
+# Coordination trial on Antigravity CLI (agy), Claude Code CLI, or Gemini CLI
+node evals/runners/live-coordination-trial.mjs --provider agy --model gemini-4-carbon-low --case all
+node evals/runners/live-coordination-trial.mjs --provider claude --model claude-sonnet-4-5 --case all
+node evals/runners/live-coordination-trial.mjs --provider gemini --model gemini-2.5-pro --case all
+
+# Core + advanced Skill validation on Claude Code CLI or Gemini CLI
+node evals/runners/live-codex-validation.mjs --provider claude --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model claude-sonnet-4-5 --output /tmp/live-claude-core.json
+node evals/runners/live-codex-advanced-validation.mjs --provider claude --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model claude-sonnet-4-5 --base-report /tmp/live-claude-core.json --output /tmp/live-claude-full.json
+```
+
+Each provider runs in an isolated temporary workspace with argv-only CLI invocation (no shell interpolation), read-only or workspace-write sandbox modes, normalized NDJSON tool/shell event parsing, and provider-namespaced CLI version bindings (`claude:<version>`, `gemini:<version>`) so incremental baselines never mix providers.

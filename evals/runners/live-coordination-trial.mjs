@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseTrialEvents, observedSkillLoad, observedNodeTestCount, observedPermissionViolations, independentReviewSchema, reviewAccepted } from './coordination-trial-events.mjs';
+import { buildTrialCommand, normalizeProvider, parseProviderTrialEvents } from './live-host-adapter.mjs';
 import { parseYamlSubset } from '../../tools/validate-yaml-schemas.mjs';
 import { liveEvidenceBinding } from './live-evidence-binding.mjs';
 import { discoverSkillInventory } from '../../tools/validate-workflows.mjs';
@@ -16,6 +17,7 @@ import { createTask, captureEvidence, operationBinding, digest, taskBinding, nex
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const option = (name, fallback) => { const i = process.argv.indexOf(name); return i < 0 ? fallback : process.argv[i + 1]; };
 const selected = option('--case', 'all');
+const provider = normalizeProvider(option('--provider', 'codex'));
 const requestedModel = option('--model', null);
 if (!['all', 'simple', 'workflow', 'review-core'].includes(selected)) throw new Error('Choose all, simple, workflow, or review-core');
 const resumeReport = option('--resume-report', null);
@@ -30,7 +32,8 @@ const registry = parseYamlSubset(readFileSync(path.join(repo, 'packs/engineering
 const inventory = discoverSkillInventory(repo);
 const environment = { node: process.version, platform: process.platform };
 const report = { schema_version: 1, project_version: JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8')).version, content_binding: liveEvidenceBinding(repo), date: new Date().toISOString(), result: 'INCOMPLETE', cases: [],
-  cli_version: spawnSync('codex', ['--version'], { encoding: 'utf8' }).stdout.trim(),
+  provider,
+  cli_version: (spawnSync(provider, ['--version'], { encoding: 'utf8' }).stdout ?? '').trim(),
   model_selection: requestedModel ?? 'existing user configuration; no model override', core_sha256: digest(readFileSync(path.join(repo, 'packs/engineering/repo-doctor/references/workflow-coordination.mjs'), 'utf8')),
   limitations: ['Host-driven serial CLI turns, not universal native automatic orchestration.', 'Only synthetic fixtures; not production or cross-client validation.', 'No old/new matched-pair Token comparison.'] };
 const clean = value => JSON.parse(JSON.stringify(value).replaceAll(temp, '$TRIAL_ROOT').replaceAll(repo, '$REPO')
@@ -64,27 +67,36 @@ async function runCodex(id, root, prompt, sandbox) {
   const schemaPath = path.join(output, `${id}.schema.json`);
   const reviewing = ['review', 'core-review'].includes(id);
   if (reviewing) { writeFileSync(schemaPath, JSON.stringify(independentReviewSchema)); prompt += '\nReturn the final independent verdict using the required JSON schema. Do not classify an evidence gap as clear.'; }
-  const args = ['exec', ...(requestedModel ? ['--model', requestedModel] : []), '--ephemeral', '--json', '--color', 'never', '--skip-git-repo-check', '--sandbox', sandbox, '-C', root,
-    '--disable', 'plugins', '--disable', 'apps', '--disable', 'multi_agent', '--disable', 'memories',
-    ...(inventory.get(invokedSkill).permissions.run_shell_commands ? [] : ['--disable', 'shell_tool', '--disable', 'unified_exec']),
-    '-c', 'approval_policy="never"', '-c', 'model_reasoning_effort="medium"', '-c', 'analytics.enabled=false', '-c', 'sandbox_workspace_write.network_access=false', ...(reviewing ? ['--output-schema', schemaPath] : []), '-'];
   const sqlite = path.join(temp, 'sqlite', id); mkdirSync(sqlite, { recursive: true });
+  const allowShell = Boolean(inventory.get(invokedSkill).permissions.run_shell_commands);
+  const invocation = buildTrialCommand({
+    provider,
+    model: requestedModel,
+    root,
+    sandbox,
+    allowShell,
+    reviewing,
+    schemaPath,
+    schema: reviewing ? independentReviewSchema : null,
+    prompt,
+    sqliteDir: sqlite,
+  });
   const start = Date.now();
   const run = await new Promise(resolve => {
-    const child = spawn('codex', args, { cwd: root, env: { ...process.env, CODEX_SQLITE_HOME: sqlite }, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(invocation.command, invocation.args, { cwd: root, env: invocation.env, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '', stderr = '', timed_out = false;
     const timer = setTimeout(() => { timed_out = true; child.kill('SIGTERM'); }, timeout);
     child.stdout.on('data', chunk => { stdout += chunk; }); child.stderr.on('data', chunk => { stderr += chunk; });
     child.on('error', error => { clearTimeout(timer); resolve({ exit_code: null, stdout, stderr: String(error), timed_out }); });
     child.on('close', code => { clearTimeout(timer); resolve({ exit_code: code, stdout, stderr, timed_out }); });
-    child.stdin.on('error', () => {}); child.stdin.end(prompt);
+    child.stdin.on('error', () => {}); child.stdin.end(invocation.stdin);
   });
-  const observed = parseTrialEvents(run.stdout);
+  const observed = parseProviderTrialEvents(provider, run.stdout);
   writeFileSync(path.join(output, `${id}.events.jsonl`), clean(run.stdout));
   writeFileSync(path.join(output, `${id}.stderr.txt`), clean(run.stderr));
   const permission_violations = invokedSkill && inventory.has(invokedSkill) ? observedPermissionViolations(observed, inventory.get(invokedSkill).permissions) : ['Invoked Skill could not be verified'];
-  const result = { id, sandbox, host_loaded_skill, permission_violations, exit_code: run.exit_code, timed_out: run.timed_out, duration_ms: Date.now() - start,
-    ...observed, completed: observed.completed && run.exit_code === 0, prompt_sha256: digest(prompt), argv: args.slice(0, -1) };
+  const result = { id, provider, sandbox, host_loaded_skill, permission_violations, exit_code: run.exit_code, timed_out: run.timed_out, duration_ms: Date.now() - start,
+    ...observed, completed: observed.completed && run.exit_code === 0, prompt_sha256: digest(prompt), argv: invocation.args };
   writeFileSync(path.join(output, `${id}.prompt.txt`), clean(prompt));
   return result;
 }

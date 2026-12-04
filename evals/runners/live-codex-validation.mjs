@@ -11,6 +11,7 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { liveEvidenceBinding, assertLiveEvidenceBinding } from "./live-evidence-binding.mjs";
+import { CliHostServer, detectProviderCliVersion, normalizeProvider } from "./live-host-adapter.mjs";
 
 import { releaseContract } from "../../tools/release-metadata.mjs";
 import {
@@ -36,6 +37,7 @@ const concurrency = Number(option("--concurrency", "6"));
 const limit = Number(option("--limit", "0"));
 const requestedCase = option("--case");
 const resumeReportPath = option("--resume-report");
+export const requestedProvider = normalizeProvider(option("--provider", "codex"));
 export const requestedModel = option("--model");
 const timeoutMs = Number(option("--timeout-ms", "120000"));
 const planOnly = process.argv.includes("--plan");
@@ -65,7 +67,7 @@ export function releaseEvaluation(destination) {
   if (baselinePath && realpathSync(baselinePath) === (existsSync(destination) ? realpathSync(destination) : destination)) {
     throw new Error("Keep the signed baseline separate from the new output");
   }
-  const cliVersion = execFileSync("codex", ["--version"], { encoding: "utf8" }).trim();
+  const cliVersion = detectProviderCliVersion(requestedProvider);
   const publicPem = (keyPath || baselinePath)
     ? readFileSync(path.join(root, releaseContract.liveModelPublicKey)) : null;
   const entries = caseManifest(root, inventory);
@@ -630,8 +632,23 @@ export function validateDiscovery(entry, { signed = false } = {}) {
   };
 }
 
+export function createLiveServer() {
+  if (requestedProvider === "codex") return new AppServer();
+  return new CliHostServer({
+    provider: requestedProvider,
+    workspace,
+    installedRoot,
+    requestedModel,
+    timeoutMs,
+    validationInstructions,
+    outputSchema,
+    inventory,
+    normalizedSkillPath,
+  });
+}
+
 async function discoverWithRestart(signed) {
-  const firstServer = new AppServer();
+  const firstServer = createLiveServer();
   let first;
   try {
     await firstServer.initialize();
@@ -639,7 +656,7 @@ async function discoverWithRestart(signed) {
   } finally {
     firstServer.close();
   }
-  const secondServer = new AppServer();
+  const secondServer = createLiveServer();
   try {
     await secondServer.initialize();
     const second = validateDiscovery(await secondServer.skills(), { signed });
@@ -831,6 +848,7 @@ async function main() {
     project_version: inventory.project_version,
     source_commit: null,
     source_worktree: "current uncommitted release candidate",
+    provider: requestedProvider,
     codex_cli_version: release?.cliVersion ?? process.env.CODEX_CLI_VERSION ?? "unrecorded",
     requested_model: requestedModel,
     reasoning_effort: "low",

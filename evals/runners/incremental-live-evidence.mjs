@@ -12,6 +12,7 @@ const evaluatorFiles = [
   "live-codex-validation.mjs",
   "live-codex-advanced-validation.mjs",
   "live-evidence-binding.mjs",
+  "live-host-adapter.mjs",
   "incremental-live-evidence.mjs",
 ];
 

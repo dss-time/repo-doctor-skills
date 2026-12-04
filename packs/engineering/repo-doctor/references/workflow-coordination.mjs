@@ -157,7 +157,7 @@ function permission(skill, stage, task, host) {
   if (!request) return 'operation_scope_missing';
   if (!Array.isArray(request.capabilities) || !request.capabilities.length) return 'capabilities_missing';
   if (stage.permission === 'write_scoped' && !request.capabilities.includes('write_files')) return 'write_scope_missing';
-  if (stage.permission === 'read_only' && request.capabilities.includes('write_files')) return 'read_only_stage';
+  if (stage.permission === 'read_only' && (request.capabilities.includes('write_files') || request.capabilities.includes('destructive_actions_allowed'))) return 'read_only_stage';
   for (const capability of request.capabilities) {
     if (!allowedCapabilities.includes(capability) || metadata.permissions?.[capability] !== true
         || host.capabilities?.[capability] !== true) return `capability_denied:${capability}`;
@@ -316,7 +316,7 @@ export function nextAction(task, host) {
   for (const stage of workflow.stages) {
     const step = task.steps[stage.id];
     if (stage.prerequisites.some(id => !completed.has(id))) continue;
-    if (step.request_binding && step.request_binding !== digest(host.requests?.[stage.id])) {
+    if (step.request_binding && (!host.requests?.[stage.id] || step.request_binding !== digest(host.requests[stage.id]))) {
       return { stage: stage.id, skill: stage.skill, action: 'evidence_insufficient', reason: 'operation_scope_changed' };
     }
     const applies = condition(task, stage.condition, host);
@@ -515,7 +515,7 @@ export function finishStep(task, stageId, evidenceIds, host, failureReason = nul
   const stage = definition(task, host.registry, host.inventory).stages.find(s => s.id === stageId);
   const step = task.steps[stageId];
   assert(stage && step?.status === 'running', 'Only a running stage may finish');
-  assert(step.request_binding === digest(host.requests[stageId]), 'Operation scope changed while running');
+  assert(host.requests?.[stageId] && step.request_binding === digest(host.requests[stageId]), 'Operation scope changed while running');
   const denied = permission(stage.skill, stage, task, host);
   assert(!denied, denied);
   if (failureReason) {
@@ -557,9 +557,13 @@ export function reopen(task, stageId, host, { reason, source, safeToRetry = fals
     }
   }
   for (const id of affected) {
+    const stage = workflow.stages.find(s => s.id === id);
     const previous = task.steps[id].request_binding;
     const step = task.steps[id];
-    invalidateRecoveryDisposition(task, id, step.effect_state === 'known');
+    const effectfulCompletion = (writes(stage, host) || step.effect_state === 'known'
+      || host.requests?.[id]?.capabilities?.some(c => c !== 'read_files'))
+      && ['completed', 'reused', 'validation_failed'].includes(step.status);
+    invalidateRecoveryDisposition(task, id, step.effect_state === 'known' || effectfulCompletion);
     task.steps[id].status = 'pending'; task.steps[id].effect_state = 'reconciled';
     delete task.steps[id].request_binding;
     event(task, id, 'pending', `${reason} (${source})`);
@@ -581,9 +585,11 @@ export function restoreTask(serialized, registry, inventory) {
   runtimeTasks.add(task);
   const workflow = definition(task, registry, inventory);
   assert(task.steps && Object.keys(task.steps).length === workflow.stages.length, 'Invalid step set');
+  const effectStates = new Set(['none', 'uncertain', 'known', 'reconciled']);
   for (const stage of workflow.stages) {
     const step = task.steps[stage.id];
-    assert(step && states.has(step.status) && Number.isInteger(step.attempts) && step.attempts >= 0 && Array.isArray(step.evidence_ids), 'Invalid step state');
+    assert(step && states.has(step.status) && Number.isInteger(step.attempts) && step.attempts >= 0 && Array.isArray(step.evidence_ids)
+      && (step.effect_state === undefined || effectStates.has(step.effect_state)), 'Invalid step state');
     if (step.status === 'running') step.status = 'interrupted';
   }
   assert(new Set(task.evidence.map(e => e.id)).size === task.evidence.length, 'Duplicate evidence IDs');
