@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Explicit-invocation, read-only analysis of evidence-backed architecture friction and migratable, reversible deepening options after concrete caller or change evidence exists. Do not trigger for a simple refactor, judge by file size, create speculative abstractions, or write files."
+  en: "Use only when explicitly asked to compare structural options for recurring friction across modules or callers. Do NOT use for implementing a refactor or recording an agreed decision."
 summary:
   zh-CN: 分析架构摩擦并比较可迁移、可回滚的改进方案
+interface:
+  short_description: "Analyze interface friction and compare architecture options."
+  default_prompt: "Use $architecture-deepening-analysis. Compare architecture improvements and migration options without implementing them."
 triggers:
+  zh-CN:
+    - 这几个模块总得一起改，怎么拆合适
+    - 帮我比较下这两种模块划分
   en:
     - analyze why this architecture is hard to change
     - find broad interfaces and caller burden

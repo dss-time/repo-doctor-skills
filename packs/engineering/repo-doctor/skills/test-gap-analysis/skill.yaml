@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Map a requirement, root cause, existing tests, or Git diff to evidence-backed test coverage and prioritized gaps across unit, integration, contract, end-to-end, and manual validation. Use to decide what is covered or missing; do not generate bulk test code, and route explicit test implementation to safe-test-implementation when available."
+  en: "Use when a change or requirement needs an assessment of missing test coverage. Do NOT use when the user asks to write the tests or diagnose why a test failed."
 summary:
   zh-CN: 把需求或差异映射到现有测试并排序覆盖缺口
+interface:
+  short_description: "Map behavior to existing tests and prioritize coverage gaps."
+  default_prompt: "Use $test-gap-analysis. Identify and prioritize the coverage gaps in this change without writing tests."
 triggers:
+  zh-CN:
+    - 这块漏测了啥
+    - 这些测试够不够
   en:
     - analyze test gaps for this change
     - what tests are missing

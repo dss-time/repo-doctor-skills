@@ -1,6 +1,6 @@
 ---
 name: safe-code-review
-description: "Review a concrete diff or PR through three independent axes: repository conformance, change-intent fidelity, and operational safety, then deduplicate evidence-backed findings. Use automatically for broad change review, not specialist-only security, performance, API, or migration assessment. Read-only: never implement fixes without a separate explicit request and write authorization. Use when a concrete diff or pull request needs read-only review. Do NOT use when the user also requests scoped repairs or security hardening. 中文触发：审查代码改动并按优先级报告可操作问题"
+description: "Use when a concrete diff or pull request needs review for correctness, intent and risk. Do NOT use for drafting a PR description or when the user also asks to fix findings. 中文触发：审查代码改动并按优先级报告可操作问题；看下 PR；帮我看看这次改得有没有问题；审一下这个 diff"
 ---
 
 ## Permissions

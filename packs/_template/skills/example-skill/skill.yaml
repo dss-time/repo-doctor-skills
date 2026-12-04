@@ -12,6 +12,9 @@ description:
   en: "Demonstrate the required public-safe skill file structure."
 summary:
   zh-CN: 示例 Skill：展示规范的 Skill 结构
+interface:
+  short_description: "Demonstrate the canonical public-safe Skill structure."
+  default_prompt: "Use $example-skill to demonstrate a repository-standard Skill layout."
 triggers:
   en:
     - example skill

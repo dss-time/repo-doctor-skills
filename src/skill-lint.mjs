@@ -103,6 +103,28 @@ function similar(a, b) {
   return shared / (short.size + long.size - shared) >= 0.8;
 }
 
+// Host descriptions may append Chinese discovery hints to an English routing contract.
+function lintDescription(description, add) {
+  const purpose = description.split('中文触发：')[0].trim();
+  const han = purpose.match(/\p{Script=Han}/gu)?.length ?? 0;
+  const length = [...purpose].length;
+  const minimum = han > length / 3 ? 40 : 100;
+  if (length < minimum) {
+    add('warning', 'budget.description-short', `Routing description is shorter than ${minimum} characters.`,
+      'Name a concrete user intent, its scope and an adjacent task to exclude.');
+  }
+  // Count selection clauses at sentence/clause boundaries so "Do NOT use when" is never a second positive.
+  const positive = purpose.match(/(?:^|[.!?;:\n]\s*)use\s+(?:(?:automatically|only|this skill)\s+)*when\b/gi);
+  if (positive && positive.length > 1) {
+    add('warning', 'routing.repeated-use-when', 'Description repeats its positive Use when clause.',
+      'Combine the positive selection conditions into one concise clause.');
+  }
+  if (!/\b(?:(?:do not|don.t|never)\s+(?:use|trigger|invoke|activate)\b|not (?:intended |suitable )?for\b|out of scope\b|use\s+[\w-]+\s+instead\b)|(?:不适用|不用于|不适合|不要用于|不应触发)/iu.test(purpose)) {
+    add('warning', 'routing.missing-exclusion', 'Description has no explicit negative routing boundary.',
+      'Say when a neighboring Skill or an ordinary answer is a better fit.');
+  }
+}
+
 function inspect(text, file, add, yaml) {
   const parts = splitDocument(text);
   if (!parts) {
@@ -136,6 +158,8 @@ function inspect(text, file, add, yaml) {
     add('warning', 'budget.description', 'Description exceeds 1,024 characters.',
       'Keep the purpose and activation conditions in frontmatter. Move detail into the body.');
   }
+
+  if (validDescription) lintDescription(description, add);
 
   const body = parts.body.trim();
   const lines = body ? body.split(/\r?\n/) : [];

@@ -1,6 +1,6 @@
 interface:
   display_name: "Safe Change Plan"
-  short_description: "Safe Change Plan"
-  default_prompt: "Use $safe-change-plan for this task."
+  short_description: "Plan scoped changes with clear validation and rollback steps."
+  default_prompt: "Use $safe-change-plan. Turn the agreed scope into atomic steps or independently verifiable work items."
 policy:
   allow_implicit_invocation: true

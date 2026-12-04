@@ -1,6 +1,6 @@
 ---
 name: architecture-deepening-analysis
-description: "Explicit-invocation, read-only analysis of evidence-backed architecture friction and migratable, reversible deepening options after concrete caller or change evidence exists. Do not trigger for a simple refactor, judge by file size, create speculative abstractions, or write files. 中文触发：分析架构摩擦并比较可迁移、可回滚的改进方案"
+description: "Use only when explicitly asked to compare structural options for recurring friction across modules or callers. Do NOT use for implementing a refactor or recording an agreed decision. 中文触发：分析架构摩擦并比较可迁移、可回滚的改进方案；这几个模块总得一起改，怎么拆合适；帮我比较下这两种模块划分"
 ---
 
 ## Permissions

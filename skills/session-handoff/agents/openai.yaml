@@ -1,6 +1,6 @@
 interface:
   display_name: "Session Handoff"
-  short_description: "Session Handoff"
-  default_prompt: "Use $session-handoff for this task."
+  short_description: "Prepare a redacted handoff and a prompt to resume the session."
+  default_prompt: "Use $session-handoff. Summarize this session and provide a redacted resume prompt."
 policy:
   allow_implicit_invocation: false

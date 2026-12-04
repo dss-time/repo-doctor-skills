@@ -1,6 +1,6 @@
 interface:
   display_name: "CI Failure Diagnosis"
-  short_description: "CI Failure Diagnosis"
-  default_prompt: "Use $ci-failure-diagnosis for this task."
+  short_description: "Find the first credible cause of a CI failure."
+  default_prompt: "Use $ci-failure-diagnosis. Find the first credible CI failure without editing files or exposing secrets."
 policy:
   allow_implicit_invocation: true

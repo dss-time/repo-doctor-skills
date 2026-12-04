@@ -1,6 +1,6 @@
 ---
 name: safe-refactoring
-description: "Refactor existing code in small, behavior-preserving steps within an explicitly authorized scope after confirming characterization or regression coverage. Use when improving internal structure, readability, or modularity without changing externally observable behavior; use safe-fix-implementation for bug fixes, feature-implementation for new behavior, and architecture-deepening-analysis for read-only architectural option comparison. 中文触发：在测试保护下按小步执行行为等价的安全重构"
+description: "Use when asked to restructure scoped code while preserving existing behavior and its tests. Do NOT use when the expected behavior changes or the request is to diagnose a bug. 中文触发：在测试保护下按小步执行行为等价的安全重构；这段太绕了，整理下别改行为；把重复代码抽一下，功能保持原样"
 ---
 
 ## Permissions

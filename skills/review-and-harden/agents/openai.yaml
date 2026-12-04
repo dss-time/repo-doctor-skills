@@ -1,6 +1,6 @@
 interface:
   display_name: "Review and Harden"
-  short_description: "Review and Harden"
-  default_prompt: "Use $review-and-harden for this task."
+  short_description: "Review a diff, fix confirmed findings, and produce a PR receipt."
+  default_prompt: "Use $review-and-harden to review this diff and verify scoped hardening."
 policy:
   allow_implicit_invocation: true

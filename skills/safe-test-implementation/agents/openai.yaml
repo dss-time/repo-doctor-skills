@@ -1,6 +1,6 @@
 interface:
   display_name: "Safe Test Implementation"
-  short_description: "Safe Test Implementation"
-  default_prompt: "Use $safe-test-implementation for this task."
+  short_description: "Add focused tests using the appropriate test mode."
+  default_prompt: "Use $safe-test-implementation. Add focused tests in the appropriate mode while keeping production code intact."
 policy:
   allow_implicit_invocation: true

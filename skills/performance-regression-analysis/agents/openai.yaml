@@ -1,6 +1,6 @@
 interface:
   display_name: "Performance Regression Analysis"
-  short_description: "Performance Regression Analysis"
-  default_prompt: "Use $performance-regression-analysis for this task."
+  short_description: "Diagnose a performance regression using measurements."
+  default_prompt: "Use $performance-regression-analysis. Analyze this performance regression and propose a validation experiment."
 policy:
   allow_implicit_invocation: false

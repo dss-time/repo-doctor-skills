@@ -1,6 +1,6 @@
 ---
 name: dependency-upgrade-analysis
-description: "Explicit-invocation analysis of one defined dependency upgrade using manifests, lockfiles, repository usage, and verified official release evidence, covering compatibility, security, licensing, validation, and rollback. Do not trigger for ordinary code changes or modify manifests or lockfiles. 中文触发：分析依赖升级的兼容性、破坏性变化与回滚方案"
+description: "Use only when explicitly asked to assess a specific dependency upgrade for compatibility, risk and rollback. Do NOT use for applying the upgrade or general dependency inventory. 中文触发：分析依赖升级的兼容性、破坏性变化与回滚方案；这个库升到新版会炸吗；帮我评估一下这次依赖升级"
 ---
 
 ## Permissions

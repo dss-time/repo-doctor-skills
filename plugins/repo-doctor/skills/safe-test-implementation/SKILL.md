@@ -1,6 +1,6 @@
 ---
 name: safe-test-implementation
-description: "Protect one externally observable behavior through a gated red–green–organize cycle in test_first, regression_after_fix, or characterization mode. Use only for explicitly authorized test, fixture, and necessary test-helper edits; inspect real commands and public test boundaries first. Do not auto-invoke for production fixes, modify production code, install dependencies, or write coverage-only assertions. Use when one approved test-only change needs implementation. Do NOT use when production code must change or the user requests end-to-end delivery. 中文触发：以合适模式补充高价值测试并保留真实证据"
+description: "Use when asked to add a focused regression, characterization or test-first case for one behavior. Do NOT use when a production fix or a coverage assessment alone is requested. 中文触发：以合适模式补充高价值测试并保留真实证据；给这个边界补个测试；补个用例防止这个问题再犯"
 ---
 
 ## Permissions

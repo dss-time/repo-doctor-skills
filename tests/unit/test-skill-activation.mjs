@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { renderInstallableSkill } from "../../tools/sync-pack-plugin.mjs";
+import { readSkillMetadata, renderInstallableSkill } from "../../tools/sync-pack-plugin.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { compareNames } from "../../tools/deterministic-files.mjs";
@@ -136,7 +136,9 @@ for (const pack of packRoots) for (const slug of discoverActivePackSkills(pack))
   const [header, body] = rendered.slice(4).split('\n---\n');
   const description = JSON.parse(header.split('description: ')[1]);
   assert.ok(description.length < 800, slug + ': concise description budget');
-  assert.match(description, /中文触发：/);
+  const phrases = readSkillMetadata(path.join(pack, 'skills', slug)).triggers['zh-CN'];
+  assert.ok(phrases?.length >= 2 && phrases.length <= 3, slug + ': expected two or three Chinese routing examples');
+  for (const phrase of phrases) assert.ok(description.split('中文触发：')[1]?.includes(phrase), slug + ': missing ' + phrase);
   assert.doesNotMatch(body, /\p{Script=Han}/u);
   assert.match(body, /Always reply, ask clarifying questions/);
   assert.ok(cases.some(c => c.locale === 'zh-CN' && c.kind === 'positive' && c.expected_skill === slug));

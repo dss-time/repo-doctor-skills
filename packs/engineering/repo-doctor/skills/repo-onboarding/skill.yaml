@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Understand an unfamiliar software repository before making changes."
+  en: "Use when someone new to a repository needs its entry points, module map and test commands before editing. Do NOT use for a quick project summary or a question about one function."
 summary:
   zh-CN: 快速梳理陌生仓库结构、入口和真实命令
+interface:
+  short_description: "Map an unfamiliar repository, its entry points, and commands."
+  default_prompt: "Use $repo-onboarding. Help me understand this repository, its entry points, and how to run it."
 triggers:
+  zh-CN:
+    - 刚接手这个仓库，从哪儿看起
+    - 想改这个项目，入口和测试在哪
   en:
     - understand this repository
     - repo onboarding

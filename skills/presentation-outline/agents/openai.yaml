@@ -1,6 +1,6 @@
 interface:
   display_name: "Presentation Outline"
-  short_description: "Presentation Outline"
-  default_prompt: "Use $presentation-outline for this task."
+  short_description: "Outline a presentation for a specific audience and goal."
+  default_prompt: "Use $presentation-outline. Create a slide-by-slide outline for this audience."
 policy:
   allow_implicit_invocation: true

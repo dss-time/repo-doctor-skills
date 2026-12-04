@@ -1,6 +1,6 @@
 ---
 name: multi-agent-workflow
-description: "Select single-agent or multi-agent execution for a repository task when the user asks to choose the mode, explicitly requests delegation, or provides multiple genuinely independent implementation slices or review assignments that need coordination. Coordinate existing Skills, scoped workers and integration evidence. Keep ordinary small fixes, ordinary reviews and single-Skill tasks with their existing owner; do not activate merely because a task is called complex. Host-native subagents are required for parallel execution. 中文触发：根据任务选择并协调单 Agent 或多 Agent 执行"
+description: "Use when asked to delegate repository work or coordinate independently verifiable tasks across agents. Do NOT use for an ordinary single fix or review without a delegation request or independent work. 中文触发：根据任务选择并协调单 Agent 或多 Agent 执行；这几块能分给几个 agent 同时做吗；帮我把这些独立任务分工"
 ---
 
 ## Permissions

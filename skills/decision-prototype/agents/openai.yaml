@@ -1,6 +1,6 @@
 interface:
   display_name: "Decision Prototype"
-  short_description: "Decision Prototype"
-  default_prompt: "Use $decision-prototype for this task."
+  short_description: "Test a logic or UI decision with a disposable prototype."
+  default_prompt: "Use $decision-prototype. Test this decision with a minimal prototype for evaluation only."
 policy:
   allow_implicit_invocation: false

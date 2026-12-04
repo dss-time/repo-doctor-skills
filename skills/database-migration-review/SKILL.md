@@ -1,6 +1,6 @@
 ---
 name: database-migration-review
-description: "Explicit-invocation review of one concrete database schema or data migration for reversibility, data safety, locking, backfill, replication, compatibility, rollout, validation, and rollback. Never execute migrations, connect to production, or modify migration files. 中文触发：审查数据库迁移的安全性、可逆性与发布顺序"
+description: "Use only when explicitly asked to review a proposed schema or data migration for locking, compatibility and rollback. Do NOT use to run the migration or diagnose unrelated queries. 中文触发：审查数据库迁移的安全性、可逆性与发布顺序；帮我审下这段迁移会不会锁表；这次改表能安全回滚吗"
 ---
 
 ## Permissions

@@ -1,6 +1,6 @@
 ---
 name: debug-and-fix
-description: "Use when the user asks to diagnose a concrete symptom or CI failure, apply a scoped fix, and verify a regression check. Do NOT use when the request is diagnosis-only, the failure is unconfirmed, or the task is new feature delivery. 中文触发：诊断具体故障并完成范围受限的隔离修复"
+description: "Use when a concrete runtime error or CI failure needs diagnosis, repair and a regression check. Do NOT use when the user only asks why it failed or already specifies the exact edit. 中文触发：诊断具体故障并完成范围受限的隔离修复；跑不起来，帮我修一下；点保存就报错，帮我修好；CI 挂了，修好再跑一遍"
 ---
 
 ## Permissions

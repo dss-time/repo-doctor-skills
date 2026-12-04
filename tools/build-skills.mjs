@@ -72,7 +72,10 @@ function renderSkill(skillDir, target) {
   }
 
   if (target.startsWith("claude-code")) {
-    return `---\nname: ${skillName}\ndescription: ${JSON.stringify(description)}\n---\n\n${instructions}\n\n${output}\n`;
+    const disableImplicit = metadata.execution?.allow_implicit_invocation === false
+      ? "\ndisable-model-invocation: true"
+      : "";
+    return `---\nname: ${skillName}\ndescription: ${JSON.stringify(description)}${disableImplicit}\n---\n\n${instructions}\n\n${output}\n`;
   }
 
   if (target.startsWith("codex")) {
@@ -88,11 +91,12 @@ export function renderCodexInterface(skillDir) {
   const metadata = parseYamlSubset(readFileSync(path.join(skillDir, "skill.yaml"), "utf8"));
   if (!metadata.execution) return null;
   const skillName = path.basename(skillDir);
+  const ui = metadata.interface;
   return [
     "interface:",
-    `  display_name: ${JSON.stringify(metadata.name.en)}`,
-    `  short_description: ${JSON.stringify(metadata.name.en)}`,
-    `  default_prompt: ${JSON.stringify(`Use $${skillName} for this task.`)}`,
+    `  display_name: ${JSON.stringify(ui?.display_name ?? metadata.name.en)}`,
+    `  short_description: ${JSON.stringify(ui?.short_description ?? metadata.name.en)}`,
+    `  default_prompt: ${JSON.stringify(ui?.default_prompt ?? `Use $${skillName} for this task.`)}`,
     "policy:",
     `  allow_implicit_invocation: ${metadata.execution.allow_implicit_invocation}`,
     "",

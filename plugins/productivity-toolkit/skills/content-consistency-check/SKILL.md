@@ -1,6 +1,6 @@
 ---
 name: content-consistency-check
-description: "Compare one or more artifacts for conflicting terminology, figures, dates, units, people, versions, links, and conclusions, reporting both locations, severity, conflict type, and a recommended authority. Use when reconciliation across content is primary; do not select a correct value without authoritative evidence or claim unsupported file-format checks. 中文触发：检查多个材料之间的事实与术语一致性"
+description: "Use when comparing documents or passages for conflicting figures, dates, terms or conclusions. Do NOT use for fact-finding from scratch or rewriting a single document for style. 中文触发：检查多个材料之间的事实与术语一致性；这两份材料的数字对得上吗；帮我看看前后说法有没有打架"
 ---
 
 ## Permissions

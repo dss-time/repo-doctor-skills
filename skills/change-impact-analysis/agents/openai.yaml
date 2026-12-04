@@ -1,6 +1,6 @@
 interface:
   display_name: "Change Impact Analysis"
-  short_description: "Change Impact Analysis"
-  default_prompt: "Use $change-impact-analysis for this task."
+  short_description: "Trace dependencies, compatibility, risks, and test impact."
+  default_prompt: "Use $change-impact-analysis. Analyze the impact of this proposed change before any edits."
 policy:
   allow_implicit_invocation: true

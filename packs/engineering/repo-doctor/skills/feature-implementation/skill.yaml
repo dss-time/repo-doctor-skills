@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Implement an explicitly authorized feature from a settled specification or dependency-ordered work items, delivering and validating one observable behavior slice at a time. Use for new feature delivery across related production code, tests and docs; not vague requirements, a diagnosed local fix, test-only or docs-only edits, broad refactoring, or release actions."
+  en: "Use when asked to implement an agreed feature with clear behavior and acceptance criteria. Do NOT use for an unresolved product decision, a bug fix or a behavior-preserving refactor."
 summary:
   zh-CN: 按已确认规格交付并验证功能切片
+interface:
+  short_description: "Deliver and verify approved feature slices."
+  default_prompt: "Use $feature-implementation. Implement the approved feature in verifiable slices within the agreed scope."
 triggers:
+  zh-CN:
+    - 需求定好了，把这个功能做出来
+    - 按这个规格把功能接上
   en:
     - implement the approved feature specification
     - deliver the remaining approved work items

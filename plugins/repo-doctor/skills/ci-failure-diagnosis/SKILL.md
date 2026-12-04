@@ -1,6 +1,6 @@
 ---
 name: ci-failure-diagnosis
-description: "Diagnose a CI-specific failure from workflow definitions and logs by locating the failed workflow, job, step, and first trustworthy error, then comparing CI and local environments. Use for CI pipeline context; do not use as a general local bug analysis or implement fixes, reveal credential values, or recommend weakening security controls. 中文触发：定位 CI 失败的首个可信错误及其原因"
+description: "Use when a failed CI job or pipeline log needs diagnosis, including failures that only occur on CI. Do NOT use for a local runtime error or a request to also repair the failure. 中文触发：定位 CI 失败的首个可信错误及其原因；流水线红了，帮我看为啥；本地没事，怎么 CI 就挂了"
 ---
 
 ## Permissions

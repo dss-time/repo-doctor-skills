@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Plan a confirmed change, repair, or multi-behavior delivery as atomic-steps or independently verifiable vertical work-items with dependencies, safe parallelism, conflict areas, acceptance, tests, risks, and rollback. Nest necessary code steps within work items for a complete plan. Use settled requirements and sufficient impact evidence; route unknown decisions or missing specifications to requirements-clarification and unknown impact to change-impact-analysis. Return Markdown only without file writes, Shell, external tasks, or implementation."
+  en: "Use when a confirmed change needs an implementation sequence, dependencies and rollback steps. Do NOT use when requirements are still open or the user wants the change implemented now."
 summary:
   zh-CN: 把已确认范围拆成可验证、可回滚的实施步骤
+interface:
+  short_description: "Plan scoped changes with clear validation and rollback steps."
+  default_prompt: "Use $safe-change-plan. Turn the agreed scope into atomic steps or independently verifiable work items."
 triggers:
+  zh-CN:
+    - 这个改动分几步做
+    - 先给我排个改代码的顺序
   en:
     - split the approved specification into vertical work items
     - plan dependencies and safe parallel delivery

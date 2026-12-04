@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Explicit-invocation analysis of one defined dependency upgrade using manifests, lockfiles, repository usage, and verified official release evidence, covering compatibility, security, licensing, validation, and rollback. Do not trigger for ordinary code changes or modify manifests or lockfiles."
+  en: "Use only when explicitly asked to assess a specific dependency upgrade for compatibility, risk and rollback. Do NOT use for applying the upgrade or general dependency inventory."
 summary:
   zh-CN: 分析依赖升级的兼容性、破坏性变化与回滚方案
+interface:
+  short_description: "Assess breaking changes, compatibility, and rollback options."
+  default_prompt: "Use $dependency-upgrade-analysis. Analyze this dependency upgrade, including validation and rollback, without changing dependencies."
 triggers:
+  zh-CN:
+    - 这个库升到新版会炸吗
+    - 帮我评估一下这次依赖升级
   en:
     - analyze this dependency upgrade
     - assess upgrading this package

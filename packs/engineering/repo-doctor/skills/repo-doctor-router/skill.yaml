@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Explicit routing entrypoint that recommends one verified Repo Doctor Skill and fast, standard, or audit mode from the current repository state, or returns a registered workflow when detailed routing is requested. Use only when the user explicitly invokes the Router or asks for Repo Doctor routing. Do not execute the recommendation, route ordinary factual questions, invent aliases, or bypass permission gates."
+  en: "Use only when explicitly asked to choose a Repo Doctor Skill or workflow for a repository task. Do NOT use for ordinary questions or requests with a clear Skill already."
 summary:
   zh-CN: 根据任务边界推荐合适的 Repo Doctor Skill
+interface:
+  short_description: "Recommend a Repo Doctor Skill or registered workflow."
+  default_prompt: "Use $repo-doctor-router. Recommend the next Skill or registered workflow without executing it."
 triggers:
+  zh-CN:
+    - 帮我选个合适的技能
+    - 这件事该用哪个工作流
   en:
     - which Repo Doctor Skill should I use
     - recommend the next repository workflow step

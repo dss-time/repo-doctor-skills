@@ -8,10 +8,16 @@ status: beta
 default_locale: en
 supported_locales: [en]
 description:
-  en: "Use when the user asks to review a concrete diff or security boundary and fix verified findings with a PR receipt. Do NOT use when the user asks for read-only review, deployment, speculative hardening, or an unbounded rewrite."
+  en: "Use when asked to review a concrete diff or security boundary and repair confirmed findings. Do NOT use for a read-only PR review or for drafting a PR description."
 summary:
   zh-CN: 审查差异、修复确认问题并生成验证证明
+interface:
+  short_description: "Review a diff, fix confirmed findings, and produce a PR receipt."
+  default_prompt: "Use $review-and-harden to review this diff and verify scoped hardening."
 triggers:
+  zh-CN:
+    - 看下 PR，有问题就修
+    - 审下这次改动，把确认的问题改掉
   en:
     - Review this diff and harden any confirmed issue inside the scope I approve. Give me a PR receipt.
     - Audit this pull request diff for security or correctness flaws, fix verified findings, and record evidence.

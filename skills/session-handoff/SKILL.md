@@ -1,6 +1,6 @@
 ---
 name: session-handoff
-description: "Explicit-invocation Skill that creates a sanitized continuation brief tailored to the next-session goal, referencing specifications, ADRs, issues, commits, and diffs instead of copying them. Save to an operating-system temporary directory by default; project-directory writes require authorization. Never modify business files, Git state, or external systems. 中文触发：生成脱敏且可续接的会话交接摘要"
+description: "Use only when explicitly asked to prepare a continuation brief for another session or developer. Do NOT use for a PR description or routine progress update. 中文触发：生成脱敏且可续接的会话交接摘要；换个会话继续，帮我留个交接；把做到哪儿了写给下个人"
 ---
 
 ## Permissions

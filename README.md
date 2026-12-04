@@ -41,6 +41,25 @@ npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
 
 The workflow keeps your original worktree read-only and asks before capturing an approved exact file that overlaps preexisting work. Once scope is approved, the Fixer runs in an isolated checkout. Native subagents can run disjoint modules in separate worktrees; hosts without subagents use sequential stages and a distinct verification pass. Commands come from the target repository's conventions, manifests, and CI. See [Workflow safeguards](packs/engineering/repo-doctor/references/guarded-workflow.en.md).
 
+## What do you want to do?
+
+You do not need to memorize Skill names or jargon — describe your goal in plain language, or prefix `$skill-name` when you want to pin one directly:
+
+| If you want to… | Just say something like… | Skill |
+| --- | --- | --- |
+| Find why something fails and fix it safely | "This test is failing — find why and fix it with a regression check." | `debug-and-fix` |
+| Only diagnose a local bug (don't edit yet) | "Why does saving throw 500? Just find the root cause." | `bug-root-cause-analysis` |
+| Figure out why CI is red | "Passes locally but fails in CI — what is the first real error?" | `ci-failure-diagnosis` |
+| Review a diff or PR without editing | "Review my current diff and point out real issues." | `safe-code-review` |
+| Review a diff and fix confirmed issues | "Check this diff for bugs or security flaws and fix confirmed ones." | `review-and-harden` |
+| Check what a change might break first | "If I rename this field, what else in the repo will break?" | `change-impact-analysis` |
+| Apply one known, small fix | "Add the missing null check in `src/parser.ts` and run its test." | `safe-fix-implementation` |
+| Understand an unfamiliar repo first | "I'm new to this repo — show entry points, structure, and test commands." | `repo-onboarding` |
+| Prepare a clean PR description | "Check my branch hygiene and draft a PR description from the diff." | `pr-preparation` |
+| Not sure which Skill fits | "$repo-doctor-router Which Skill should I use for this task?" | `repo-doctor-router` |
+
+See [Problem → Skill](docs/guides/problem-to-skill.md) and the [Full Skill Catalog](docs/SKILL_CATALOG.md) for all 39 Skills (including `--preset full` specialist reviews and productivity Skills).
+
 ## Project Hooks, Change Guard & Receipts
 
 Run this before the first write in the candidate worktree (use `--host codex`, `--host claude`, or `--host cursor`):

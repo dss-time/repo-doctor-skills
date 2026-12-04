@@ -1,6 +1,6 @@
 interface:
   display_name: "Test Gap Analysis"
-  short_description: "Test Gap Analysis"
-  default_prompt: "Use $test-gap-analysis for this task."
+  short_description: "Map behavior to existing tests and prioritize coverage gaps."
+  default_prompt: "Use $test-gap-analysis. Identify and prioritize the coverage gaps in this change without writing tests."
 policy:
   allow_implicit_invocation: true

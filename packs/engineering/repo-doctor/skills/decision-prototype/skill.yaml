@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Explicit-invocation Skill for building the smallest disposable logic or UI prototype that answers one design, interaction, state, or business-rule question and returns a supported, rejected, or uncertain verdict. Use when runnable evidence is needed before formal implementation; file writes and commands require explicit authorization. Never connect production systems or treat prototype code as production-ready."
+  en: "Use only when explicitly asked for a disposable prototype to answer one design, interaction or business-rule question. Do NOT use for a production feature or a decision already made."
 summary:
   zh-CN: 用可丢弃原型验证单个逻辑或界面决策
+interface:
+  short_description: "Test a logic or UI decision with a disposable prototype."
+  default_prompt: "Use $decision-prototype. Test this decision with a minimal prototype for evaluation only."
 triggers:
+  zh-CN:
+    - 做个小样看看行不行
+    - 这个交互先做个原型试试
   en:
     - validate this design with a disposable prototype
     - compare these UI directions before implementation

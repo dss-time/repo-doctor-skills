@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Compare one or more artifacts for conflicting terminology, figures, dates, units, people, versions, links, and conclusions, reporting both locations, severity, conflict type, and a recommended authority. Use when reconciliation across content is primary; do not select a correct value without authoritative evidence or claim unsupported file-format checks."
+  en: "Use when comparing documents or passages for conflicting figures, dates, terms or conclusions. Do NOT use for fact-finding from scratch or rewriting a single document for style."
 summary:
   zh-CN: 检查多个材料之间的事实与术语一致性
+interface:
+  short_description: "Compare facts, figures, terms, and links across materials."
+  default_prompt: "Use $content-consistency-check. Compare these materials and report discrepancies with the source evidence."
 triggers:
+  zh-CN:
+    - 这两份材料的数字对得上吗
+    - 帮我看看前后说法有没有打架
   en:
     - check these documents for consistency
     - reconcile figures across these files

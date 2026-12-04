@@ -1,6 +1,6 @@
 ---
 name: repo-onboarding
-description: "Understand an unfamiliar software repository before making changes. 中文触发：快速梳理陌生仓库结构、入口和真实命令"
+description: "Use when someone new to a repository needs its entry points, module map and test commands before editing. Do NOT use for a quick project summary or a question about one function. 中文触发：快速梳理陌生仓库结构、入口和真实命令；刚接手这个仓库，从哪儿看起；想改这个项目，入口和测试在哪"
 ---
 
 ## Permissions

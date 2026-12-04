@@ -4,6 +4,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+export function bundledSkillsRoot() {
+  const repoSkills = path.join(root, "skills");
+  if (existsSync(path.join(root, "packs", "engineering", "repo-doctor", "pack.yaml")) && existsSync(repoSkills)) {
+    return repoSkills;
+  }
+  return path.join(root, "package-assets", "skills");
+}
+
 export async function workspaceRuntime() {
   const packaged = path.join(root, "package-assets", "project-runtime");
   const canonical = path.join(root, "packs", "engineering", "repo-doctor");

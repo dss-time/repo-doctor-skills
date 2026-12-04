@@ -1,6 +1,6 @@
 interface:
   display_name: "Architecture Deepening Analysis"
-  short_description: "Architecture Deepening Analysis"
-  default_prompt: "Use $architecture-deepening-analysis for this task."
+  short_description: "Analyze interface friction and compare architecture options."
+  default_prompt: "Use $architecture-deepening-analysis. Compare architecture improvements and migration options without implementing them."
 policy:
   allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 ---
 name: dead-code-verification
-description: "Verify whether a specific symbol, file, route, configuration path, or feature is safely removable by checking static and dynamic usage, registries, build entries, templates, plugins, scripts, and external contracts. Use for evidence of unused code; do not perform general impact analysis, assume absence from text search proves safety, or delete code. 中文触发：用静态和运行时证据确认代码是否可安全删除"
+description: "Use when deciding whether a specific symbol, route, file or feature still has callers and is safe to remove. Do NOT use to delete it or conduct a repository-wide cleanup. 中文触发：用静态和运行时证据确认代码是否可安全删除；这段代码还有人用吗；这个文件真能删吗"
 ---
 
 ## Permissions

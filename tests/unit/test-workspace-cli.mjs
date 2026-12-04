@@ -84,8 +84,18 @@ test("installed content is tracked and duplicate/legacy diagnosis preserves user
     mkdirSync(path.join(second, "requirements-to-spec"));
     writeFileSync(path.join(second, "requirements-to-spec", "SKILL.md"), "Untracked older installation\n");
     const original = readFileSync(filename);
-    const report = json(root, ["installations", "check", "--target-dir", first, "--target-dir", second]);
+    const human = run(root, ["installations", "check", "--target-dir", first, "--target-dir", second]).stdout;
+    assert.match(human, /Repo Doctor installations check \(2 target\(s\)\)/);
+    assert.match(human, /1 modified/);
+    assert.match(human, /requirements-to-spec \(renamed -> requirements-clarification\)/);
+    assert.match(human, /Duplicates across targets \(1\)/);
+    assert.match(human, /--prune/);
+    const report = json(root, ["installations", "check", "--target-dir", first, "--target-dir", second, "--json"]);
     assert.equal(report.targets[0].records.find(item => item.slug === "safe-code-review").content_state, "modified");
+    const freshTarget = path.join(root, "fresh");
+    run(root, ["install", "--skill", "debug-and-fix", "--target-dir", freshTarget]);
+    const freshReport = json(root, ["installations", "check", "--target-dir", freshTarget, "--json"]);
+    assert.equal(freshReport.targets[0].records.find(item => item.slug === "debug-and-fix").source_content_state, "same");
     const legacy = report.targets[1].records.find(item => item.slug === "requirements-to-spec");
     assert.equal(legacy.origin, "unknown");
     assert.equal(legacy.replacement, "requirements-clarification");
@@ -111,10 +121,10 @@ test('default installation discovery honors the same custom Agent homes as insta
   const root = fixture();
   try {
     const { runWorkspaceCli } = await import('../../src/workspace-cli.mjs');
-    const homes = { CODEX_HOME: path.join(root, 'custom-codex'), AGENTS_HOME: path.join(root, 'custom-shared') };
+    const homes = { CODEX_HOME: path.join(root, 'custom-codex'), AGENTS_HOME: path.join(root, 'custom-shared'), CLAUDE_CONFIG_DIR: path.join(root, 'custom-claude') };
     let output = '';
     let errors = '';
-    const status = await runWorkspaceCli(['installations', 'check'], {
+    const status = await runWorkspaceCli(['installations', 'check', '--json'], {
       cwd: root, home: path.join(root, 'unused-home'), env: homes,
       stdout: { write: value => { output += value; } }, stderr: { write: value => { errors += value; } },
     });
@@ -122,7 +132,9 @@ test('default installation discovery honors the same custom Agent homes as insta
     const targets = JSON.parse(output).targets.map(target => target.path);
     assert.ok(targets.includes(path.join(homes.CODEX_HOME, 'skills')));
     assert.ok(targets.includes(path.join(homes.AGENTS_HOME, 'skills')));
+    assert.ok(targets.includes(path.join(homes.CLAUDE_CONFIG_DIR, 'skills')));
     assert.equal(existsSync(homes.CODEX_HOME), false);
     assert.equal(existsSync(homes.AGENTS_HOME), false);
+    assert.equal(existsSync(homes.CLAUDE_CONFIG_DIR), false);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

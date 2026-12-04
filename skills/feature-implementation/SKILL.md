@@ -1,6 +1,6 @@
 ---
 name: feature-implementation
-description: "Implement an explicitly authorized feature from a settled specification or dependency-ordered work items, delivering and validating one observable behavior slice at a time. Use for new feature delivery across related production code, tests and docs; not vague requirements, a diagnosed local fix, test-only or docs-only edits, broad refactoring, or release actions. 中文触发：按已确认规格交付并验证功能切片"
+description: "Use when asked to implement an agreed feature with clear behavior and acceptance criteria. Do NOT use for an unresolved product decision, a bug fix or a behavior-preserving refactor. 中文触发：按已确认规格交付并验证功能切片；需求定好了，把这个功能做出来；按这个规格把功能接上"
 ---
 
 ## Permissions

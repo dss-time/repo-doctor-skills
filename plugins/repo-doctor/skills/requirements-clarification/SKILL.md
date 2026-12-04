@@ -1,6 +1,6 @@
 ---
 name: requirements-clarification
-description: "Clarify material product, behavior, data, permission, compatibility, migration, and acceptance decisions or turn settled requirements into a testable specification. Select clarification or specification phase from evidence and the requested outcome, skipping interviews for settled decisions. Use fast, standard, or documented output. Specification stays read-only and optional documented clarification edits require path-scoped authorization. Do not implement code or rework a complete specification without a requested change. 中文触发：澄清重大需求决策并整理可测试规格"
+description: "Use when a feature request leaves consequential decisions open or settled requirements need testable acceptance criteria. Do NOT use when an agreed specification is ready to implement. 中文触发：澄清重大需求决策并整理可测试规格；这个需求还有啥没说清；帮我理一下验收条件"
 ---
 
 ## Permissions

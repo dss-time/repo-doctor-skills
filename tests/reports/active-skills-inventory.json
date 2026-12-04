@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-17T07:18:10.759Z",
-  "project_version": "0.11.0",
+  "generated_at": "2026-12-04T06:14:05.132Z",
+  "project_version": "0.13.0",
   "packs": [
     {
       "id": "engineering.repo-doctor",
@@ -8,7 +8,7 @@
         "en": "Repo Doctor",
         "zh-CN": "Repo Doctor / 仓库医生"
       },
-      "version": "0.13.0",
+      "version": "0.14.0",
       "status": "beta",
       "path": "packs/engineering/repo-doctor",
       "skills": [
@@ -38,7 +38,12 @@
         "session-handoff",
         "safe-fix-implementation",
         "feature-implementation",
-        "multi-agent-workflow"
+        "multi-agent-workflow",
+        "scan-and-fix",
+        "debug-and-fix",
+        "review-and-harden",
+        "pr-preparation",
+        "safe-refactoring"
       ]
     },
     {
@@ -82,16 +87,13 @@
       "version": "0.2.6",
       "status": "beta",
       "name": {
-        "en": "Repo Doctor Router",
-        "zh-CN": "工作流路由"
+        "en": "Repo Doctor Router"
       },
       "description": {
-        "en": "Explicit routing entrypoint that recommends one verified Repo Doctor Skill and fast, standard, or audit mode from the current repository state, or returns a registered workflow when detailed routing is requested. Use only when the user explicitly invokes the Router or asks for Repo Doctor routing. Do not execute the recommendation, route ordinary factual questions, invent aliases, or bypass permission gates.",
-        "zh-CN": "显式路由入口：根据当前仓库状态推荐一个已核验 Repo Doctor Skill 及 fast、standard 或 audit 模式；用户要求详细路由时再返回注册工作流。仅在用户显式调用 Router 或明确要求 Repo Doctor 路由时使用。不得执行推荐、路由普通知识问答、编造别名或绕过权限门禁。"
+        "en": "Use only when explicitly asked to choose a Repo Doctor Skill or workflow for a repository task. Do NOT use for ordinary questions or requests with a clear Skill already."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -120,16 +122,13 @@
       "version": "0.1.4",
       "status": "beta",
       "name": {
-        "en": "Repo Onboarding",
-        "zh-CN": "仓库理解"
+        "en": "Repo Onboarding"
       },
       "description": {
-        "en": "Understand an unfamiliar software repository before making changes.",
-        "zh-CN": "在修改代码前理解一个陌生软件仓库。"
+        "en": "Use when someone new to a repository needs its entry points, module map and test commands before editing. Do NOT use for a quick project summary or a question about one function."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -158,16 +157,13 @@
       "version": "0.3.1",
       "status": "beta",
       "name": {
-        "en": "Requirements Clarification and Specification",
-        "zh-CN": "需求澄清与规格化"
+        "en": "Requirements Clarification and Specification"
       },
       "description": {
-        "en": "Clarify material product, behavior, data, permission, compatibility, migration, and acceptance decisions or turn settled requirements into a testable specification. Select clarification or specification phase from evidence and the requested outcome, skipping interviews for settled decisions. Use fast, standard, or documented output. Specification stays read-only and optional documented clarification edits require path-scoped authorization. Do not implement code or rework a complete specification without a requested change.",
-        "zh-CN": "澄清产品、行为、数据、权限、兼容、迁移和验收的重要决策，或把已确认需求整理成可测试规格。依据证据和目标选择 clarification 或 specification 阶段，已确认决策跳过访谈。可选 fast、standard、documented 输出。规格阶段保持只读，documented 澄清阶段可选文档修改需要路径级授权。不实施代码，也不在没有修订需求时重做完整规格。"
+        "en": "Use when a feature request leaves consequential decisions open or settled requirements need testable acceptance criteria. Do NOT use when an agreed specification is ready to implement."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -196,16 +192,13 @@
       "version": "0.2.1",
       "status": "beta",
       "name": {
-        "en": "Safe Change Plan",
-        "zh-CN": "安全变更计划"
+        "en": "Safe Change Plan"
       },
       "description": {
-        "en": "Plan a confirmed change, repair, or multi-behavior delivery as atomic-steps or independently verifiable vertical work-items with dependencies, safe parallelism, conflict areas, acceptance, tests, risks, and rollback. Nest necessary code steps within work items for a complete plan. Use settled requirements and sufficient impact evidence; route unknown decisions or missing specifications to requirements-clarification and unknown impact to change-impact-analysis. Return Markdown only without file writes, Shell, external tasks, or implementation.",
-        "zh-CN": "将已确认变更、修复或多行为交付规划为 atomic-steps 原子步骤或可独立验证的 work-items 垂直工作项，覆盖依赖、安全并行、冲突区域、验收、测试、风险和回滚。完整计划将必要代码步骤嵌入工作项。需要已闭合需求和充分影响证据。未决需求或缺少规格交给 requirements-clarification，未知影响交给 change-impact-analysis。只返回 Markdown，不写文件、不调用 Shell、不创建外部任务或执行实施。"
+        "en": "Use when a confirmed change needs an implementation sequence, dependencies and rollback steps. Do NOT use when requirements are still open or the user wants the change implemented now."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -234,16 +227,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Decision Prototype",
-        "zh-CN": "决策原型验证"
+        "en": "Decision Prototype"
       },
       "description": {
-        "en": "Explicit-invocation Skill for building the smallest disposable logic or UI prototype that answers one design, interaction, state, or business-rule question and returns a supported, rejected, or uncertain verdict. Use when runnable evidence is needed before formal implementation; file writes and commands require explicit authorization. Never connect production systems or treat prototype code as production-ready.",
-        "zh-CN": "仅显式调用：构建最小且可丢弃的逻辑或 UI 原型，回答一个设计、交互、状态或业务规则问题，并给出成立、否定或仍不确定的结论。用于正式实施前需要可运行证据的场景；写文件和运行命令必须明确授权。绝不连接生产系统，也不把原型代码视为生产完成。"
+        "en": "Use only when explicitly asked for a disposable prototype to answer one design, interaction or business-rule question. Do NOT use for a production feature or a decision already made."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -272,16 +262,13 @@
       "version": "0.3.3",
       "status": "beta",
       "name": {
-        "en": "Bug Root Cause Analysis",
-        "zh-CN": "Bug 根因分析"
+        "en": "Bug Root Cause Analysis"
       },
       "description": {
-        "en": "Diagnose a specific non-CI runtime bug by first qualifying a repeatable success/failure signal, then using minimal reproduction, boundary isolation, and falsifiable experiments to separate trigger, direct cause, and systemic root cause. Use automatically only when a concrete runtime symptom exists. Do not use for CI failures, broad review, test writing, or fix implementation; the Skill is read-only and defaults to concise output.",
-        "zh-CN": "针对具体非 CI 运行时 Bug，先确认可重复且能区分成败的观测信号，再通过最小复现、故障边界和可证伪实验区分触发条件、直接原因与系统性根因。只有存在具体运行症状时适合自动调用；CI 故障、广泛审查、编写测试或实施修复不使用。本 Skill 只读且默认简洁输出。"
+        "en": "Use when a local crash, error or unexpected result needs a root-cause diagnosis. Do NOT use for CI failures or when the user asks to fix and verify the bug."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -310,16 +297,13 @@
       "version": "0.1.4",
       "status": "beta",
       "name": {
-        "en": "Project Health Check",
-        "zh-CN": "项目体检"
+        "en": "Project Health Check"
       },
       "description": {
-        "en": "Explicit-invocation broad repository diagnosis across architecture, correctness, security, performance, dependencies, tests, and general release risk. Do not trigger for a bounded file, error, diff, or simple request. Use a specialized review for one dependency upgrade, API contract, migration, dead-code candidate, security surface, performance regression, configuration scope, or release candidate.",
-        "zh-CN": "仅显式调用的全仓库诊断，覆盖架构、正确性、安全、性能、依赖、测试和一般发布风险。不得因单个文件、明确报错、Diff 或简单请求而触发。单一依赖升级、API 契约、迁移、死代码候选、安全边界、性能回归、配置范围或候选版本应使用对应专项 Skill。"
+        "en": "Use only when explicitly asked for a read-only health assessment of the whole repository. Do NOT use for one bug, one diff or a request to repair findings."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -348,16 +332,13 @@
       "version": "0.3.4",
       "status": "beta",
       "name": {
-        "en": "Safe Code Review",
-        "zh-CN": "安全代码审查"
+        "en": "Safe Code Review"
       },
       "description": {
-        "en": "Review a concrete diff or PR through three independent axes: repository conformance, change-intent fidelity, and operational safety, then deduplicate evidence-backed findings. Use automatically for broad change review, not specialist-only security, performance, API, or migration assessment. Read-only: never implement fixes without a separate explicit request and write authorization.",
-        "zh-CN": "通过仓库符合度、变更意图忠实度和运行安全三个独立轴审查具体 Diff 或 PR，再对有证据的问题去重。适合自动承接广泛变更审查，不吸收单一安全、性能、API 或迁移专项。本 Skill 只读；没有独立明确请求和写权限时绝不实施修复。"
+        "en": "Use when a concrete diff or pull request needs review for correctness, intent and risk. Do NOT use for drafting a PR description or when the user also asks to fix findings."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -386,16 +367,13 @@
       "version": "0.1.4",
       "status": "beta",
       "name": {
-        "en": "Change Impact Analysis",
-        "zh-CN": "变更影响分析"
+        "en": "Change Impact Analysis"
       },
       "description": {
-        "en": "Analyze general dependency and compatibility impact before modifying, renaming, moving, or deleting shared code. Use dependency-upgrade-analysis, api-contract-review, database-migration-review, or dead-code-verification when the core question is that specialized risk; do not modify files.",
-        "zh-CN": "在修改、重命名、移动或删除共享代码前分析一般依赖关系和兼容性影响。核心问题是依赖升级、API 契约、数据库迁移或死代码可删除性时使用对应专项 Skill；本 Skill 不修改文件。"
+        "en": "Use when a proposed edit, rename or removal needs an assessment of affected callers and compatibility. Do NOT use for a specific API contract review or to implement the edit."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -424,16 +402,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Test Gap Analysis",
-        "zh-CN": "测试缺口分析"
+        "en": "Test Gap Analysis"
       },
       "description": {
-        "en": "Map a requirement, root cause, existing tests, or Git diff to evidence-backed test coverage and prioritized gaps across unit, integration, contract, end-to-end, and manual validation. Use to decide what is covered or missing; do not generate bulk test code, and route explicit test implementation to safe-test-implementation when available.",
-        "zh-CN": "将需求、根因、现有测试或 Git Diff 映射到有证据的测试覆盖与优先级缺口，覆盖单元、集成、契约、端到端和人工验证。用于判断已覆盖和缺失场景；不得批量生成测试代码，明确实施测试时交给可用的 safe-test-implementation。"
+        "en": "Use when a change or requirement needs an assessment of missing test coverage. Do NOT use when the user asks to write the tests or diagnose why a test failed."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -462,16 +437,13 @@
       "version": "0.4.5",
       "status": "beta",
       "name": {
-        "en": "Safe Test Implementation",
-        "zh-CN": "安全补充测试"
+        "en": "Safe Test Implementation"
       },
       "description": {
-        "en": "Protect one externally observable behavior through a gated red–green–organize cycle in test_first, regression_after_fix, or characterization mode. Use only for explicitly authorized test, fixture, and necessary test-helper edits; inspect real commands and public test boundaries first. Do not auto-invoke for production fixes, modify production code, install dependencies, or write coverage-only assertions.",
-        "zh-CN": "通过有门禁的红—绿—整理循环，一次保护一个外部可观察行为，可选 test_first、regression_after_fix 或 characterization。仅用于已明确授权的测试、fixture 和必要测试辅助代码修改；先检查真实命令与公共测试边界。生产修复不得自动调用，也不得修改生产代码、安装依赖或只为覆盖率补断言。"
+        "en": "Use when asked to add a focused regression, characterization or test-first case for one behavior. Do NOT use when a production fix or a coverage assessment alone is requested."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -500,16 +472,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "CI Failure Diagnosis",
-        "zh-CN": "CI 失败诊断"
+        "en": "CI Failure Diagnosis"
       },
       "description": {
-        "en": "Diagnose a CI-specific failure from workflow definitions and logs by locating the failed workflow, job, step, and first trustworthy error, then comparing CI and local environments. Use for CI pipeline context; do not use as a general local bug analysis or implement fixes, reveal credential values, or recommend weakening security controls.",
-        "zh-CN": "根据 workflow 定义和日志定位失败的 workflow、job、step 与第一个可信错误，并对比 CI 和本地环境以诊断 CI 特定失败。用于 CI 流水线上下文；不作为普通本地 Bug 分析，不实施修复、不泄露密钥，也不建议降低安全控制。"
+        "en": "Use when a failed CI job or pipeline log needs diagnosis, including failures that only occur on CI. Do NOT use for a local runtime error or a request to also repair the failure."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -538,16 +507,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Documentation Sync",
-        "zh-CN": "文档同步维护"
+        "en": "Documentation Sync"
       },
       "description": {
-        "en": "Synchronize documentation with a confirmed code, configuration, API, or behavior change by updating only evidence-backed README, API, configuration, example, migration, and changelog content while preserving style and language. Use for documentation-only edits; do not modify production behavior, invent undocumented facts, or use as a general code fix.",
-        "zh-CN": "根据已确认的代码、配置、API 或行为变更，只更新有证据支持的 README、API、配置、示例、迁移和 CHANGELOG 内容，并保留原有风格与语言。用于仅文档修改；不得改变生产行为、编造未证实内容，也不作为通用代码修复。"
+        "en": "Use when a confirmed code, API or configuration change needs matching README, examples or changelog updates. Do NOT use for implementing behavior or drafting an unrelated report."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -576,16 +542,13 @@
       "version": "0.1.5",
       "status": "beta",
       "name": {
-        "en": "Release Readiness Check",
-        "zh-CN": "发布就绪检查"
+        "en": "Release Readiness Check"
       },
       "description": {
-        "en": "Explicit-invocation, evidence-backed, read-only release gate for a specific candidate version, returning GO, GO WITH CONDITIONS, or NO-GO after full release checks. Do not trigger for ordinary validation or project health, and never execute release, commit, tag, push, or version changes.",
-        "zh-CN": "仅显式调用：针对具体候选版本执行有证据的只读发布门禁，完成发布检查后给出 GO、GO WITH CONDITIONS 或 NO-GO。不得因普通验证或项目体检而触发，也不执行发布、提交、tag、push 或版本修改。"
+        "en": "Use only when explicitly asked for a go/no-go decision on a specific release candidate. Do NOT use for publishing the release, preparing a PR or general repository health checks."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -614,16 +577,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Dependency Upgrade Analysis",
-        "zh-CN": "依赖升级分析"
+        "en": "Dependency Upgrade Analysis"
       },
       "description": {
-        "en": "Explicit-invocation analysis of one defined dependency upgrade using manifests, lockfiles, repository usage, and verified official release evidence, covering compatibility, security, licensing, validation, and rollback. Do not trigger for ordinary code changes or modify manifests or lockfiles.",
-        "zh-CN": "仅显式调用：基于 manifest、锁文件、仓库用法和已验证官方发布资料分析一个已定义的依赖升级，覆盖兼容、安全、许可证、验证和回滚。不得因普通代码变更而触发，也不修改 manifest 或锁文件。"
+        "en": "Use only when explicitly asked to assess a specific dependency upgrade for compatibility, risk and rollback. Do NOT use for applying the upgrade or general dependency inventory."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -652,16 +612,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "API Contract Review",
-        "zh-CN": "API 契约审查"
+        "en": "API Contract Review"
       },
       "description": {
-        "en": "Review a specific REST, GraphQL, RPC, event, SDK, or internal-module contract across server, client, schema, documentation, and tests, classifying breaking, non-breaking, and behavioral changes. Use for API contract compatibility; do not perform a general code review, generic impact analysis, or modify the interface.",
-        "zh-CN": "审查具体 REST、GraphQL、RPC、事件、SDK 或内部模块契约在服务端、客户端、Schema、文档和测试间的一致性，并分类破坏性、非破坏性和行为变化。用于 API 契约兼容性；不替代普通代码审查或通用影响分析，也不修改接口。"
+        "en": "Use when an API, event or SDK change needs review for compatibility between producers and consumers. Do NOT use for broad PR review or implementing an interface change."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -690,16 +647,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Database Migration Review",
-        "zh-CN": "数据库迁移审查"
+        "en": "Database Migration Review"
       },
       "description": {
-        "en": "Explicit-invocation review of one concrete database schema or data migration for reversibility, data safety, locking, backfill, replication, compatibility, rollout, validation, and rollback. Never execute migrations, connect to production, or modify migration files.",
-        "zh-CN": "仅显式调用：审查一个具体数据库 Schema 或数据迁移的可逆性、数据安全、锁、回填、复制、兼容、发布、验证和回滚。绝不执行迁移、不连接生产，也不修改迁移文件。"
+        "en": "Use only when explicitly asked to review a proposed schema or data migration for locking, compatibility and rollback. Do NOT use to run the migration or diagnose unrelated queries."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -728,16 +682,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Dead Code Verification",
-        "zh-CN": "死代码验证"
+        "en": "Dead Code Verification"
       },
       "description": {
-        "en": "Verify whether a specific symbol, file, route, configuration path, or feature is safely removable by checking static and dynamic usage, registries, build entries, templates, plugins, scripts, and external contracts. Use for evidence of unused code; do not perform general impact analysis, assume absence from text search proves safety, or delete code.",
-        "zh-CN": "通过检查静态与动态使用、注册器、构建入口、模板、插件、脚本和外部契约，验证具体符号、文件、路由、配置路径或功能是否可安全删除。用于无用代码证据；不替代通用影响分析，不把文本搜索无结果当安全证明，也不删除代码。"
+        "en": "Use when deciding whether a specific symbol, route, file or feature still has callers and is safe to remove. Do NOT use to delete it or conduct a repository-wide cleanup."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -766,16 +717,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Security Focused Review",
-        "zh-CN": "安全专项审查"
+        "en": "Security Focused Review"
       },
       "description": {
-        "en": "Explicit-invocation scoped security review that establishes assets, trust boundaries, attacker prerequisites, and evidence-backed findings across the named security surface. Do not trigger for general code review, run attacks, access production, reveal credentials, or implement fixes.",
-        "zh-CN": "仅显式调用：针对指定安全边界建立资产、信任边界和攻击前提，并输出有证据的专项发现。不得因普通代码审查而触发，不执行攻击、不访问生产、不显示凭据，也不实施修复。"
+        "en": "Use only when explicitly asked to review a named change or component for security risks across a trust boundary. Do NOT use for general diff review or implementing fixes."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -804,16 +752,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Performance Regression Analysis",
-        "zh-CN": "性能回归分析"
+        "en": "Performance Regression Analysis"
       },
       "description": {
-        "en": "Explicit-invocation analysis of one measured performance regression against a defined baseline and workload using profiles, benchmarks, traces, logs, or reproducible experiments. Do not trigger for ordinary slowness guesses, replace general code review, or optimize code.",
-        "zh-CN": "仅显式调用：针对明确基线和工作负载，使用 profile、benchmark、trace、日志或可复现实验分析一个已测量的性能回归。不得因普通性能猜测而触发，不替代代码审查，也不优化代码。"
+        "en": "Use only when explicitly asked to investigate a measured slowdown against a known workload or baseline. Do NOT use for speculative tuning or implementing optimizations."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -842,16 +787,13 @@
       "version": "0.1.2",
       "status": "beta",
       "name": {
-        "en": "Architecture Deepening Analysis",
-        "zh-CN": "架构深化分析"
+        "en": "Architecture Deepening Analysis"
       },
       "description": {
-        "en": "Explicit-invocation, read-only analysis of evidence-backed architecture friction and migratable, reversible deepening options after concrete caller or change evidence exists. Do not trigger for a simple refactor, judge by file size, create speculative abstractions, or write files.",
-        "zh-CN": "仅显式调用：在已有具体调用方或变更证据后，只读分析架构摩擦并比较可迁移、可回滚的深化方案。不得因简单重构而触发、按文件大小下结论、创建推测性抽象或写入文件。"
+        "en": "Use only when explicitly asked to compare structural options for recurring friction across modules or callers. Do NOT use for implementing a refactor or recording an agreed decision."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -880,16 +822,13 @@
       "version": "0.1.2",
       "status": "beta",
       "name": {
-        "en": "Architecture Decision Record",
-        "zh-CN": "架构决策记录"
+        "en": "Architecture Decision Record"
       },
       "description": {
-        "en": "Explicit-invocation Skill to create or update an ADR from a real architectural problem, evidence, alternatives, tradeoffs, and an explicit decision state while respecting repository conventions. Requires authorized ADR scope; do not fabricate consensus, plan implementation, or modify business code.",
-        "zh-CN": "仅显式调用：根据真实架构问题、证据、候选方案、权衡和明确决策状态创建或更新 ADR，并遵循仓库约定。必须获得 ADR 范围授权；不虚构共识、不生成实施计划，也不修改业务代码。"
+        "en": "Use only when explicitly asked to capture an architecture decision, alternatives and tradeoffs in an ADR. Do NOT use for implementing the decision or a general design discussion."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -918,16 +857,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Configuration Audit",
-        "zh-CN": "配置审计"
+        "en": "Configuration Audit"
       },
       "description": {
-        "en": "Explicit-invocation audit of configuration sources, precedence, overrides, defaults, validation, drift, dangerous settings, undocumented variables, and credential-commit risk using repository evidence. Do not trigger for one settled config edit, read sensitive values, connect to external environments, or modify configuration.",
-        "zh-CN": "仅显式调用：基于仓库证据审计配置来源、优先级、覆盖、默认值、校验、漂移、危险设置、未文档化变量和凭据误提交风险。不得因一个已确定配置修改而触发，不读取敏感值、不连接外部环境，也不修改配置。"
+        "en": "Use only when explicitly asked to audit configuration sources, overrides, defaults or drift. Do NOT use for applying a known setting change or reviewing application logic."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -956,16 +892,13 @@
       "version": "0.2.3",
       "status": "beta",
       "name": {
-        "en": "Session Handoff",
-        "zh-CN": "会话交接"
+        "en": "Session Handoff"
       },
       "description": {
-        "en": "Explicit-invocation Skill that creates a sanitized continuation brief tailored to the next-session goal, referencing specifications, ADRs, issues, commits, and diffs instead of copying them. Save to an operating-system temporary directory by default; project-directory writes require authorization. Never modify business files, Git state, or external systems.",
-        "zh-CN": "仅显式调用：创建面向下一会话目标的脱敏续接摘要，通过路径、ADR、Issue、Commit 和 Diff 引用既有产物而不重复全文。默认保存到操作系统临时目录；写入项目目录必须授权。绝不修改业务文件、Git 状态或外部系统。"
+        "en": "Use only when explicitly asked to prepare a continuation brief for another session or developer. Do NOT use for a PR description or routine progress update."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -994,16 +927,13 @@
       "version": "0.2.4",
       "status": "beta",
       "name": {
-        "en": "Safe Fix Implementation",
-        "zh-CN": "最小安全修复"
+        "en": "Safe Fix Implementation"
       },
       "description": {
-        "en": "Implement one small, safe, verified production fix after a clear diagnosis or for an exact, low-risk edit with an explicit target and desired result. Use feature-implementation for settled multi-slice feature delivery, safe-test-implementation for test-only changes and documentation-sync for documentation-only changes.",
-        "zh-CN": "在明确诊断后，或针对目标与期望结果清楚的精确低风险编辑，实施一个小范围、可验证的生产代码修复。已确认的多切片功能交付使用 feature-implementation，仅测试修改使用 safe-test-implementation，仅文档修改使用 documentation-sync。"
+        "en": "Use when asked to apply and verify one authorized local fix with a known cause or an exact low-risk edit. Do NOT use when diagnosis is still needed or the request adds a feature."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -1032,16 +962,13 @@
       "version": "0.1.3",
       "status": "beta",
       "name": {
-        "en": "Feature Implementation",
-        "zh-CN": "功能实施"
+        "en": "Feature Implementation"
       },
       "description": {
-        "en": "Implement an explicitly authorized feature from a settled specification or dependency-ordered work items, delivering and validating one observable behavior slice at a time. Use for new feature delivery across related production code, tests and docs; not vague requirements, a diagnosed local fix, test-only or docs-only edits, broad refactoring, or release actions.",
-        "zh-CN": "根据已确认规格或有依赖顺序的工作项，在明确授权范围内逐个交付并验证可观察行为切片。用于涉及相关生产代码、测试和文档的新功能实施；不用于模糊需求、已诊断局部修复、仅测试或仅文档修改、大规模重构及发布动作。"
+        "en": "Use when asked to implement an agreed feature with clear behavior and acceptance criteria. Do NOT use for an unresolved product decision, a bug fix or a behavior-preserving refactor."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -1070,16 +997,188 @@
       "version": "0.1.0",
       "status": "beta",
       "name": {
-        "en": "Multi-Agent Workflow",
-        "zh-CN": "多 Agent 工作流"
+        "en": "Multi-Agent Workflow"
       },
       "description": {
-        "en": "Select single-agent or multi-agent execution for a repository task when the user asks to choose the mode, explicitly requests delegation, or provides multiple genuinely independent implementation slices or review assignments that need coordination. Coordinate existing Skills, scoped workers and integration evidence. Keep ordinary small fixes, ordinary reviews and single-Skill tasks with their existing owner; do not activate merely because a task is called complex. Host-native subagents are required for parallel execution.",
-        "zh-CN": "用户要求自动选执行模式、明确要求委派，或提供需要协调的多个真正独立实施切片或审查分工时，为仓库任务选择单 Agent 或多 Agent 执行，并协调现有 Skills、受限子任务和集成证据。普通小修复、普通审查和单 Skill 任务继续由原能力处理，不能仅凭“复杂”启动。并行执行需要宿主原生子 Agent 能力。"
+        "en": "Use when asked to delegate repository work or coordinate independently verifiable tasks across agents. Do NOT use for an ordinary single fix or review without a delegation request or independent work."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
+      ],
+      "permissions": {
+        "read_files": true,
+        "write_files": true,
+        "run_shell_commands": true,
+        "access_network": false,
+        "destructive_actions_allowed": false
+      },
+      "tool_requirements": {
+        "filesystem": "write",
+        "git": "optional",
+        "shell": "optional",
+        "web": "none"
+      },
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
+    },
+    {
+      "slug": "scan-and-fix",
+      "id": "repo.scan-and-fix",
+      "pack": "engineering.repo-doctor",
+      "path": "packs/engineering/repo-doctor/skills/scan-and-fix",
+      "version": "0.1.0",
+      "status": "beta",
+      "name": {
+        "en": "Scan and Fix"
+      },
+      "description": {
+        "en": "Use when asked to scan a repository, select a confirmed problem and fix it within scope. Do NOT use for a read-only health report or an already identified bug."
+      },
+      "supported_locales": [
+        "en"
+      ],
+      "permissions": {
+        "read_files": true,
+        "write_files": true,
+        "run_shell_commands": true,
+        "access_network": false,
+        "destructive_actions_allowed": false
+      },
+      "tool_requirements": {
+        "filesystem": "write",
+        "git": "required",
+        "shell": "required",
+        "web": "none"
+      },
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
+    },
+    {
+      "slug": "debug-and-fix",
+      "id": "repo.debug-and-fix",
+      "pack": "engineering.repo-doctor",
+      "path": "packs/engineering/repo-doctor/skills/debug-and-fix",
+      "version": "0.1.0",
+      "status": "beta",
+      "name": {
+        "en": "Debug and Fix"
+      },
+      "description": {
+        "en": "Use when a concrete runtime error or CI failure needs diagnosis, repair and a regression check. Do NOT use when the user only asks why it failed or already specifies the exact edit."
+      },
+      "supported_locales": [
+        "en"
+      ],
+      "permissions": {
+        "read_files": true,
+        "write_files": true,
+        "run_shell_commands": true,
+        "access_network": false,
+        "destructive_actions_allowed": false
+      },
+      "tool_requirements": {
+        "filesystem": "write",
+        "git": "required",
+        "shell": "required",
+        "web": "none"
+      },
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
+    },
+    {
+      "slug": "review-and-harden",
+      "id": "repo.review-and-harden",
+      "pack": "engineering.repo-doctor",
+      "path": "packs/engineering/repo-doctor/skills/review-and-harden",
+      "version": "0.1.0",
+      "status": "beta",
+      "name": {
+        "en": "Review and Harden"
+      },
+      "description": {
+        "en": "Use when asked to review a concrete diff or security boundary and repair confirmed findings. Do NOT use for a read-only PR review or for drafting a PR description."
+      },
+      "supported_locales": [
+        "en"
+      ],
+      "permissions": {
+        "read_files": true,
+        "write_files": true,
+        "run_shell_commands": true,
+        "access_network": false,
+        "destructive_actions_allowed": false
+      },
+      "tool_requirements": {
+        "filesystem": "write",
+        "git": "required",
+        "shell": "required",
+        "web": "none"
+      },
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
+    },
+    {
+      "slug": "pr-preparation",
+      "id": "repo.pr-preparation",
+      "pack": "engineering.repo-doctor",
+      "path": "packs/engineering/repo-doctor/skills/pr-preparation",
+      "version": "0.1.0",
+      "status": "beta",
+      "name": {
+        "en": "PR Preparation"
+      },
+      "description": {
+        "en": "Use when completed branch changes need a PR description summarizing scope, verification, risks and rollback. Do NOT use for reviewing code, fixing findings or creating the remote PR."
+      },
+      "supported_locales": [
+        "en"
+      ],
+      "permissions": {
+        "read_files": true,
+        "write_files": false,
+        "run_shell_commands": true,
+        "access_network": false,
+        "destructive_actions_allowed": false
+      },
+      "tool_requirements": {
+        "filesystem": "read",
+        "git": "required",
+        "shell": "optional",
+        "web": "none"
+      },
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
+    },
+    {
+      "slug": "safe-refactoring",
+      "id": "repo.safe-refactoring",
+      "pack": "engineering.repo-doctor",
+      "path": "packs/engineering/repo-doctor/skills/safe-refactoring",
+      "version": "0.1.0",
+      "status": "beta",
+      "name": {
+        "en": "Safe Refactoring"
+      },
+      "description": {
+        "en": "Use when asked to restructure scoped code while preserving existing behavior and its tests. Do NOT use when the expected behavior changes or the request is to diagnose a bug."
+      },
+      "supported_locales": [
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -1108,31 +1207,32 @@
       "version": "0.2.0",
       "status": "beta",
       "name": {
-        "en": "Skill Authoring",
-        "zh-CN": "Skill 工程化创建"
+        "en": "Skill Authoring"
       },
       "description": {
-        "en": "Engineer one new or updated AI Skill in this Skills repository from concrete use cases through canonical source, minimal resources, bilingual metadata, UI integration, activation contracts, validation, and cross-platform build inspection. Use when a maintainer explicitly wants a reusable Skill artifact, not for a one-off prompt, using an existing business Skill, empty plugin scaffolding, ordinary code changes, or silently creating multiple Skills.",
-        "zh-CN": "在当前 Skills 仓库中，根据具体用例工程化创建或更新一个 AI Skill，覆盖 canonical 源、最少资源、双语元数据、UI 集成、activation 契约、验证和跨平台构建检查。维护者明确需要可复用 Skill 产物时使用；不用于一次性 Prompt、调用现有业务 Skill、只创建空插件、普通代码修改或未经确认批量创建多个 Skill。"
+        "en": "Use when asked to create or update a reusable AI Skill from concrete use cases. Do NOT use for a one-off prompt, ordinary application code or running an existing Skill."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
         "write_files": true,
         "run_shell_commands": true,
-        "access_network": true,
+        "access_network": false,
         "destructive_actions_allowed": false
       },
       "tool_requirements": {
         "filesystem": "write",
         "git": "optional",
         "shell": "optional",
-        "web": "optional"
+        "web": "none"
       },
-      "execution": null
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
     },
     {
       "slug": "skill-quality-audit",
@@ -1142,16 +1242,13 @@
       "version": "0.2.0",
       "status": "beta",
       "name": {
-        "en": "Skill Quality Audit",
-        "zh-CN": "Skill 质量审计"
+        "en": "Skill Quality Audit"
       },
       "description": {
-        "en": "Perform a strictly read-only, pre-release quality audit of one AI Skill, a Pack, a plugin, or a Skills repository across structure, triggering, workflow, progressive resources, bilingual cross-platform output, safety, and publishing integration. Use when maintainers want findings, severity, evidence, and a release recommendation; do not audit ordinary application code or PRs, run a broad project health check, gate a product release candidate, or automatically fix files.",
-        "zh-CN": "对一个 AI Skill、Pack、插件或 Skills 仓库执行严格只读的发布前质量审计，覆盖结构、触发、工作流、渐进资源、双语跨平台产物、安全和发布集成。维护者需要发现、严重度、证据和发布建议时使用；不用于普通应用代码或 PR 审查、广泛项目体检、产品候选版本门禁，也不自动修复文件。"
+        "en": "Use when a maintainer wants a read-only quality review of a Skill or Skill pack before distribution. Do NOT use for reviewing application code or implementing the suggested edits."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -1166,7 +1263,11 @@
         "shell": "optional",
         "web": "none"
       },
-      "execution": null
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
     },
     {
       "slug": "report-writer",
@@ -1176,31 +1277,32 @@
       "version": "0.2.0",
       "status": "beta",
       "name": {
-        "en": "Report Writer",
-        "zh-CN": "报告撰写"
+        "en": "Report Writer"
       },
       "description": {
-        "en": "Draft or revise a structured report from user-provided goals, audience, evidence, and format, separating facts, quotations, inferences, recommendations, and unknowns. Use when the deliverable is a report; use research-brief when the main task is gathering and synthesizing evidence, and do not invent missing facts or claim DOCX/PDF generation without available tools and explicit authorization.",
-        "zh-CN": "根据用户提供的目标、读者、证据和格式撰写或修订结构化报告，并区分事实、引用、推断、建议和未知项。交付物是报告时使用；主要任务是搜集和综合证据时使用 research-brief；不得补造事实，也不得在缺少工具或未获明确授权时声称生成 DOCX/PDF。"
+        "en": "Use when supplied notes or evidence need to become a structured report for a specific audience. Do NOT use when the main task is finding sources or outlining slides."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
         "write_files": true,
         "run_shell_commands": true,
-        "access_network": true,
+        "access_network": false,
         "destructive_actions_allowed": false
       },
       "tool_requirements": {
         "filesystem": "write",
         "git": "none",
         "shell": "optional",
-        "web": "optional"
+        "web": "none"
       },
-      "execution": null
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
     },
     {
       "slug": "research-brief",
@@ -1210,16 +1312,13 @@
       "version": "0.1.0",
       "status": "beta",
       "name": {
-        "en": "Research Brief",
-        "zh-CN": "研究简报"
+        "en": "Research Brief"
       },
       "description": {
-        "en": "Define and answer a bounded research question with a source plan, evidence ledger, cross-checking, conclusions, unknowns, and next steps. Use when gathering or synthesizing evidence is the primary task; use report-writer when supplied material only needs a polished report, and never claim current research without accessible sources or network capability.",
-        "zh-CN": "围绕有边界的研究问题制定来源计划、建立证据台账、交叉验证并输出结论、未知项和下一步。主要任务是搜集或综合证据时使用；已有材料只需形成正式报告时使用 report-writer；无法访问资料或网络时不得声称完成实时研究。"
+        "en": "Use when a bounded research question needs sources, cross-checks and a brief with remaining uncertainties. Do NOT use when supplied material only needs rewriting as a report."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -1234,7 +1333,11 @@
         "shell": "none",
         "web": "optional"
       },
-      "execution": null
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
     },
     {
       "slug": "meeting-notes-to-actions",
@@ -1244,16 +1347,13 @@
       "version": "0.1.0",
       "status": "beta",
       "name": {
-        "en": "Meeting Notes to Actions",
-        "zh-CN": "会议纪要转行动项"
+        "en": "Meeting Notes to Actions"
       },
       "description": {
-        "en": "Convert supplied meeting notes or transcripts into a summary, decisions, action items, owners, due dates, dependencies, and open questions while distinguishing discussion, proposals, decisions, and commitments. Use when the source is meeting material; do not invent owners, dates, decisions, or task-system updates, and mark missing fields TBD.",
-        "zh-CN": "将给定会议记录或转写整理为摘要、决定、行动项、负责人、截止日期、依赖和待确认问题，并区分讨论、建议、决定和承诺。来源是会议材料时使用；不得虚构负责人、日期、决定或任务系统更新，缺失字段标记 TBD。"
+        "en": "Use when meeting notes or a transcript need decisions, owners, deadlines and open actions extracted. Do NOT use for a project plan without meeting material."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
@@ -1268,7 +1368,11 @@
         "shell": "none",
         "web": "none"
       },
-      "execution": null
+      "execution": {
+        "classification": "lightweight",
+        "default_mode": "fast",
+        "allow_implicit_invocation": true
+      }
     },
     {
       "slug": "presentation-outline",
@@ -1278,31 +1382,32 @@
       "version": "0.1.0",
       "status": "beta",
       "name": {
-        "en": "Presentation Outline",
-        "zh-CN": "演示文稿大纲"
+        "en": "Presentation Outline"
       },
       "description": {
-        "en": "Design an audience-specific presentation story and slide-by-slide outline with each slide's purpose, title, key points, evidence, and suggested visual. Use when the default deliverable is an outline; generate PPTX only when the user explicitly requests it and capable presentation tools are available, and do not invent missing data or turn a report into dense slides.",
-        "zh-CN": "针对受众设计演示故事线和逐页大纲，包含每页目的、标题、要点、证据和建议视觉。默认交付物是大纲时使用；仅在用户明确要求且平台具备演示工具时生成 PPTX；不得编造缺失数据，也不得把报告机械切成高密度幻灯片。"
+        "en": "Use when asked to turn a topic or supplied material into a slide-by-slide presentation outline for an audience. Do NOT use for a prose report or a request limited to slide formatting."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
         "write_files": true,
         "run_shell_commands": true,
-        "access_network": true,
+        "access_network": false,
         "destructive_actions_allowed": false
       },
       "tool_requirements": {
         "filesystem": "write",
         "git": "none",
         "shell": "optional",
-        "web": "optional"
+        "web": "none"
       },
-      "execution": null
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
     },
     {
       "slug": "content-consistency-check",
@@ -1312,31 +1417,32 @@
       "version": "0.1.1",
       "status": "beta",
       "name": {
-        "en": "Content Consistency Check",
-        "zh-CN": "内容一致性检查"
+        "en": "Content Consistency Check"
       },
       "description": {
-        "en": "Compare one or more artifacts for conflicting terminology, figures, dates, units, people, versions, links, and conclusions, reporting both locations, severity, conflict type, and a recommended authority. Use when reconciliation across content is primary; do not select a correct value without authoritative evidence or claim unsupported file-format checks.",
-        "zh-CN": "对一个或多个材料中的术语、数字、日期、单位、人物、版本、链接和结论进行对照，报告冲突两侧位置、严重度、类型和建议权威基准。主要任务是跨内容核对时使用；没有权威证据时不得擅选正确值，也不得声称完成不受支持的文件格式检查。"
+        "en": "Use when comparing documents or passages for conflicting figures, dates, terms or conclusions. Do NOT use for fact-finding from scratch or rewriting a single document for style."
       },
       "supported_locales": [
-        "en",
-        "zh-CN"
+        "en"
       ],
       "permissions": {
         "read_files": true,
         "write_files": false,
         "run_shell_commands": true,
-        "access_network": true,
+        "access_network": false,
         "destructive_actions_allowed": false
       },
       "tool_requirements": {
         "filesystem": "read",
         "git": "none",
         "shell": "optional",
-        "web": "optional"
+        "web": "none"
       },
-      "execution": null
+      "execution": {
+        "classification": "standard",
+        "default_mode": "standard",
+        "allow_implicit_invocation": true
+      }
     }
   ],
   "repo_doctor_skills": [
@@ -1366,7 +1472,12 @@
     "session-handoff",
     "safe-fix-implementation",
     "feature-implementation",
-    "multi-agent-workflow"
+    "multi-agent-workflow",
+    "scan-and-fix",
+    "debug-and-fix",
+    "review-and-harden",
+    "pr-preparation",
+    "safe-refactoring"
   ],
   "workflows": [
     "api-contract-change",
@@ -1410,13 +1521,12 @@
     }
   ],
   "build_targets": [
-    "generic-zh-CN",
     "generic-en",
-    "codex-zh-CN",
-    "claude-code-zh-CN",
-    "cursor-zh-CN",
-    "qwen-zh-CN",
-    "kimi-zh-CN"
+    "codex-en",
+    "claude-code-en",
+    "cursor-en",
+    "qwen-en",
+    "kimi-en"
   ],
   "chatgpt_zips": [
     "pt-content-consistency-check.zip",
@@ -1433,29 +1543,47 @@
     "rd-configuration-audit.zip",
     "rd-database-migration-review.zip",
     "rd-dead-code-verification.zip",
+    "rd-debug-and-fix.zip",
     "rd-decision-prototype.zip",
     "rd-dependency-upgrade-analysis.zip",
     "rd-documentation-sync.zip",
     "rd-feature-implementation.zip",
     "rd-multi-agent-workflow.zip",
     "rd-performance-regression-analysis.zip",
+    "rd-pr-preparation.zip",
     "rd-project-health-check.zip",
     "rd-release-readiness-check.zip",
     "rd-repo-doctor-router.zip",
     "rd-repo-onboarding.zip",
     "rd-requirements-clarification.zip",
+    "rd-review-and-harden.zip",
     "rd-safe-change-plan.zip",
     "rd-safe-code-review.zip",
     "rd-safe-fix-implementation.zip",
+    "rd-safe-refactoring.zip",
     "rd-safe-test-implementation.zip",
+    "rd-scan-and-fix.zip",
     "rd-security-focused-review.zip",
     "rd-session-handoff.zip",
     "rd-test-gap-analysis.zip",
     "sm-skill-authoring.zip",
     "sm-skill-quality-audit.zip"
   ],
-  "activation_contract_count": 281,
+  "activation_contract_count": 329,
   "activation_contracts": [
+    "spoken-bug-root-cause-analysis-positive",
+    "spoken-debug-and-fix-positive",
+    "spoken-ci-failure-diagnosis-positive",
+    "spoken-safe-code-review-positive",
+    "spoken-review-and-harden-positive",
+    "spoken-pr-preparation-positive",
+    "spoken-scan-and-fix-positive",
+    "spoken-safe-refactoring-positive",
+    "spoken-repo-onboarding-positive",
+    "spoken-repo-onboarding-negative",
+    "spoken-debug-and-fix-negative",
+    "spoken-review-and-harden-adjacent",
+    "spoken-safe-fix-implementation-positive",
     "rdr-zh-positive",
     "rdr-en-positive",
     "rdr-adjacent",
@@ -1736,6 +1864,41 @@
     "ma-zh-blocking",
     "ma-en-single",
     "ma-en-implicit-slices",
-    "ma-zh-implicit-slices"
+    "ma-zh-implicit-slices",
+    "scan-and-fix-positive-en",
+    "scan-and-fix-positive-zh-CN",
+    "scan-and-fix-adjacent-en",
+    "scan-and-fix-negative-en",
+    "scan-and-fix-assumption-zh-CN",
+    "scan-and-fix-blocking-en",
+    "debug-and-fix-positive-en",
+    "debug-and-fix-positive-zh-CN",
+    "debug-and-fix-adjacent-en",
+    "debug-and-fix-negative-en",
+    "debug-and-fix-assumption-zh-CN",
+    "debug-and-fix-blocking-en",
+    "review-and-harden-positive-en",
+    "review-and-harden-positive-zh-CN",
+    "review-and-harden-adjacent-en",
+    "review-and-harden-negative-en",
+    "review-and-harden-assumption-zh-CN",
+    "review-and-harden-blocking-en",
+    "scan-and-fix-adjacent-zh-CN",
+    "debug-and-fix-adjacent-zh-CN",
+    "review-and-harden-adjacent-zh-CN",
+    "pr-preparation-positive-en",
+    "pr-preparation-positive-zh-CN",
+    "pr-preparation-adjacent-en",
+    "pr-preparation-negative-en",
+    "pr-preparation-assumption-zh-CN",
+    "pr-preparation-blocking-en",
+    "safe-refactoring-positive-en",
+    "safe-refactoring-positive-zh-CN",
+    "safe-refactoring-adjacent-en",
+    "safe-refactoring-negative-en",
+    "safe-refactoring-assumption-zh-CN",
+    "safe-refactoring-blocking-en",
+    "pr-preparation-adjacent-zh-CN",
+    "safe-refactoring-adjacent-zh-CN"
   ]
 }

@@ -8,10 +8,16 @@ status: beta
 default_locale: en
 supported_locales: [en]
 description:
-  en: "Use when the user asks to scan an existing repository and fix a confirmed issue in one workflow. Do NOT use when the user requests a read-only health report, a known one-file fix without a scan, or a new feature."
+  en: "Use when asked to scan a repository, select a confirmed problem and fix it within scope. Do NOT use for a read-only health report or an already identified bug."
 summary:
   zh-CN: 扫描仓库问题并验证一个范围受限的隔离修复
+interface:
+  short_description: "Scan a repository and verify one scoped, isolated repair."
+  default_prompt: "Use $scan-and-fix to scan this repository and verify an approved repair."
 triggers:
+  zh-CN:
+    - 整个项目扫一遍，有问题顺手修一下
+    - 帮我查查仓库里的问题再修一个
   en:
     - Scan this existing repository, pick the confirmed issue I authorize, and fix and verify it in isolation.
     - Audit this repo for high-risk bugs and repair one approved issue with a verification receipt.

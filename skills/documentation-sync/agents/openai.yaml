@@ -1,6 +1,6 @@
 interface:
   display_name: "Documentation Sync"
-  short_description: "Documentation Sync"
-  default_prompt: "Use $documentation-sync for this task."
+  short_description: "Sync affected documentation with confirmed behavior."
+  default_prompt: "Use $documentation-sync. Update only the documentation affected by this confirmed change."
 policy:
   allow_implicit_invocation: true

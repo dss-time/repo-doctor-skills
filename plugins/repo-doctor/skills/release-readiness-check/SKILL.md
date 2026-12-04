@@ -1,6 +1,6 @@
 ---
 name: release-readiness-check
-description: "Explicit-invocation, evidence-backed, read-only release gate for a specific candidate version, returning GO, GO WITH CONDITIONS, or NO-GO after full release checks. Do not trigger for ordinary validation or project health, and never execute release, commit, tag, push, or version changes. Use when one concrete release candidate needs a read-only readiness decision. Do NOT use when the user requests publishing, deployment, or implementation. 中文触发：用只读证据检查候选版本是否具备发布条件"
+description: "Use only when explicitly asked for a go/no-go decision on a specific release candidate. Do NOT use for publishing the release, preparing a PR or general repository health checks. 中文触发：用只读证据检查候选版本是否具备发布条件；帮我把关这个版本能不能发；这个候选版还缺啥才能发布"
 ---
 
 ## Permissions

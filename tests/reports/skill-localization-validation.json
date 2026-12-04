@@ -1,0 +1,376 @@
+{
+  "generated_at": "2026-12-04T06:14:05.132Z",
+  "project_version": "0.13.0",
+  "scope": "English Skill source and activation fixtures in English and Chinese. Generated translations are tested at the installer boundary.",
+  "summary": {
+    "active_skills": 39,
+    "files_complete": 39,
+    "metadata_complete": 39,
+    "activation_coverage": 39,
+    "passed": 39
+  },
+  "skills": [
+    {
+      "skill": "repo-doctor-router",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "repo-onboarding",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "requirements-clarification",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "safe-change-plan",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "decision-prototype",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "bug-root-cause-analysis",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "project-health-check",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "safe-code-review",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "change-impact-analysis",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "test-gap-analysis",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "safe-test-implementation",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "ci-failure-diagnosis",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "documentation-sync",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "release-readiness-check",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "dependency-upgrade-analysis",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "api-contract-review",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "database-migration-review",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "dead-code-verification",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "security-focused-review",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "performance-regression-analysis",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "architecture-deepening-analysis",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "architecture-decision-record",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "configuration-audit",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "session-handoff",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "safe-fix-implementation",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "feature-implementation",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "multi-agent-workflow",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "scan-and-fix",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "debug-and-fix",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "review-and-harden",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "pr-preparation",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "safe-refactoring",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "skill-authoring",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "skill-quality-audit",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "report-writer",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "research-brief",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "meeting-notes-to-actions",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "presentation-outline",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    },
+    {
+      "skill": "content-consistency-check",
+      "files_complete": true,
+      "metadata_complete": true,
+      "activation_coverage": true,
+      "broken_links": [],
+      "issues": []
+    }
+  ],
+  "documentation": [
+    {
+      "en": "README.md",
+      "zh-CN": "README.zh-CN.md",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "en": "docs/QUICK_START.md",
+      "zh-CN": "docs/QUICK_START.zh-CN.md",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "en": "docs/USER_MANUAL.md",
+      "zh-CN": "docs/USER_MANUAL.zh-CN.md",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "en": "docs/SKILL_CATALOG.md",
+      "zh-CN": "docs/SKILL_CATALOG.zh-CN.md",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "en": "docs/WORKFLOW_COOKBOOK.md",
+      "zh-CN": "docs/WORKFLOW_COOKBOOK.zh-CN.md",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "en": "docs/guides/quick-skill-entrypoints.md",
+      "zh-CN": "docs/guides/quick-skill-entrypoints.zh-CN.md",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "en": "docs/MAINTAINER_CHECKLIST.md",
+      "zh-CN": "docs/MAINTAINER_CHECKLIST.zh-CN.md",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "en": "docs/LEGACY_CODEX_PLUGIN.md",
+      "zh-CN": "docs/LEGACY_CODEX_PLUGIN.zh-CN.md",
+      "passed": true,
+      "issues": []
+    }
+  ]
+}

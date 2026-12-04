@@ -1,6 +1,6 @@
 ---
 name: safe-fix-implementation
-description: "Implement one small, safe, verified production fix after a clear diagnosis or for an exact, low-risk edit with an explicit target and desired result. Use feature-implementation for settled multi-slice feature delivery, safe-test-implementation for test-only changes and documentation-sync for documentation-only changes. Use when one confirmed local fix has a clear scope and is authorized. Do NOT use when a root cause is unknown, the user requests a new feature, or multiple stages need orchestration. 中文触发：只实施一个小而安全、可验证的代码修复"
+description: "Use when asked to apply and verify one authorized local fix with a known cause or an exact low-risk edit. Do NOT use when diagnosis is still needed or the request adds a feature. 中文触发：只实施一个小而安全、可验证的代码修复；原因找到了，把这行修一下；这个条件写反了，帮我改正"
 ---
 
 ## Permissions

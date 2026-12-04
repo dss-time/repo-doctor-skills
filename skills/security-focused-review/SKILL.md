@@ -1,6 +1,6 @@
 ---
 name: security-focused-review
-description: "Explicit-invocation scoped security review that establishes assets, trust boundaries, attacker prerequisites, and evidence-backed findings across the named security surface. Do not trigger for general code review, run attacks, access production, reveal credentials, or implement fixes. 中文触发：基于证据审查指定范围的安全风险"
+description: "Use only when explicitly asked to review a named change or component for security risks across a trust boundary. Do NOT use for general diff review or implementing fixes. 中文触发：基于证据审查指定范围的安全风险；专门看下这个登录接口的安全问题；帮我审下这里的权限边界"
 ---
 
 ## Permissions

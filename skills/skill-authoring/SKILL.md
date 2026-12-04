@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: "Engineer one new or updated AI Skill in this Skills repository from concrete use cases through canonical source, minimal resources, English metadata, UI integration, activation contracts, validation, and cross-platform build inspection. Use when a maintainer explicitly wants a reusable Skill artifact, not for a one-off prompt, using an existing business Skill, empty plugin scaffolding, ordinary code changes, or silently creating multiple Skills. 中文触发：按仓库约定设计和编写高质量 Skill"
+description: "Use when asked to create or update a reusable AI Skill from concrete use cases. Do NOT use for a one-off prompt, ordinary application code or running an existing Skill. 中文触发：按仓库约定设计和编写高质量 Skill；把这套做法写成技能；帮我做个能反复用的 Skill"
 ---
 
 ## Permissions

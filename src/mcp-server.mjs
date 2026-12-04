@@ -8,11 +8,10 @@ import { targetFromAgent } from "./install.mjs";
 import { inspectInstallations } from "./installation-state.mjs";
 import { lintSkills } from "./skill-lint.mjs";
 import { buildVerificationReceipt, renderVerificationReceipt } from "./verification-receipt.mjs";
-import { workspaceRuntime } from "./workspace-runtime.mjs";
+import { bundledSkillsRoot, workspaceRuntime } from "./workspace-runtime.mjs";
 
 const require = createRequire(import.meta.url);
 const { version } = require("../package.json");
-const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const protocolVersion = "2024-11-05";
 const maxMessageBytes = 1024 * 1024;
 
@@ -149,14 +148,16 @@ async function callTool(name, rawArgs, { cwd = process.cwd(), home = homedir(), 
       : [
           path.join(baseCwd, ".agents", "skills"),
           path.join(baseCwd, ".codex", "skills"),
+          path.join(baseCwd, ".claude", "skills"),
           targetFromAgent("shared", env, home),
           targetFromAgent("codex", env, home),
+          targetFromAgent("claude", env, home),
         ].filter(Boolean);
     const unique = [...new Set(targets.map(item => path.resolve(baseCwd, item)))];
     const report = inspectInstallations({
       targets: unique.map((directory, index) => ({ label: `target-${index + 1}`, path: directory })),
       activeSlugs: [...runtime.inventory.keys()],
-      sourceRoot: path.join(packageRoot, "package-assets", "skills"),
+      sourceRoot: bundledSkillsRoot(),
     });
     return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }], structuredContent: report, isError: false };
   }

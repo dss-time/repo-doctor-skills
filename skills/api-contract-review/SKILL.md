@@ -1,6 +1,6 @@
 ---
 name: api-contract-review
-description: "Review a specific REST, GraphQL, RPC, event, SDK, or internal-module contract across server, client, schema, documentation, and tests, classifying breaking, non-breaking, and behavioral changes. Use for API contract compatibility; do not perform a general code review, generic impact analysis, or modify the interface. 中文触发：审查 API 契约兼容性与版本化风险"
+description: "Use when an API, event or SDK change needs review for compatibility between producers and consumers. Do NOT use for broad PR review or implementing an interface change. 中文触发：审查 API 契约兼容性与版本化风险；这个接口改了老客户端还能用吗；帮我对下接口出参"
 ---
 
 ## Permissions

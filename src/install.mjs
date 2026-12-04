@@ -41,12 +41,12 @@ function option(args, name) {
 
 export function installerUsage(command = "repo-doctor-skills install") {
   return [
-    `Usage: ${command} [--preset recommended|full | --skill SLUG] [--language en|zh-CN] [--agent codex|shared] [--target-dir PATH] [--prune] [--force]`,
+    `Usage: ${command} [--preset recommended|full | --skill SLUG] [--language en|zh-CN] [--agent codex|claude|shared] [--target-dir PATH] [--prune] [--force]`,
     "",
     "Defaults to the Recommended preset. Use --target-dir for an explicit isolated destination.",
     "Default installation already includes English rules with Chinese trigger summaries and reply-in-user-language instructions.",
     "--language zh-CN installs identical files offline and only switches installer messages and installation metadata.",
-    "The installer is offline and never calls a translation service. Maintainers may run tools/translate-skills.mjs separately when preparing localized artifacts.",
+    "The installer works completely offline and never calls an external translation service.",
     "--prune removes retired or renamed legacy Repo Doctor Skills in the target without touching unrelated third-party Skills.",
     "Reinstalling replaces selected same-name Skills, including local edits. Identical content is skipped.",
     "--force is accepted for compatibility. Replacement is already the default.",
@@ -56,7 +56,7 @@ export function installerUsage(command = "repo-doctor-skills install") {
 
 export function uninstallerUsage(command = "repo-doctor-skills uninstall") {
   return [
-    `Usage: ${command} (--skill SLUG | --all) [--agent codex|shared] [--target-dir PATH]`,
+    `Usage: ${command} (--skill SLUG | --all) [--agent codex|claude|shared] [--target-dir PATH]`,
     "",
     "Removes one Repo Doctor Skill (--skill) or all Repo Doctor Skills (--all) from the target directory.",
     "Unrelated third-party Skills and symlinks are never removed.",
@@ -110,6 +110,7 @@ function sameTree(left, right) {
 
 export function targetFromAgent(agent, env, home) {
   if (agent === "codex") return path.join(path.resolve(env.CODEX_HOME || path.join(home, ".codex")), "skills");
+  if (agent === "claude") return path.join(path.resolve(env.CLAUDE_CONFIG_DIR || path.join(home, ".claude")), "skills");
   if (agent === "shared") return path.join(path.resolve(env.AGENTS_HOME || path.join(home, ".agents")), "skills");
   return null;
 }

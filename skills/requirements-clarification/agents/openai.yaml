@@ -1,6 +1,6 @@
 interface:
   display_name: "Requirements Clarification and Specification"
-  short_description: "Requirements Clarification and Specification"
-  default_prompt: "Use $requirements-clarification for this task."
+  short_description: "Resolve requirements or turn settled decisions into a testable spec."
+  default_prompt: "Use $requirements-clarification. Choose clarification or specification based on what has already been decided."
 policy:
   allow_implicit_invocation: true

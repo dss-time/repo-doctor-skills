@@ -1,6 +1,6 @@
 interface:
   display_name: "Repo Doctor Router"
-  short_description: "Repo Doctor Router"
-  default_prompt: "Use $repo-doctor-router for this task."
+  short_description: "Recommend a Repo Doctor Skill or registered workflow."
+  default_prompt: "Use $repo-doctor-router. Recommend the next Skill or registered workflow without executing it."
 policy:
   allow_implicit_invocation: false

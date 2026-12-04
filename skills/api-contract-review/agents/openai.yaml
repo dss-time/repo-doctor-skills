@@ -1,6 +1,6 @@
 interface:
   display_name: "API Contract Review"
-  short_description: "API Contract Review"
-  default_prompt: "Use $api-contract-review for this task."
+  short_description: "Review API contracts and assess compatibility across callers."
+  default_prompt: "Use $api-contract-review. Review compatibility and versioning risks in this API change without editing the API."
 policy:
   allow_implicit_invocation: true

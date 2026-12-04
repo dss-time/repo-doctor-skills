@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Explicit-invocation review of one concrete database schema or data migration for reversibility, data safety, locking, backfill, replication, compatibility, rollout, validation, and rollback. Never execute migrations, connect to production, or modify migration files."
+  en: "Use only when explicitly asked to review a proposed schema or data migration for locking, compatibility and rollback. Do NOT use to run the migration or diagnose unrelated queries."
 summary:
   zh-CN: 审查数据库迁移的安全性、可逆性与发布顺序
+interface:
+  short_description: "Review migration safety, reversibility, and rollout order."
+  default_prompt: "Use $database-migration-review. Review this migration and its rollout plan without running it."
 triggers:
+  zh-CN:
+    - 帮我审下这段迁移会不会锁表
+    - 这次改表能安全回滚吗
   en: [review this database migration, assess zero downtime migration risk, database migration review]
 tool_requirements:
   filesystem: read

@@ -1,6 +1,6 @@
 interface:
   display_name: "Dependency Upgrade Analysis"
-  short_description: "Dependency Upgrade Analysis"
-  default_prompt: "Use $dependency-upgrade-analysis for this task."
+  short_description: "Assess breaking changes, compatibility, and rollback options."
+  default_prompt: "Use $dependency-upgrade-analysis. Analyze this dependency upgrade, including validation and rollback, without changing dependencies."
 policy:
   allow_implicit_invocation: false

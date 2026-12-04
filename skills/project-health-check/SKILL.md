@@ -1,6 +1,6 @@
 ---
 name: project-health-check
-description: "Explicit-invocation broad repository diagnosis across architecture, correctness, security, performance, dependencies, tests, and general release risk. Do not trigger for a bounded file, error, diff, or simple request. Use a specialized review for one dependency upgrade, API contract, migration, dead-code candidate, security surface, performance regression, configuration scope, or release candidate. Use when a user requests a read-only, repository-wide health assessment. Do NOT use when the user requests a repair or a specific bug diagnosis. 中文触发：评估项目的架构、质量、安全、测试和发布风险"
+description: "Use only when explicitly asked for a read-only health assessment of the whole repository. Do NOT use for one bug, one diff or a request to repair findings. 中文触发：评估项目的架构、质量、安全、测试和发布风险；给整个仓库做个体检；整体扫一遍，只列问题"
 ---
 
 ## Permissions

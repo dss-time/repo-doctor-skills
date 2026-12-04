@@ -114,8 +114,8 @@ try {
   const externalSkill = path.join(tempRoot, "external-skill");
   mkdirSync(externalSkill);
   writeFileSync(path.join(externalSkill, "SKILL.md"),
-    "---\nname: external-skill\ndescription: >-\n  Summarize supplied meeting notes\n  into decisions and questions.\n---\nReturn a concise summary.\n");
-  const lint = runNpx(tarball, ["skills", "lint", externalSkill, "--json"]);
+    "---\nname: external-skill\ndescription: >-\n  Use when supplied meeting notes need a summary of decisions and open questions.\n  Do not use for planning a meeting without notes.\n---\nReturn a concise summary.\n");
+  const lint = runNpx(tarball, ["skills", "lint", externalSkill, "--strict", "--json"]);
   assert.equal(lint.status, 0, lint.stderr || lint.stdout);
   assert.deepEqual(JSON.parse(lint.stdout).summary, { files: 1, errors: 0, warnings: 0 });
 
@@ -160,7 +160,7 @@ try {
   assert.equal(installedCount(fullTarget), expectedFullCount);
   assert.match(full.stdout, new RegExp(`Installed: ${expectedFullCount} Skills`));
   assert.match(full.stdout, /Preset: Full/);
-  const installedState = runState(["installations", "check", "--target-dir", fullTarget]);
+  const installedState = runState(["installations", "check", "--target-dir", fullTarget, "--json"]);
   assert.equal(installedState.targets[0].ledger_status, "valid");
   assert.equal(installedState.targets[0].records.length, expectedFullCount);
 

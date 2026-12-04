@@ -1,6 +1,6 @@
 ---
 name: report-writer
-description: "Draft or revise a structured report from user-provided goals, audience, evidence, and format, separating facts, quotations, inferences, recommendations, and unknowns. Use when the deliverable is a report; use research-brief when the main task is gathering and synthesizing evidence, and do not invent missing facts or claim DOCX/PDF generation without available tools and explicit authorization. 中文触发：撰写结构清晰、证据边界明确的报告"
+description: "Use when supplied notes or evidence need to become a structured report for a specific audience. Do NOT use when the main task is finding sources or outlining slides. 中文触发：撰写结构清晰、证据边界明确的报告；把这些材料整理成报告；拿这份数据写个周报"
 ---
 
 ## Permissions

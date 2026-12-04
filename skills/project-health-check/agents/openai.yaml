@@ -1,6 +1,6 @@
 interface:
   display_name: "Project Health Check"
-  short_description: "Project Health Check"
-  default_prompt: "Use $project-health-check for this task."
+  short_description: "Assess repository health across engineering and release risks."
+  default_prompt: "Use $project-health-check. Assess this repository and report findings with priorities."
 policy:
   allow_implicit_invocation: false

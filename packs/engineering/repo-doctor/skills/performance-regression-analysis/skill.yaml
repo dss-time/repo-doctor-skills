@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Explicit-invocation analysis of one measured performance regression against a defined baseline and workload using profiles, benchmarks, traces, logs, or reproducible experiments. Do not trigger for ordinary slowness guesses, replace general code review, or optimize code."
+  en: "Use only when explicitly asked to investigate a measured slowdown against a known workload or baseline. Do NOT use for speculative tuning or implementing optimizations."
 summary:
   zh-CN: 基于测量证据定位性能回归并设计验证实验
+interface:
+  short_description: "Diagnose a performance regression using measurements."
+  default_prompt: "Use $performance-regression-analysis. Analyze this performance regression and propose a validation experiment."
 triggers:
+  zh-CN:
+    - 同样的请求现在慢了一倍，帮我查查
+    - 升级后基准掉了，慢在哪
   en: [analyze this performance regression, compare this benchmark to baseline, performance regression analysis]
 tool_requirements:
   filesystem: read

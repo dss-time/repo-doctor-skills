@@ -77,7 +77,8 @@ export function executionContract(execution, { hasExecutionModes = true } = {}) 
 export function localizedDescription(metadata) {
   const english = metadata.description?.en ?? "";
   const chinese = metadata.summary?.["zh-CN"];
-  return chinese ? `${english} 中文触发：${chinese}` : english;
+  const hints = [chinese, ...(metadata.triggers?.["zh-CN"] ?? [])].filter(Boolean);
+  return hints.length ? `${english} 中文触发：${hints.join("；")}` : english;
 }
 
 // Ship only referenced Pack resources; each installed Skill remains self-contained.
@@ -159,7 +160,7 @@ export function discoverPackRoots(directory, roots = []) {
   return roots;
 }
 
-export function syncPackPlugin({ packRoot, pluginRoot, skills, interfaces, prune = false, rebuild = false, log = true }) {
+export function syncPackPlugin({ packRoot, pluginRoot, skills = undefined, interfaces = undefined, prune = false, rebuild = false, log = true }) {
   mkdirSync(pluginRoot, { recursive: true });
   const packMetadata = parseYamlSubset(readFileSync(path.join(packRoot, "pack.yaml"), "utf8"));
   const pluginManifestPath = path.join(pluginRoot, ".codex-plugin", "plugin.json");
@@ -178,14 +179,21 @@ export function syncPackPlugin({ packRoot, pluginRoot, skills, interfaces, prune
   const orderedSkills = skills ?? discoverActivePackSkills(packRoot);
   const expected = new Set(orderedSkills);
   const plans = orderedSkills.map((slug) => {
-    if (!interfaces[slug]) throw new Error(`Missing plugin interface metadata for ${slug}`);
     const source = path.join(packSkills, slug);
     const metadata = readSkillMetadata(source);
+    const resolvedInterface = interfaces?.[slug] ?? (metadata.interface
+      ? {
+          displayName: metadata.interface.display_name,
+          shortDescription: metadata.interface.short_description,
+          defaultPrompt: metadata.interface.default_prompt,
+        }
+      : null);
+    if (!resolvedInterface) throw new Error(`Missing plugin interface metadata for ${slug}`);
     const normalizeReferences = (content) => content.replaceAll("../../references/", "references/").replaceAll("../../workflows.yaml", "references/workflows.yaml");
     return {
       slug,
       source,
-      interface: interfaces[slug],
+      interface: resolvedInterface,
       execution: metadata.execution,
       permissions: metadata.permissions,
       allowImplicitInvocation: metadata.execution?.allow_implicit_invocation,

@@ -1,6 +1,6 @@
 ---
 name: review-and-harden
-description: "Use when the user asks to review a concrete diff or security boundary and fix verified findings with a PR receipt. Do NOT use when the user asks for read-only review, deployment, speculative hardening, or an unbounded rewrite. 中文触发：审查差异、修复确认问题并生成验证证明"
+description: "Use when asked to review a concrete diff or security boundary and repair confirmed findings. Do NOT use for a read-only PR review or for drafting a PR description. 中文触发：审查差异、修复确认问题并生成验证证明；看下 PR，有问题就修；审下这次改动，把确认的问题改掉"
 ---
 
 ## Permissions

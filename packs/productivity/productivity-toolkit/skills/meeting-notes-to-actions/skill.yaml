@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Convert supplied meeting notes or transcripts into a summary, decisions, action items, owners, due dates, dependencies, and open questions while distinguishing discussion, proposals, decisions, and commitments. Use when the source is meeting material; do not invent owners, dates, decisions, or task-system updates, and mark missing fields TBD."
+  en: "Use when meeting notes or a transcript need decisions, owners, deadlines and open actions extracted. Do NOT use for a project plan without meeting material."
 summary:
   zh-CN: 把会议记录整理为可执行的行动项
+interface:
+  short_description: "Extract decisions, actions, owners, and due dates."
+  default_prompt: "Use $meeting-notes-to-actions. Extract decisions and actions. Mark unassigned owners and dates TBD."
 triggers:
+  zh-CN:
+    - 从会议记录里捞一下待办
+    - 刚才开会定了啥，谁来做
   en:
     - turn these meeting notes into actions
     - extract decisions and owners from this transcript

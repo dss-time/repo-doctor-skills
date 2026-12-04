@@ -1,6 +1,6 @@
 ---
 name: configuration-audit
-description: "Explicit-invocation audit of configuration sources, precedence, overrides, defaults, validation, drift, dangerous settings, undocumented variables, and credential-commit risk using repository evidence. Do not trigger for one settled config edit, read sensitive values, connect to external environments, or modify configuration. 中文触发：审计配置来源、优先级、漂移和危险默认值"
+description: "Use only when explicitly asked to audit configuration sources, overrides, defaults or drift. Do NOT use for applying a known setting change or reviewing application logic. 中文触发：审计配置来源、优先级、漂移和危险默认值；帮我查下到底哪份配置生效；这几套环境配置是不是跑偏了"
 ---
 
 ## Permissions

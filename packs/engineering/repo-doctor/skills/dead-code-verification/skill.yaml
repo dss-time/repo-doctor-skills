@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Verify whether a specific symbol, file, route, configuration path, or feature is safely removable by checking static and dynamic usage, registries, build entries, templates, plugins, scripts, and external contracts. Use for evidence of unused code; do not perform general impact analysis, assume absence from text search proves safety, or delete code."
+  en: "Use when deciding whether a specific symbol, route, file or feature still has callers and is safe to remove. Do NOT use to delete it or conduct a repository-wide cleanup."
 summary:
   zh-CN: 用静态和运行时证据确认代码是否可安全删除
+interface:
+  short_description: "Verify whether code is unused using static and runtime evidence."
+  default_prompt: "Use $dead-code-verification. Check whether this code can be removed safely without deleting it."
 triggers:
+  zh-CN:
+    - 这段代码还有人用吗
+    - 这个文件真能删吗
   en: [verify whether this code is dead, prove this file is unused, dead code verification]
 tool_requirements:
   filesystem: read

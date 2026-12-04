@@ -1,6 +1,6 @@
 ---
 name: pr-preparation
-description: "Prepare a branch or diff for pull request submission by auditing branch hygiene, summarizing scope and Change Guard or verification receipt evidence, and drafting a structured PR description with risk and rollback notes. Use when packaging completed work into a PR without editing code, committing, pushing, or creating the PR; use safe-code-review for deep diff review, review-and-harden to fix findings, and release-readiness-check for release gating. 中文触发：汇总变更证据、自检分支卫生并生成结构化 PR 描述"
+description: "Use when completed branch changes need a PR description summarizing scope, verification, risks and rollback. Do NOT use for reviewing code, fixing findings or creating the remote PR. 中文触发：汇总变更证据、自检分支卫生并生成结构化 PR 描述；帮我写个 PR 描述；这分支要提 PR 了，整理下改了啥"
 ---
 
 ## Permissions

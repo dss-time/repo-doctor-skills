@@ -1,6 +1,6 @@
 interface:
   display_name: "Repo Onboarding"
-  short_description: "Repo Onboarding"
-  default_prompt: "Use $repo-onboarding for this task."
+  short_description: "Map an unfamiliar repository, its entry points, and commands."
+  default_prompt: "Use $repo-onboarding. Help me understand this repository, its entry points, and how to run it."
 policy:
   allow_implicit_invocation: true

@@ -1,6 +1,6 @@
 ---
 name: research-brief
-description: "Define and answer a bounded research question with a source plan, evidence ledger, cross-checking, conclusions, unknowns, and next steps. Use when gathering or synthesizing evidence is the primary task; use report-writer when supplied material only needs a polished report, and never claim current research without accessible sources or network capability. 中文触发：定义并完成范围明确的研究简报"
+description: "Use when a bounded research question needs sources, cross-checks and a brief with remaining uncertainties. Do NOT use when supplied material only needs rewriting as a report. 中文触发：定义并完成范围明确的研究简报；帮我查清这个问题再汇总；找点依据，整理成一份调研简报"
 ---
 
 ## Permissions

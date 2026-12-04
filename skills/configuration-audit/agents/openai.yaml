@@ -1,6 +1,6 @@
 interface:
   display_name: "Configuration Audit"
-  short_description: "Configuration Audit"
-  default_prompt: "Use $configuration-audit for this task."
+  short_description: "Audit configuration sources, precedence, and drift."
+  default_prompt: "Use $configuration-audit. Audit configuration without changing it or exposing credential values."
 policy:
   allow_implicit_invocation: false

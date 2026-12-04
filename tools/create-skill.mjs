@@ -108,7 +108,10 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: Describe what this public-safe skill does.
+  en: Describe what this public-safe skill does, when to use it, and when NOT to use it.
+interface:
+  short_description: "Summarize what ${title} does in one short sentence."
+  default_prompt: "Use $${name} for this scoped task."
 triggers:
   en:
     - ${name}

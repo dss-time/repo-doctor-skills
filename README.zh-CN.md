@@ -37,6 +37,25 @@ npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
 
 完整守护流程遵循 **扫描 → 范围审批 → 隔离修复 → 独立验证**，保持原工作树只读；若原生宿主支持子 Agent，可对不相交模块并行隔离工作树，不支持子 Agent 的宿主自动按阶段串行执行。详见 [工作流安全机制](packs/engineering/repo-doctor/references/guarded-workflow.en.md)。
 
+## 常见需求怎么说（无需背 Skill 名称）
+
+日常直接用大白话描述需求即可自动匹配；需要精确指定时再加 `$skill-name`：
+
+| 我想做什么 | 直接这么说就行 | 对应 Skill |
+| --- | --- | --- |
+| 报错/测试挂了，查完顺手修好并验证 | “这个测试挂了，帮我查明原因修一下并跑最小回归” | `debug-and-fix` |
+| 先查清本地报错原因（暂不改代码） | “点保存就报错，先帮我看看为啥，不要改文件” | `bug-root-cause-analysis` |
+| CI 流水线红了想找真正报错 | “本地跑得好好的，CI 挂了，帮我看首个真实错误” | `ci-failure-diagnosis` |
+| 看看当前改动 / PR 有没有坑（只读） | “帮我看看这波改动有没有问题，先别改代码” | `safe-code-review` |
+| 审查 Diff 并把确认的安全/逻辑问题修好 | “审下这个 Diff，有实锤的问题直接修掉并给验证摘要” | `review-and-harden` |
+| 动手改之前先看会影响哪些地方 | “我把这个方法改名会影响谁，需要补哪些验证？” | `change-impact-analysis` |
+| 原因已经清楚，只想做一处小修复 | “把 `src/parser.ts` 里的空值判断补上并跑单测” | `safe-fix-implementation` |
+| 刚接手陌生仓库，先摸清结构和命令 | “刚接手这个项目，帮我梳理下入口、目录和怎么跑测试” | `repo-onboarding` |
+| 提 PR 前自检分支并写好 PR 描述 | “帮我检查下分支卫生，顺便写一份结构化 PR 描述” | `pr-preparation` |
+| 拿不准该用哪个 Skill | “`$repo-doctor-router` 这个任务该选哪个 Skill？” | `repo-doctor-router` |
+
+更多场景与全部 39 个 Skill（含 `--preset full` 的专项审查与办公工具）见 [问题 → Skill](docs/guides/problem-to-skill.zh-CN.md) 与 [完整 Skill 目录](docs/SKILL_CATALOG.zh-CN.md)。
+
 ## 宿主 Hook、Change Guard 与验证证明
 
 在候选工作树第一次写代码前运行（支持 `--host codex`、`--host claude`、`--host cursor`）：

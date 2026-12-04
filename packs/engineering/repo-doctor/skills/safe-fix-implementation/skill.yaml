@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Implement one small, safe, verified production fix after a clear diagnosis or for an exact, low-risk edit with an explicit target and desired result. Use feature-implementation for settled multi-slice feature delivery, safe-test-implementation for test-only changes and documentation-sync for documentation-only changes. Use when one confirmed local fix has a clear scope and is authorized. Do NOT use when a root cause is unknown, the user requests a new feature, or multiple stages need orchestration."
+  en: "Use when asked to apply and verify one authorized local fix with a known cause or an exact low-risk edit. Do NOT use when diagnosis is still needed or the request adds a feature."
 summary:
   zh-CN: 只实施一个小而安全、可验证的代码修复
+interface:
+  short_description: "Implement and verify one scoped production fix."
+  default_prompt: "Use $safe-fix-implementation. Implement and verify one fix for the confirmed issue."
 triggers:
+  zh-CN:
+    - 原因找到了，把这行修一下
+    - 这个条件写反了，帮我改正
   en:
     - fix the highest priority issue
     - implement the smallest safe fix

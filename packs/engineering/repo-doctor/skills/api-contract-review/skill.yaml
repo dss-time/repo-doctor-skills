@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Review a specific REST, GraphQL, RPC, event, SDK, or internal-module contract across server, client, schema, documentation, and tests, classifying breaking, non-breaking, and behavioral changes. Use for API contract compatibility; do not perform a general code review, generic impact analysis, or modify the interface."
+  en: "Use when an API, event or SDK change needs review for compatibility between producers and consumers. Do NOT use for broad PR review or implementing an interface change."
 summary:
   zh-CN: 审查 API 契约兼容性与版本化风险
+interface:
+  short_description: "Review API contracts and assess compatibility across callers."
+  default_prompt: "Use $api-contract-review. Review compatibility and versioning risks in this API change without editing the API."
 triggers:
+  zh-CN:
+    - 这个接口改了老客户端还能用吗
+    - 帮我对下接口出参
   en:
     - review this API contract change
     - check client server schema compatibility

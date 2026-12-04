@@ -1,6 +1,6 @@
 ---
 name: scan-and-fix
-description: "Use when the user asks to scan an existing repository and fix a confirmed issue in one workflow. Do NOT use when the user requests a read-only health report, a known one-file fix without a scan, or a new feature. 中文触发：扫描仓库问题并验证一个范围受限的隔离修复"
+description: "Use when asked to scan a repository, select a confirmed problem and fix it within scope. Do NOT use for a read-only health report or an already identified bug. 中文触发：扫描仓库问题并验证一个范围受限的隔离修复；整个项目扫一遍，有问题顺手修一下；帮我查查仓库里的问题再修一个"
 ---
 
 ## Permissions

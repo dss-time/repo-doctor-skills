@@ -1,6 +1,6 @@
 interface:
   display_name: "Feature Implementation"
-  short_description: "Feature Implementation"
-  default_prompt: "Use $feature-implementation for this task."
+  short_description: "Deliver and verify approved feature slices."
+  default_prompt: "Use $feature-implementation. Implement the approved feature in verifiable slices within the agreed scope."
 policy:
   allow_implicit_invocation: true

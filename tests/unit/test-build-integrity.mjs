@@ -201,6 +201,11 @@ try {
       expect(content.includes("中文触发："), `${target} output should include localized Chinese trigger summary`);
     }
   }
+  const claudeBuild = spawnSync(process.execPath, [buildScript, "--target", "claude-code-en"], {
+    cwd: canonicalBuildRoot,
+    encoding: "utf8",
+  });
+  expect(claudeBuild.status === 0, `isolated canonical claude-code-en build should pass: ${claudeBuild.stderr}`);
   for (const slug of discoverActivePackSkills(repoDoctorPack)) {
     const yaml = readFileSync(path.join(repoDoctorPack, "skills", slug, "skill.yaml"), "utf8");
     const expectedPolicy = yaml.match(/^\s{2}allow_implicit_invocation:\s*(true|false)$/m)?.[1];
@@ -219,6 +224,23 @@ try {
       expect(
         content.includes(`allow_implicit_invocation: ${expectedPolicy}`),
         `${slug} Codex implicit policy should match canonical execution metadata`,
+      );
+    }
+    const claudeSkillPath = path.join(
+      canonicalBuildRoot,
+      "dist",
+      "claude-code-en",
+      ".claude",
+      "skills",
+      slug,
+      "SKILL.md",
+    );
+    expect(existsSync(claudeSkillPath), `${slug} Claude Code Skill should exist`);
+    if (existsSync(claudeSkillPath)) {
+      const claudeContent = readFileSync(claudeSkillPath, "utf8");
+      expect(
+        claudeContent.includes("disable-model-invocation: true") === (expectedPolicy === "false"),
+        `${slug} Claude Code disable-model-invocation should match explicit-only policy`,
       );
     }
   }

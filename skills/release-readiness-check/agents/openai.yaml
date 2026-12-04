@@ -1,6 +1,6 @@
 interface:
   display_name: "Release Readiness Check"
-  short_description: "Release Readiness Check"
-  default_prompt: "Use $release-readiness-check for this task."
+  short_description: "Assess release readiness with read-only evidence."
+  default_prompt: "Use $release-readiness-check. Assess this release candidate and report a decision without releasing it."
 policy:
   allow_implicit_invocation: false

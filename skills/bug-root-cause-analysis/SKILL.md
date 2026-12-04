@@ -1,6 +1,6 @@
 ---
 name: bug-root-cause-analysis
-description: "Diagnose a specific non-CI runtime bug by first qualifying a repeatable success/failure signal, then using minimal reproduction, boundary isolation, and falsifiable experiments to separate trigger, direct cause, and systemic root cause. Use automatically only when a concrete runtime symptom exists. Do not use for CI failures, broad review, test writing, or fix implementation; the Skill is read-only and defaults to concise output. Use when a concrete failure has a symptom or reproduction that needs diagnosis. Do NOT use when the user requests repair and verification in the same run. 中文触发：复现具体故障并定位有证据支持的根因"
+description: "Use when a local crash, error or unexpected result needs a root-cause diagnosis. Do NOT use for CI failures or when the user asks to fix and verify the bug. 中文触发：复现具体故障并定位有证据支持的根因；本地跑不起来，哪儿出错了；点保存就挂了，怎么回事；帮我看看为啥报错"
 ---
 
 ## Permissions

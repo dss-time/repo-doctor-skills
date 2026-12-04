@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Prepare a branch or diff for pull request submission by auditing branch hygiene, summarizing scope and Change Guard or verification receipt evidence, and drafting a structured PR description with risk and rollback notes. Use when packaging completed work into a PR without editing code, committing, pushing, or creating the PR; use safe-code-review for deep diff review, review-and-harden to fix findings, and release-readiness-check for release gating."
+  en: "Use when completed branch changes need a PR description summarizing scope, verification, risks and rollback. Do NOT use for reviewing code, fixing findings or creating the remote PR."
 summary:
   zh-CN: 汇总变更证据、自检分支卫生并生成结构化 PR 描述
+interface:
+  short_description: "Audit branch hygiene, summarize receipts, and draft a PR description."
+  default_prompt: "Use $pr-preparation to run a read-only pre-PR hygiene check and draft a structured PR description."
 triggers:
+  zh-CN:
+    - 帮我写个 PR 描述
+    - 这分支要提 PR 了，整理下改了啥
   en:
     - prepare this branch for a pull request
     - draft a PR description with verification evidence and rollback notes

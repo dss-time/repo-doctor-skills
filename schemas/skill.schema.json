@@ -72,6 +72,16 @@
       },
       "additionalProperties": false
     },
+    "interface": {
+      "type": "object",
+      "required": ["short_description", "default_prompt"],
+      "properties": {
+        "display_name": { "type": "string", "minLength": 1 },
+        "short_description": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "default_prompt": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
     "triggers": {
       "type": "object",
       "required": ["en"],
@@ -80,6 +90,13 @@
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1
+        },
+        "zh-CN": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 2, "maxLength": 45 },
+          "minItems": 2,
+          "maxItems": 3,
+          "uniqueItems": true
         }
       },
       "additionalProperties": false

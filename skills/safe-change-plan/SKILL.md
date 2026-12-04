@@ -1,6 +1,6 @@
 ---
 name: safe-change-plan
-description: "Plan a confirmed change, repair, or multi-behavior delivery as atomic-steps or independently verifiable vertical work-items with dependencies, safe parallelism, conflict areas, acceptance, tests, risks, and rollback. Nest necessary code steps within work items for a complete plan. Use settled requirements and sufficient impact evidence; route unknown decisions or missing specifications to requirements-clarification and unknown impact to change-impact-analysis. Return Markdown only without file writes, Shell, external tasks, or implementation. 中文触发：把已确认范围拆成可验证、可回滚的实施步骤"
+description: "Use when a confirmed change needs an implementation sequence, dependencies and rollback steps. Do NOT use when requirements are still open or the user wants the change implemented now. 中文触发：把已确认范围拆成可验证、可回滚的实施步骤；这个改动分几步做；先给我排个改代码的顺序"
 ---
 
 ## Permissions

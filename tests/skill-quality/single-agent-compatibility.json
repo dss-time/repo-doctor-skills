@@ -887,107 +887,107 @@
       },
       "packs/engineering/repo-doctor/skills/api-contract-review": {
         "file_count": 6,
-        "sha256": "2a91887fb34ceb08cec674c1dab8aacfb10fce11de27614e55c7994835b2344b"
+        "sha256": "1a2cdf5a36d8062a39946eca9818bae7c33709f4e8ba8ff472e4c8c045e09a93"
       },
       "packs/engineering/repo-doctor/skills/architecture-decision-record": {
         "file_count": 7,
-        "sha256": "ddfdd22b6174322d824927f4c00c43bbb423ecfb5fc3b51f12a0008838195235"
+        "sha256": "02a3e1d2ea3dd6428f95693f07b6fa3536f9146586fe16aec67ece1bbe81b618"
       },
       "packs/engineering/repo-doctor/skills/architecture-deepening-analysis": {
         "file_count": 9,
-        "sha256": "2268d69dc202e8f0f583ff80959de5621faa5a1188f51ed66b726a47594d74c5"
+        "sha256": "1df914dbea72ffb8e288751151f2fa8612f89230a77015f62a8d3cf40b53daa6"
       },
       "packs/engineering/repo-doctor/skills/bug-root-cause-analysis": {
         "file_count": 8,
-        "sha256": "25727c19ba7fdf1c4729b18459e71177a66c3afccf47877fb6b2c1d759997254"
+        "sha256": "7ce8b66cce24b7f9c1105e2224e458a6ce44992e4ea36210115a4b855476f309"
       },
       "packs/engineering/repo-doctor/skills/change-impact-analysis": {
         "file_count": 6,
-        "sha256": "4ee3760cb645e8a36a1e81531a0d6ee6531c436060fca08ac584e02c4df59301"
+        "sha256": "6174f4bdb36813a164157e081fdcf7358e73c0dcd53568ac5c9c13d680803314"
       },
       "packs/engineering/repo-doctor/skills/ci-failure-diagnosis": {
         "file_count": 6,
-        "sha256": "0118be710fd0ad70ee01f44cdcb3956133fd277f269f4633f1bb6cf44aa0aad4"
+        "sha256": "634b0a5e9930496c5455d99d51170f41e2c5713d6c3cb93fd54be31b9b25bceb"
       },
       "packs/engineering/repo-doctor/skills/configuration-audit": {
         "file_count": 6,
-        "sha256": "78921f79a42b751bf98237146b1d7ffacc0e4e01023b56dbbc14dc4d063461cc"
+        "sha256": "b4ac49f3bb0d41c08efb3e65ad4f1457ae8ccda6c1dd1e7588e2b688f8c2952a"
       },
       "packs/engineering/repo-doctor/skills/database-migration-review": {
         "file_count": 6,
-        "sha256": "19319d0a58487dd5449319ab609946c27b4c911c4871edfe2569e9f158907c29"
+        "sha256": "9e29bd58eba043c68cb59f772583f138f8763f45b697380e56b93a110f564a72"
       },
       "packs/engineering/repo-doctor/skills/dead-code-verification": {
         "file_count": 6,
-        "sha256": "70aeb746243e9e06e843d0148ecc9901de102d27b6e237d808a9cc5f4547aa52"
+        "sha256": "9d0dd7c1da0b71922e0abfae8133cabcf1833908b914f327ddac29b2b0fdbd0a"
       },
       "packs/engineering/repo-doctor/skills/decision-prototype": {
         "file_count": 9,
-        "sha256": "b60faf7ae6b9dc9e0884a7e106c5a05f9a9591a5222619f9ec9b2e8ffbf46b92"
+        "sha256": "3c738895ea5889180ed163abc7cf67375cc4591c31b5c47b7399456b76b079d6"
       },
       "packs/engineering/repo-doctor/skills/dependency-upgrade-analysis": {
         "file_count": 6,
-        "sha256": "c90e3930c942c004cb4e6508080e336983aaafc02903e63ae15b5519328ce75c"
+        "sha256": "65e0c15d6d55288ce83384fc96c1a27ce98a3219033c863849efefcae2dfcb4f"
       },
       "packs/engineering/repo-doctor/skills/documentation-sync": {
         "file_count": 6,
-        "sha256": "1c90040a44e9314dd5282e50aed0747ca1104871603ef4791cb0ac39d3e26553"
+        "sha256": "8328ad82eaff57c14a313ac656bb21b1fd06aa2657b3fb0909c81cf12747475b"
       },
       "packs/engineering/repo-doctor/skills/feature-implementation": {
         "file_count": 6,
-        "sha256": "a518cf4f356ede7c12af354233dbef305916afd70ed8450a64b39a308be6890c"
+        "sha256": "178e2284dacea28bc9c3cc9f28e0a9152e98838a2ba50723844fb941d54f3f8c"
       },
       "packs/engineering/repo-doctor/skills/performance-regression-analysis": {
         "file_count": 6,
-        "sha256": "1a079104ea0a73d6be380dcb2560b8cfc0f268ac696074be626e8f7bbe051ab8"
+        "sha256": "e913fa54bc3dab53eaadcd2931d4502d6cbf68ffa6113203b04b0e53ec9530dd"
       },
       "packs/engineering/repo-doctor/skills/project-health-check": {
         "file_count": 6,
-        "sha256": "30c0556e01955b6976a666a66684935f6a08398bffdab570a67d8733c5095456"
+        "sha256": "43739c63474b6a9fad9d52f3231e0c40a67f0b58834b31a40b60a2d9b2609522"
       },
       "packs/engineering/repo-doctor/skills/release-readiness-check": {
         "file_count": 8,
-        "sha256": "dc8cbadcf6d4622f14aeb0d0c478ad3fb74d9d03f243cb67363b7c9eaf23ad4f"
+        "sha256": "81d37b769314e89b73e96729a5008c637f384d163bb324f4b8dac07aab5ff2eb"
       },
       "packs/engineering/repo-doctor/skills/repo-doctor-router": {
         "file_count": 6,
-        "sha256": "701f6376e6693461f4a2352a0c18d1e8215fa92e27aaaea3ea019d0a9355175e"
+        "sha256": "7352b3b08724071339fd40ba5ecf13855fd973676516a53ffb3e39ce8628a12b"
       },
       "packs/engineering/repo-doctor/skills/repo-onboarding": {
         "file_count": 6,
-        "sha256": "b5d357de252e6bb337897c4f5606d778112037c428074e2a2faab141440db616"
+        "sha256": "a33f740b39ed5e7893852bfd975a61920c31abc245ac98abda51310365a6ee86"
       },
       "packs/engineering/repo-doctor/skills/requirements-clarification": {
         "file_count": 12,
-        "sha256": "78ca54b3a8f4fd17929aa7d6bbdcec7b5d246c5a096343e00eb653366327932a"
+        "sha256": "d063d9dbdb822990342426610796c40e9b98361f10fd2e5fbff4f13e4de3a345"
       },
       "packs/engineering/repo-doctor/skills/safe-change-plan": {
         "file_count": 8,
-        "sha256": "44d94c9411c5199b11fab18c0f14d21bbe1afaef8bbd1b20744763b79338f784"
+        "sha256": "0e00a1a24ed6cde1daadc508cdd8a884d6c5c787094acfb998121447c9be5480"
       },
       "packs/engineering/repo-doctor/skills/safe-code-review": {
         "file_count": 8,
-        "sha256": "31b855df5df20d3738671f06ce02267aa6d1ae8c44cb6373b07a05b59d6ee3a6"
+        "sha256": "0b7b3516a41576fadf75de8c82e0c7c3cd47a1ff0e4cbe26fc3d24ee0d5fb179"
       },
       "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
         "file_count": 8,
-        "sha256": "d3e05ab68788fea70e15178bac83b139ca24d699ee425a73ce6f779ac8d0d8ba"
+        "sha256": "4aa1266382754dae3d70e38f3fbb4f202c94bc722e2b40a25042e0545a684119"
       },
       "packs/engineering/repo-doctor/skills/safe-test-implementation": {
         "file_count": 8,
-        "sha256": "3d672df494c37651fd92f1a7e6b6516410a997698f6bc350717c39ac2657b9ff"
+        "sha256": "da9e93150170bea42dd2bd68b288b11cddd2fae4eed514903752cc45c94d0fbd"
       },
       "packs/engineering/repo-doctor/skills/security-focused-review": {
         "file_count": 6,
-        "sha256": "67faba20c58dde9c0e14388498f7c591ed46567f37b16a015f3c92ef783de002"
+        "sha256": "f761f6f5d9776863be0de7048e9c0c47967e26dc4ae14e328bb6a3600a7ca87d"
       },
       "packs/engineering/repo-doctor/skills/session-handoff": {
         "file_count": 8,
-        "sha256": "2c3cba356c40411585d75a29c31a54167c7f5aced9cfeb8d6060a86f459914c3"
+        "sha256": "00833b18796f2f8a84bd1bf392b865d40d2e41a17eb4ce1b9125c7caa09419ce"
       },
       "packs/engineering/repo-doctor/skills/test-gap-analysis": {
         "file_count": 6,
-        "sha256": "e4f2656bb5099c6f9d6b0158f9e26bbd6c56aea0c6f4973b2714bb39e4886636"
+        "sha256": "3fb50125944d344c8a3d273e5748507920d49bfe6280609b95334a7e048821cf"
       },
       "packs/engineering/repo-doctor/workflows.yaml": {
         "file_count": 1,
@@ -999,11 +999,11 @@
       },
       "packs/engineering/skill-maintainer/skills/skill-authoring": {
         "file_count": 8,
-        "sha256": "01c88625edbf268f2bc48c32c0076151e9b1c5d4262c6fdcb7aff7cf5baccaa7"
+        "sha256": "2c8fe2b0b516fbbd31f14321576fdf638ceca50b3fb88df67353c434e968bf49"
       },
       "packs/engineering/skill-maintainer/skills/skill-quality-audit": {
         "file_count": 8,
-        "sha256": "688fed37068e355d4857005bd5583f148566f3b54a22a98728bc8a152573accc"
+        "sha256": "da0a67fb7d3576db1f2363ef5b72bb4004b6f407af77674ae1a2bb19475677e6"
       },
       "packs/productivity/productivity-toolkit/references": {
         "file_count": 1,
@@ -1011,155 +1011,155 @@
       },
       "packs/productivity/productivity-toolkit/skills/content-consistency-check": {
         "file_count": 7,
-        "sha256": "f30be3562b796310577c3fe803dd2426e4cfdf3eb9de5fe1aaf4f22f96907ad6"
+        "sha256": "56f6a1195a3ee3128c10a1dbecc03377981ac74389204915bdcf3f8c65f31e2a"
       },
       "packs/productivity/productivity-toolkit/skills/meeting-notes-to-actions": {
         "file_count": 7,
-        "sha256": "e804e2ac9316053d41b1636459157cfb1b4666d0b3097a45cb436c32333c722e"
+        "sha256": "093d9f8cd7a121d55027e4daed558e986c0d5f2e2deaed8fd7e2775d161a0f68"
       },
       "packs/productivity/productivity-toolkit/skills/presentation-outline": {
         "file_count": 7,
-        "sha256": "3da84d7462cf18b9165f7f6f13b286cbda4f0cd69ab1a1e63ae18e1a1b73773b"
+        "sha256": "f17fa95b90027396e93036244c7bbac60df9260165367b365f92092edaa66490"
       },
       "packs/productivity/productivity-toolkit/skills/report-writer": {
         "file_count": 7,
-        "sha256": "ae8825fff3f4f10cc56bdfa1e2701094d32e7c535062d69f3924524fb657bdc5"
+        "sha256": "9030dd250cff6d50a8ef6252434528fcd10480588c3c917f415fb9629d317a70"
       },
       "packs/productivity/productivity-toolkit/skills/research-brief": {
         "file_count": 7,
-        "sha256": "2e49f70dd1f9d2bd366d526164c4bfb770a24d45a0219c06fc543d3fb781dcf3"
+        "sha256": "36de7b91a24cac9670ad04b2115134feb609aec321d41ff4bd57205df90e1432"
       },
       "skills/api-contract-review": {
         "file_count": 6,
-        "sha256": "7189807d7448290a8ab5bd76768382c8822ae2317135f11e075f86f9794e3a98"
+        "sha256": "eb813c61da1750f20aec14587bc57a02395b0362e6214b70da30697026d10e45"
       },
       "skills/architecture-decision-record": {
         "file_count": 7,
-        "sha256": "710432334f47698eba3a96be2e7ae1e0d8f1b52027bf1101be282fd2c0781040"
+        "sha256": "97ccfa4df72da68561e096da0c95657af06e1382886c7e9d7ed7cd10f5aabacc"
       },
       "skills/architecture-deepening-analysis": {
         "file_count": 7,
-        "sha256": "9bfdaf52474425b438684706f396a031856b56f8c80cd6ebfc3f307ff2dc0dbd"
+        "sha256": "325d4eb805cd9ac4b8b250c6098006e8513398d53a4cbc8f9b9766d04ed592c1"
       },
       "skills/bug-root-cause-analysis": {
         "file_count": 6,
-        "sha256": "d8f5c4b79c4246d63c6f515dcfc3e4939aec2ee38aaf94e9fe1736280b2f3054"
+        "sha256": "7ec44c2db8c0eb76a734112d4436d41df5a0dc34b8571164a17238c983f97c6b"
       },
       "skills/change-impact-analysis": {
         "file_count": 6,
-        "sha256": "aed3342de35f469205478ad4af20c416a8673aaed840e77ebeb322b2457bcb77"
+        "sha256": "9e1d9c4da646429a994f3b816dff4b6d908156309016e8b96cc875a03b92bcd8"
       },
       "skills/ci-failure-diagnosis": {
         "file_count": 6,
-        "sha256": "14875d667d4e52cf3e765b6a6cecc4f7241b248c7b4c95e667fce8544e034ad0"
+        "sha256": "0fd6444140abae059c5c2befe43cfaf9bb28632bcf6bc2ce3b9584f6d498b160"
       },
       "skills/configuration-audit": {
         "file_count": 6,
-        "sha256": "4ff7900d2d7900f3275c3545d0bbf1e31a23eea0902a8dabfa17281643340307"
+        "sha256": "315986017f62ceaa532442a4b9ff8797e9a5309fcefcc5c736fd332720a8e841"
       },
       "skills/content-consistency-check": {
         "file_count": 4,
-        "sha256": "76132bd3866ef6ccaabf692a30f0e601b300c2107a4c7b13d35ff7ca7f1e5a3e"
+        "sha256": "8cb4b8e0c0903f28548f5b63a63f34b5c033155b9712945b2b41a5ff7bdac25e"
       },
       "skills/database-migration-review": {
         "file_count": 6,
-        "sha256": "d09301a8fffdc5bfd7e5945eb6724166ab276b305be8891cad6c25405d23f013"
+        "sha256": "8b70e3881b649f3fd82bc1c44450a46ddc58e1ba98550dce39fbdea9061a4ea2"
       },
       "skills/dead-code-verification": {
         "file_count": 5,
-        "sha256": "8421ee59d00a684ca3579611b4268accfe1910000e343f9be93a6389398d12d9"
+        "sha256": "93ded79833238bb89f93ce09534e5d09a1510ff042646c21be16ea6bf6cda8d1"
       },
       "skills/decision-prototype": {
         "file_count": 7,
-        "sha256": "a6a81d8111c691d24b2036bd10cbbfc9f234f66f29e8152022374bf79f11c85f"
+        "sha256": "14692434a6efc73ad896c5ee2f9962356d19e0b3007f4478e0618553432a52be"
       },
       "skills/dependency-upgrade-analysis": {
         "file_count": 5,
-        "sha256": "d55f8d82d1abcbc49f775133e0a6aeecde32e95868357a2362a38004bc1f6ad6"
+        "sha256": "0af0914a3c096596775b524dffe3d04d3a47ce29cf5d3f3c694ee05022b68c9d"
       },
       "skills/documentation-sync": {
         "file_count": 14,
-        "sha256": "e48033dc184632bdd9efdda1c77301b8cda48f7fec24aad52e343f1985bb73cd"
+        "sha256": "5cea651680011fb06ac6acbb81477cee7e9da240067b2c70852db7e684510bd8"
       },
       "skills/feature-implementation": {
         "file_count": 16,
-        "sha256": "32f5ce2d351e13756396765f84bb82806477d8d59f5eb8172568bc46d438a198"
+        "sha256": "eadef423bbffc7126df7577ec0e354626b0afb79a82f55028dd9bed1a9b37a73"
       },
       "skills/meeting-notes-to-actions": {
         "file_count": 4,
-        "sha256": "d7ddbb424212033c9406271c01e9ddc23e6506070682bf63830e56c6bec13ed9"
+        "sha256": "8035b317b7e55bca67d8a7fe976a66c2e654866fecfebd77d2da69998409eddc"
       },
       "skills/performance-regression-analysis": {
         "file_count": 5,
-        "sha256": "a003f21ac132a37f451828a9612afeee97dc3c5b154ee6b06b417bead9aeeb92"
+        "sha256": "e798e06c479f4d9c89a492220269dee51fb7015dc14aa2b06bd579ec1ec1d356"
       },
       "skills/presentation-outline": {
         "file_count": 4,
-        "sha256": "7abb96cc5421da654e91dfb8c32b3f38fe6e09a9a573e10670b291cb7f828b32"
+        "sha256": "7cdd9a385fc0fb0a0f4557cf6ba6ae423a105cd2c91d4ce2e5f55ee4ae872753"
       },
       "skills/project-health-check": {
         "file_count": 5,
-        "sha256": "8bd5c5d0c9171dcfa75bebed3a33377b89c37399dbfa17fc6437a37936db7f39"
+        "sha256": "cffc168a3cca944f12da218b320248f5c34dc47f41c2873dfa9dcf3f4af223b7"
       },
       "skills/release-readiness-check": {
         "file_count": 6,
-        "sha256": "477343287a2d5acdb8b64c1af97f277ee91e6a38a2f869f318c2d72476d805fe"
+        "sha256": "5edc3ab8fc2a37bb17c9fb75695c18fec4981568c88e45609647e56745e64b72"
       },
       "skills/repo-doctor-router": {
         "file_count": 7,
-        "sha256": "9699d927b77899382dc4e790a80477759543185773185e978d6b962515e9a563"
+        "sha256": "91ddf03d879d11c74de8300f723c7a4ff7afbc9293a54ffd911409fae6969801"
       },
       "skills/repo-onboarding": {
         "file_count": 5,
-        "sha256": "70df02233eb61015f4a0395f370391e10b35c15bb60d7d46f9ff6d336e5ec4af"
+        "sha256": "b7b3827f1a28599525c16824b6c214f1f38f394d91e0ed51c53965f66028566b"
       },
       "skills/report-writer": {
         "file_count": 4,
-        "sha256": "4aa2e9b4007ad18e5436862b6fa6b1b01b64acc9b5e7c1cd6fd44d8571f7ec37"
+        "sha256": "044acc22cb373ad2bb39298355477a2bf99ffd20b795380140c40c14117cbd62"
       },
       "skills/requirements-clarification": {
         "file_count": 6,
-        "sha256": "304f205f48750809f7ff75e4689bec3daebb71443b59e89513c6a0e156863dae"
+        "sha256": "34c8b2e77c11a797bea216067208673c37e3a9e3de80816f67ad380e5c6a2321"
       },
       "skills/research-brief": {
         "file_count": 4,
-        "sha256": "2188cd473b44264bf2e25c0c335bc481edb88c2d6c2213ce084b0a3bf69281ae"
+        "sha256": "cb5a28c842bd37a95f87242c8a5ca4fc21740a81fc57011bfb21b49d8e20f705"
       },
       "skills/safe-change-plan": {
         "file_count": 6,
-        "sha256": "a05757b70be5c695b04f4deb7e016f090b4387006a146e26b7824c72b0436081"
+        "sha256": "c72c4922e7cb8b3ab9620acc0a8e3a88dfdbba42a23cc65e704bd5226c24883b"
       },
       "skills/safe-code-review": {
         "file_count": 6,
-        "sha256": "f40eb656ae7c19554ca0126c9bdae186c10497a15f8e3af27d92748d80df9556"
+        "sha256": "35459f8175762ea6f8e2a3299b062bd7945352fe3b290429551cb4a0cb20c597"
       },
       "skills/safe-fix-implementation": {
         "file_count": 14,
-        "sha256": "235dc660dcd80b3513cfb853afbff2a7a127b80c6d1f822aeb35a6131e7baac7"
+        "sha256": "a32f775f470ff0ab9bd30f2c4677571e6a4aba7b5581250c266aabeaa53ca5c4"
       },
       "skills/safe-test-implementation": {
         "file_count": 15,
-        "sha256": "ee6fc4246522a26c9d3cfd72124f5b98599f19921d807a04345f5b66a4ea55ff"
+        "sha256": "7d77b81d59555c9064900e84db927971943d2876bca4ae980a377a47544a271d"
       },
       "skills/security-focused-review": {
         "file_count": 6,
-        "sha256": "20e902e4cb305b23f15f9f45338328f364f80ffac208a95c259c16122c4f798c"
+        "sha256": "80003b66306488794de9fdfa4165d8b6c9e65e39d0617961ec697948abbd8ff4"
       },
       "skills/session-handoff": {
         "file_count": 7,
-        "sha256": "cf98c50e866db5b2d5b2a5ce02a7e3dc2c1de33975cd2a7e251c2edeedc97910"
+        "sha256": "a781c053141fd8783ad666c12c28958711ec4e9d15701e4ccaf519c1eb1db5dd"
       },
       "skills/skill-authoring": {
         "file_count": 5,
-        "sha256": "b2c4f5c892619f12b11322ce4548840727a34ab9cce822809c5aeaf30a723201"
+        "sha256": "c664de8fed408d69c4aa77d86827ac8c567a38a8fe844e809d9bf8ac3df788b2"
       },
       "skills/skill-quality-audit": {
         "file_count": 5,
-        "sha256": "64455b2bffa45e1d28ba746c2548ed950e183bfd835520e3ad0a810ae74a6b5c"
+        "sha256": "f05f95757686e64c7abb54ecedc7db280645bcd5bd64a5c8f3a438e39fdf61cc"
       },
       "skills/test-gap-analysis": {
         "file_count": 6,
-        "sha256": "9913f4f3f3d9829441e8d445c8becc942a35fdbbf7cb7ef544d607227c53cfe2"
+        "sha256": "2a61bdc8f00604be1152ebac71794ab5a9d31f12d5304f98e72b93750550fa90"
       }
     }
   }

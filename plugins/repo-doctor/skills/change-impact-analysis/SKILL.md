@@ -1,6 +1,6 @@
 ---
 name: change-impact-analysis
-description: "Analyze general dependency and compatibility impact before modifying, renaming, moving, or deleting shared code. Use dependency-upgrade-analysis, api-contract-review, database-migration-review, or dead-code-verification when the core question is that specialized risk; do not modify files. Use when a proposed change needs a read-only impact and compatibility assessment. Do NOT use when the user requests implementation or an unrelated repository-wide scan. 中文触发：分析变更影响、依赖关系、兼容性与验证范围"
+description: "Use when a proposed edit, rename or removal needs an assessment of affected callers and compatibility. Do NOT use for a specific API contract review or to implement the edit. 中文触发：分析变更影响、依赖关系、兼容性与验证范围；改这儿会影响谁；这个字段换名会弄坏哪里"
 ---
 
 ## Permissions

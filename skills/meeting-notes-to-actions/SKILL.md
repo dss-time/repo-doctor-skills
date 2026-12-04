@@ -1,6 +1,6 @@
 ---
 name: meeting-notes-to-actions
-description: "Convert supplied meeting notes or transcripts into a summary, decisions, action items, owners, due dates, dependencies, and open questions while distinguishing discussion, proposals, decisions, and commitments. Use when the source is meeting material; do not invent owners, dates, decisions, or task-system updates, and mark missing fields TBD. 中文触发：把会议记录整理为可执行的行动项"
+description: "Use when meeting notes or a transcript need decisions, owners, deadlines and open actions extracted. Do NOT use for a project plan without meeting material. 中文触发：把会议记录整理为可执行的行动项；从会议记录里捞一下待办；刚才开会定了啥，谁来做"
 ---
 
 ## Permissions

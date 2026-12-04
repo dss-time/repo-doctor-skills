@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Explicit-invocation Skill that creates a sanitized continuation brief tailored to the next-session goal, referencing specifications, ADRs, issues, commits, and diffs instead of copying them. Save to an operating-system temporary directory by default; project-directory writes require authorization. Never modify business files, Git state, or external systems."
+  en: "Use only when explicitly asked to prepare a continuation brief for another session or developer. Do NOT use for a PR description or routine progress update."
 summary:
   zh-CN: 生成脱敏且可续接的会话交接摘要
+interface:
+  short_description: "Prepare a redacted handoff and a prompt to resume the session."
+  default_prompt: "Use $session-handoff. Summarize this session and provide a redacted resume prompt."
 triggers:
+  zh-CN:
+    - 换个会话继续，帮我留个交接
+    - 把做到哪儿了写给下个人
   en:
     - prepare this session for another agent
     - create a continuation brief for the next session

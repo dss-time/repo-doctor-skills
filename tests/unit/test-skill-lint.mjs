@@ -29,7 +29,7 @@ const skill = (name, description, body = '# Instructions\nExplain the findings.'
 
 test('lints a standalone SKILL.md and parses standard YAML without repository metadata', t => {
   const { put, run } = fixture(t);
-  const source = '\uFEFF---\r\n"name": standalone\r\ndescription: >-\r\n  Review a supplied design\r\n  and summarize key feedback.\r\nmetadata: { version: "1.0", team: example }\r\n---\r\nSummarize the supplied notes.\r\n';
+  const source = '\uFEFF---\r\n"name": standalone\r\ndescription: >-\r\n  Review a supplied design\r\n  and summarize its visual hierarchy and legibility. Do not use for implementing design changes.\r\nmetadata: { version: "1.0", team: example }\r\n---\r\nSummarize the supplied notes.\r\n';
   const file = put('standalone', source);
   const result = run('standalone/SKILL.md', '--json');
   assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -41,10 +41,10 @@ test('lints a standalone SKILL.md and parses standard YAML without repository me
 
 test('recursively reports explicit trigger overlaps and similar descriptions, once per pair', t => {
   const { put, run } = fixture(t);
-  put('catalog/.agents/first', skill('first', 'Analyze database migration safety and schema rollback coverage.', undefined,
+  put('catalog/.agents/first', skill('first', 'Analyze database migration safety and schema rollback coverage for a planned release. Do not use for executing migrations against production.', undefined,
     'triggers: [review migrations]\n'));
-  put('catalog/second', skill('second', 'Analyze database migration safety and schema rollback coverage for teams.'));
-  put('other/third', skill('third', 'Draft a conference talk outline.', undefined,
+  put('catalog/second', skill('second', 'Analyze database migration safety and schema rollback coverage for a planned team release. Do not use for executing migrations against production.'));
+  put('other/third', skill('third', 'Draft a conference talk outline when a speaker needs to structure a technical presentation. Do not use for reviewing database migrations.', undefined,
     'triggers: "Review Migrations!"\n'));
   put('catalog/node_modules/ignored', 'not a Skill');
   const result = run('other', 'catalog', 'catalog/second/SKILL.md', '--json');
@@ -78,13 +78,13 @@ test('reports frontmatter errors in JSON and exits nonzero without leaking docum
 
 test('flags budgets and unbounded effects, while recognizing explicit limits', t => {
   const { put, run } = fixture(t);
-  put('oversized', skill('oversized', 'Detail '.repeat(160).trim(), [
+  put('oversized', skill('oversized', 'Detail '.repeat(160) + 'Not for implementation.', [
     'Write files into the repository.', '',
     'Execute shell commands.', '',
     'Fetch external URLs.', '',
     '参考资料'.repeat(1300),
   ].join('\n')));
-  put('bounded', skill('bounded', 'Carry out a maintenance request.', [
+  put('bounded', skill('bounded', 'Carry out a maintenance request when a known repository file needs a scheduled update. Do not use for general code review.', [
     'Write files only within the approved directory.',
     'Run shell commands only after explicit approval.',
     'Do not access the network.',
@@ -101,11 +101,11 @@ test('flags budgets and unbounded effects, while recognizing explicit limits', t
 test('terminal output prioritizes errors and routing, groups paths and summarizes boundary warnings', t => {
   const { put, run } = fixture(t);
   put('broken', '---\nname: Bad_Name\ndescription: []\n---\n');
-  put('alpha', skill('alpha', 'Summarize meeting feedback.', 'Write files into the repository.', 'triggers: [review notes]\n'));
-  put('beta', skill('beta', 'Detail '.repeat(160).trim(), [
+  put('alpha', skill('alpha', 'Summarize meeting feedback when recorded comments need to be presented to the project owner. Do not use for planning new meetings.', 'Write files into the repository.', 'triggers: [review notes]\n'));
+  put('beta', skill('beta', 'Detail '.repeat(160) + 'Not for implementation.', [
     'Write files into the repository.', '', 'Execute shell commands.', '', '参考资料'.repeat(1300),
   ].join('\n'), 'triggers: [review notes]\n'));
-  put('wrong-directory', skill('other-name', 'Read a specific input.'));
+  put('wrong-directory', skill('other-name', 'Read a specific input when asked to extract its documented settings for a user report. Do not use for modifying source files.'));
 
   const result = run();
   assert.equal(result.status, 1, result.stderr);
@@ -141,7 +141,7 @@ test('terminal output prioritizes errors and routing, groups paths and summarize
 
 test('handles input errors, ignores discovered links and never installs or executes a Skill', t => {
   const { cwd, put, run } = fixture(t);
-  const file = put('real', skill('real', 'Read a specific input.'));
+  const file = put('real', skill('real', 'Read a specific input when asked to extract its documented settings for a user report. Do not use for modifying source files.'));
   if (process.platform !== 'win32') symlinkSync(file, path.join(cwd, 'SKILL.md'));
   const report = JSON.parse(run('--json').stdout);
   assert.equal(report.summary.files, 1);
@@ -155,11 +155,11 @@ test('handles input errors, ignores discovered links and never installs or execu
 
 test('recognizes top-level Permissions blocks and avoids prose false positives while keeping unbounded warnings', t => {
   const { put, run } = fixture(t);
-  put('prose-safe', skill('prose-safe', 'Summarize changes in the user language.', [
+  put('prose-safe', skill('prose-safe', 'Summarize changes in the user language when a release needs a readable overview. Do not use for making those changes.', [
     'Reply in the user language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, and identifiers exact.',
     'Report findings without editing files.',
   ].join('\n')));
-  put('declared-bounded', skill('declared-bounded', 'Apply one scoped update.', [
+  put('declared-bounded', skill('declared-bounded', 'Apply one scoped update when a known configuration value needs adjustment. Do not use for unrelated maintenance tasks.', [
     '## Permissions',
     '',
     'Read: authorized-scope only | Write: authorized-scope only | Shell: prohibited | Network: prohibited.',
@@ -167,7 +167,7 @@ test('recognizes top-level Permissions blocks and avoids prose false positives w
     '## Workflow',
     'Edit the target file and note documented shell commands.',
   ].join('\n')));
-  put('declared-unbounded', skill('declared-unbounded', 'Apply unrestricted changes.', [
+  put('declared-unbounded', skill('declared-unbounded', 'Review a proposed repository maintenance procedure and its approval boundaries. Do not use for application feature development.', [
     '## Permissions',
     '',
     'Write: allowed | Shell: allowed.',
@@ -199,4 +199,19 @@ test('recognizes top-level Permissions blocks and avoids prose false positives w
   assert.equal(strictFail.status, 1, '--strict must exit 1 when warnings exist');
   const strictPass = run('--strict', 'declared-bounded/SKILL.md');
   assert.equal(strictPass.status, 0, '--strict must exit 0 when clean');
+});
+
+test('warns about repeated positive routing, short descriptions and missing exclusions independently', t => {
+  const { put, run } = fixture(t);
+  put('duplicate', skill('duplicate', 'Diagnose local failures. Use automatically only when a specific runtime symptom exists. Use when a concrete error needs investigation. Do NOT use when repairs are requested.'));
+  put('thin', skill('thin', 'Map an unfamiliar repository. Not for quick summaries. 中文触发：' + '刚接手项目'.repeat(20)));
+  put('behavior', skill('behavior', 'Investigate how the project is configured when developers are preparing to work on their first change. Do not invent evidence or claim success without logs.'));
+  put('single', skill('single', 'Use when a developer wants a map of an unfamiliar repository before their first change. Do NOT use when they only need one sentence about the project.'));
+  const result = run('--strict', '--json');
+  assert.equal(result.status, 1);
+  assert.deepEqual(JSON.parse(result.stdout).diagnostics.map(d => [d.path, d.rule_id]), [
+    ['behavior/SKILL.md', 'routing.missing-exclusion'],
+    ['duplicate/SKILL.md', 'routing.repeated-use-when'],
+    ['thin/SKILL.md', 'budget.description-short'],
+  ]);
 });

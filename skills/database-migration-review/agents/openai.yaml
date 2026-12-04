@@ -1,6 +1,6 @@
 interface:
   display_name: "Database Migration Review"
-  short_description: "Database Migration Review"
-  default_prompt: "Use $database-migration-review for this task."
+  short_description: "Review migration safety, reversibility, and rollout order."
+  default_prompt: "Use $database-migration-review. Review this migration and its rollout plan without running it."
 policy:
   allow_implicit_invocation: false

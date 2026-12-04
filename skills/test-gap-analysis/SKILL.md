@@ -1,6 +1,6 @@
 ---
 name: test-gap-analysis
-description: "Map a requirement, root cause, existing tests, or Git diff to evidence-backed test coverage and prioritized gaps across unit, integration, contract, end-to-end, and manual validation. Use to decide what is covered or missing; do not generate bulk test code, and route explicit test implementation to safe-test-implementation when available. 中文触发：把需求或差异映射到现有测试并排序覆盖缺口"
+description: "Use when a change or requirement needs an assessment of missing test coverage. Do NOT use when the user asks to write the tests or diagnose why a test failed. 中文触发：把需求或差异映射到现有测试并排序覆盖缺口；这块漏测了啥；这些测试够不够"
 ---
 
 ## Permissions

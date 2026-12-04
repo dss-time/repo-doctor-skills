@@ -1,6 +1,6 @@
 ---
 name: architecture-decision-record
-description: "Explicit-invocation Skill to create or update an ADR from a real architectural problem, evidence, alternatives, tradeoffs, and an explicit decision state while respecting repository conventions. Requires authorized ADR scope; do not fabricate consensus, plan implementation, or modify business code. 中文触发：记录架构决策、理由、后果与复审条件"
+description: "Use only when explicitly asked to capture an architecture decision, alternatives and tradeoffs in an ADR. Do NOT use for implementing the decision or a general design discussion. 中文触发：记录架构决策、理由、后果与复审条件；把这个架构选择记成 ADR；帮我写下为什么选这个方案"
 ---
 
 ## Permissions

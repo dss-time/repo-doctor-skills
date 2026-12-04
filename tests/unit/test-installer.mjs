@@ -182,6 +182,24 @@ try {
   assert.equal(explicitCodex.status, 0, explicitCodex.stderr || explicitCodex.stdout);
   assert.equal(readdirSync(path.join(codexHome, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).length, 7);
 
+  const claudeHome = path.join(tempRoot, "claude-home");
+  const explicitClaude = spawnSync(process.execPath, [
+    path.join(root, "src", "install.mjs"),
+    "--agent",
+    "claude",
+  ], { cwd: root, encoding: "utf8", env: { ...process.env, HOME: path.join(tempRoot, "isolated-home"), CLAUDE_CONFIG_DIR: claudeHome, CODEX_HOME: "", AGENTS_HOME: "" }, timeout: 15000 });
+  assert.equal(explicitClaude.status, 0, explicitClaude.stderr || explicitClaude.stdout);
+  assert.equal(readdirSync(path.join(claudeHome, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).length, 7);
+  const removedClaude = spawnSync(process.execPath, [
+    path.join(root, "bin", "repo-doctor-skills.mjs"),
+    "uninstall",
+    "--all",
+    "--agent",
+    "claude",
+  ], { cwd: root, encoding: "utf8", env: { ...process.env, HOME: path.join(tempRoot, "isolated-home"), CLAUDE_CONFIG_DIR: claudeHome, CODEX_HOME: "", AGENTS_HOME: "" }, timeout: 15000 });
+  assert.equal(removedClaude.status, 0, removedClaude.stderr || removedClaude.stdout);
+  assert.deepEqual(readdirSync(path.join(claudeHome, "skills")), []);
+
   const ambiguous = spawnSync(process.execPath, [path.join(root, "src", "install.mjs")], {
     cwd: root,
     encoding: "utf8",

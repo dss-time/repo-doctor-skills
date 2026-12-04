@@ -1,6 +1,6 @@
 interface:
   display_name: "Bug Root Cause Analysis"
-  short_description: "Bug Root Cause Analysis"
-  default_prompt: "Use $bug-root-cause-analysis for this task."
+  short_description: "Reproduce a bug and trace the evidence to its root cause."
+  default_prompt: "Use $bug-root-cause-analysis. Reproduce this bug and identify its root cause without implementing a fix."
 policy:
   allow_implicit_invocation: true

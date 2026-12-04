@@ -1,6 +1,6 @@
 ---
 name: presentation-outline
-description: "Design an audience-specific presentation story and slide-by-slide outline with each slide's purpose, title, key points, evidence, and suggested visual. Use when the default deliverable is an outline; generate PPTX only when the user explicitly requests it and capable presentation tools are available, and do not invent missing data or turn a report into dense slides. 中文触发：为目标受众设计可执行的演示提纲"
+description: "Use when asked to turn a topic or supplied material into a slide-by-slide presentation outline for an audience. Do NOT use for a prose report or a request limited to slide formatting. 中文触发：为目标受众设计可执行的演示提纲；帮我列个 PPT 大纲；这场汇报每页讲啥"
 ---
 
 ## Permissions

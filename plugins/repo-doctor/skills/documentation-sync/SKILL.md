@@ -1,6 +1,6 @@
 ---
 name: documentation-sync
-description: "Synchronize documentation with a confirmed code, configuration, API, or behavior change by updating only evidence-backed README, API, configuration, example, migration, and changelog content while preserving style and language. Use for documentation-only edits; do not modify production behavior, invent undocumented facts, or use as a general code fix. 中文触发：根据已确认实现同步受影响的文档"
+description: "Use when a confirmed code, API or configuration change needs matching README, examples or changelog updates. Do NOT use for implementing behavior or drafting an unrelated report. 中文触发：根据已确认实现同步受影响的文档；代码改了，把文档也对一下；README 里的用法过时了，更新一下"
 ---
 
 ## Permissions

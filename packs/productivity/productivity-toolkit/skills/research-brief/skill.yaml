@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Define and answer a bounded research question with a source plan, evidence ledger, cross-checking, conclusions, unknowns, and next steps. Use when gathering or synthesizing evidence is the primary task; use report-writer when supplied material only needs a polished report, and never claim current research without accessible sources or network capability."
+  en: "Use when a bounded research question needs sources, cross-checks and a brief with remaining uncertainties. Do NOT use when supplied material only needs rewriting as a report."
 summary:
   zh-CN: 定义并完成范围明确的研究简报
+interface:
+  short_description: "Cross-check sources and produce a research brief."
+  default_prompt: "Use $research-brief. Research this question, cite sources, and flag any evidence gaps."
 triggers:
+  zh-CN:
+    - 帮我查清这个问题再汇总
+    - 找点依据，整理成一份调研简报
   en:
     - prepare a research brief
     - research this question with sources

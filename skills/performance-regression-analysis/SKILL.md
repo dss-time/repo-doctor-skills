@@ -1,6 +1,6 @@
 ---
 name: performance-regression-analysis
-description: "Explicit-invocation analysis of one measured performance regression against a defined baseline and workload using profiles, benchmarks, traces, logs, or reproducible experiments. Do not trigger for ordinary slowness guesses, replace general code review, or optimize code. 中文触发：基于测量证据定位性能回归并设计验证实验"
+description: "Use only when explicitly asked to investigate a measured slowdown against a known workload or baseline. Do NOT use for speculative tuning or implementing optimizations. 中文触发：基于测量证据定位性能回归并设计验证实验；同样的请求现在慢了一倍，帮我查查；升级后基准掉了，慢在哪"
 ---
 
 ## Permissions

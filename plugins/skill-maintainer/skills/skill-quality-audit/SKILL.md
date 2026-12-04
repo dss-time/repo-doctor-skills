@@ -1,6 +1,6 @@
 ---
 name: skill-quality-audit
-description: "Perform a strictly read-only, pre-release quality audit of one AI Skill, a Pack, a plugin, or a Skills repository across structure, triggering, workflow, progressive resources, English source and cross-platform output, safety, and publishing integration. Use when maintainers want findings, severity, evidence, and a release recommendation; do not audit ordinary application code or PRs, run a broad project health check, gate a product release candidate, or automatically fix files. 中文触发：审计 Skill 的触发、边界、权限和输出质量"
+description: "Use when a maintainer wants a read-only quality review of a Skill or Skill pack before distribution. Do NOT use for reviewing application code or implementing the suggested edits. 中文触发：审计 Skill 的触发、边界、权限和输出质量；帮我看看这个技能写得合不合格；审下这个 Skill 为什么老选错"
 ---
 
 ## Permissions

@@ -9,10 +9,16 @@ default_locale: en
 supported_locales:
   - en
 description:
-  en: "Explicit-invocation Skill to create or update an ADR from a real architectural problem, evidence, alternatives, tradeoffs, and an explicit decision state while respecting repository conventions. Requires authorized ADR scope; do not fabricate consensus, plan implementation, or modify business code."
+  en: "Use only when explicitly asked to capture an architecture decision, alternatives and tradeoffs in an ADR. Do NOT use for implementing the decision or a general design discussion."
 summary:
   zh-CN: 记录架构决策、理由、后果与复审条件
+interface:
+  short_description: "Record an architecture decision and its consequences."
+  default_prompt: "Use $architecture-decision-record. Create or update the ADR using the repository conventions."
 triggers:
+  zh-CN:
+    - 把这个架构选择记成 ADR
+    - 帮我写下为什么选这个方案
   en: [create an architecture decision record, update this ADR, document this architecture decision]
 tool_requirements:
   filesystem: write

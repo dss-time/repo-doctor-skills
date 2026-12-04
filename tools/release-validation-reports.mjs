@@ -306,8 +306,14 @@ function validateTarget(target, inventory) {
     issues.push(...scanArtifactTree(directory));
     for (const filename of artifactFiles(directory)) {
       if (filename.endsWith(".zh-CN.md")) issues.push(`${relative(filename)} ships a Chinese source reference`);
-      if (/\.(?:md|mdc)$/i.test(filename) && /\p{Script=Han}/u.test(readFileSync(filename, "utf8"))) {
-        issues.push(`${relative(filename)} contains Chinese text in an English artifact`);
+      if (/\.(?:md|mdc)$/i.test(filename)) {
+        let body = readFileSync(filename, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+        if (target === "qwen-en" || target === "kimi-en") {
+          body = body.replace(/^([\s\S]*?\n## Permissions\b)/, (header) => header.replace(/ 中文触发：[^\n]*/g, ""));
+        }
+        if (/\p{Script=Han}/u.test(body)) {
+          issues.push(`${relative(filename)} contains Chinese text in an English artifact`);
+        }
       }
     }
     if (artifactFiles(directory).some((filename) => filename.endsWith("skill.yaml"))) {

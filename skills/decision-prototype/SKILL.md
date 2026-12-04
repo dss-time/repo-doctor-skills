@@ -1,6 +1,6 @@
 ---
 name: decision-prototype
-description: "Explicit-invocation Skill for building the smallest disposable logic or UI prototype that answers one design, interaction, state, or business-rule question and returns a supported, rejected, or uncertain verdict. Use when runnable evidence is needed before formal implementation; file writes and commands require explicit authorization. Never connect production systems or treat prototype code as production-ready. 中文触发：用可丢弃原型验证单个逻辑或界面决策"
+description: "Use only when explicitly asked for a disposable prototype to answer one design, interaction or business-rule question. Do NOT use for a production feature or a decision already made. 中文触发：用可丢弃原型验证单个逻辑或界面决策；做个小样看看行不行；这个交互先做个原型试试"
 ---
 
 ## Permissions

@@ -1,6 +1,6 @@
 interface:
   display_name: "Dead Code Verification"
-  short_description: "Dead Code Verification"
-  default_prompt: "Use $dead-code-verification for this task."
+  short_description: "Verify whether code is unused using static and runtime evidence."
+  default_prompt: "Use $dead-code-verification. Check whether this code can be removed safely without deleting it."
 policy:
   allow_implicit_invocation: true
