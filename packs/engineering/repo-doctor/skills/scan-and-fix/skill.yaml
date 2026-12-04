@@ -14,6 +14,8 @@ summary:
 triggers:
   en:
     - Scan this existing repository, pick the confirmed issue I authorize, and fix and verify it in isolation.
+    - Audit this repo for high-risk bugs and repair one approved issue with a verification receipt.
+    - Run a guarded scan-and-fix loop on this dirty worktree.
 tool_requirements:
   filesystem: write
   git: required

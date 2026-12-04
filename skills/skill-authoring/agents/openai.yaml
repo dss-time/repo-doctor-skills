@@ -1,0 +1,6 @@
+interface:
+  display_name: "Skill Authoring"
+  short_description: "Skill Authoring"
+  default_prompt: "Use $skill-authoring for this task."
+policy:
+  allow_implicit_invocation: true

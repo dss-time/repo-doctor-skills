@@ -1,0 +1,6 @@
+interface:
+  display_name: "Presentation Outline"
+  short_description: "Presentation Outline"
+  default_prompt: "Use $presentation-outline for this task."
+policy:
+  allow_implicit_invocation: true

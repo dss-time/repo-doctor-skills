@@ -951,7 +951,7 @@
       },
       "packs/engineering/repo-doctor/skills/repo-doctor-router": {
         "file_count": 6,
-        "sha256": "5ccafd204c67323ae3ba222b271ea790adfd97dae3ded367608a32f505295e47"
+        "sha256": "ddd581e0a92e97c429d79cf641e3a80977c1db2360432c001b939a0067345588"
       },
       "packs/engineering/repo-doctor/skills/repo-onboarding": {
         "file_count": 6,
@@ -999,11 +999,11 @@
       },
       "packs/engineering/skill-maintainer/skills/skill-authoring": {
         "file_count": 8,
-        "sha256": "0f85e4d7624c5374fe17842cea08c0212e701e68a136f886080bffab5f82ae9e"
+        "sha256": "01c88625edbf268f2bc48c32c0076151e9b1c5d4262c6fdcb7aff7cf5baccaa7"
       },
       "packs/engineering/skill-maintainer/skills/skill-quality-audit": {
         "file_count": 8,
-        "sha256": "bc0b370a20d4da0c368bf3e4acf44747a41f11a04ae8ffebba9f38d5deb29d26"
+        "sha256": "688fed37068e355d4857005bd5583f148566f3b54a22a98728bc8a152573accc"
       },
       "packs/productivity/productivity-toolkit/references": {
         "file_count": 1,
@@ -1011,23 +1011,23 @@
       },
       "packs/productivity/productivity-toolkit/skills/content-consistency-check": {
         "file_count": 7,
-        "sha256": "df8afd8611206c046f157fa8001d58809c81a8c9352fc6c3aab8599b79e14307"
+        "sha256": "f30be3562b796310577c3fe803dd2426e4cfdf3eb9de5fe1aaf4f22f96907ad6"
       },
       "packs/productivity/productivity-toolkit/skills/meeting-notes-to-actions": {
         "file_count": 7,
-        "sha256": "9df5456cfa9f6e7a88e2d3ff7cb46e85e45d24be53b771a9eb6ad836ab24364f"
+        "sha256": "e804e2ac9316053d41b1636459157cfb1b4666d0b3097a45cb436c32333c722e"
       },
       "packs/productivity/productivity-toolkit/skills/presentation-outline": {
         "file_count": 7,
-        "sha256": "11c203b1058778c8825c08f91d6e4f1bcefaba8255ab2228f7f1344ecbaceccb"
+        "sha256": "3da84d7462cf18b9165f7f6f13b286cbda4f0cd69ab1a1e63ae18e1a1b73773b"
       },
       "packs/productivity/productivity-toolkit/skills/report-writer": {
         "file_count": 7,
-        "sha256": "af43f7ee00ed9c5d392190248b139bfb6b2ff54dd9cdb34e8d1af86d0ddec88e"
+        "sha256": "ae8825fff3f4f10cc56bdfa1e2701094d32e7c535062d69f3924524fb657bdc5"
       },
       "packs/productivity/productivity-toolkit/skills/research-brief": {
         "file_count": 7,
-        "sha256": "6ea9003fc0df54b86b5a173a7ec75db83f29d9657dcd3dc5f2590b77245daab7"
+        "sha256": "2e49f70dd1f9d2bd366d526164c4bfb770a24d45a0219c06fc543d3fb781dcf3"
       },
       "skills/api-contract-review": {
         "file_count": 6,
@@ -1058,8 +1058,8 @@
         "sha256": "4ff7900d2d7900f3275c3545d0bbf1e31a23eea0902a8dabfa17281643340307"
       },
       "skills/content-consistency-check": {
-        "file_count": 3,
-        "sha256": "227c200eaca4513677706b04e5a2f775c42c8b168201c630c1d48bf9757c6db5"
+        "file_count": 4,
+        "sha256": "76132bd3866ef6ccaabf692a30f0e601b300c2107a4c7b13d35ff7ca7f1e5a3e"
       },
       "skills/database-migration-review": {
         "file_count": 6,
@@ -1086,16 +1086,16 @@
         "sha256": "32f5ce2d351e13756396765f84bb82806477d8d59f5eb8172568bc46d438a198"
       },
       "skills/meeting-notes-to-actions": {
-        "file_count": 3,
-        "sha256": "19523785708a7f057cecf3cbf0406d5f19075d9ba7e1f22fd1c868ef4b2b3c6e"
+        "file_count": 4,
+        "sha256": "d7ddbb424212033c9406271c01e9ddc23e6506070682bf63830e56c6bec13ed9"
       },
       "skills/performance-regression-analysis": {
         "file_count": 5,
         "sha256": "a003f21ac132a37f451828a9612afeee97dc3c5b154ee6b06b417bead9aeeb92"
       },
       "skills/presentation-outline": {
-        "file_count": 3,
-        "sha256": "91b591bebc877109ad719e6d1ef9b56c26ec62690b47016d6cdde633b79d2c00"
+        "file_count": 4,
+        "sha256": "7abb96cc5421da654e91dfb8c32b3f38fe6e09a9a573e10670b291cb7f828b32"
       },
       "skills/project-health-check": {
         "file_count": 5,
@@ -1107,23 +1107,23 @@
       },
       "skills/repo-doctor-router": {
         "file_count": 7,
-        "sha256": "f402e975e8df6c1af4d4ea5633a731e9d821a1db4c9e5ceec81a933e9fe4c675"
+        "sha256": "c96f8a9f0fadb165f5dbc970ce85ec51aef1530d45db4bddfe1fa0b08a3885c9"
       },
       "skills/repo-onboarding": {
         "file_count": 5,
         "sha256": "70df02233eb61015f4a0395f370391e10b35c15bb60d7d46f9ff6d336e5ec4af"
       },
       "skills/report-writer": {
-        "file_count": 3,
-        "sha256": "15d669cbee63c296b3ced4228ad68f26ef3c4016bd372d0f4779b95dd1e6aa26"
+        "file_count": 4,
+        "sha256": "4aa2e9b4007ad18e5436862b6fa6b1b01b64acc9b5e7c1cd6fd44d8571f7ec37"
       },
       "skills/requirements-clarification": {
         "file_count": 6,
         "sha256": "304f205f48750809f7ff75e4689bec3daebb71443b59e89513c6a0e156863dae"
       },
       "skills/research-brief": {
-        "file_count": 3,
-        "sha256": "9f9e7a475d6221f18005135be1a36193eea12cf6e3bd97e19c4632653433b366"
+        "file_count": 4,
+        "sha256": "2188cd473b44264bf2e25c0c335bc481edb88c2d6c2213ce084b0a3bf69281ae"
       },
       "skills/safe-change-plan": {
         "file_count": 6,
@@ -1150,12 +1150,12 @@
         "sha256": "cf98c50e866db5b2d5b2a5ce02a7e3dc2c1de33975cd2a7e251c2edeedc97910"
       },
       "skills/skill-authoring": {
-        "file_count": 4,
-        "sha256": "90815822376b2b92445fb80f536f69ea3e1ab8916f59a13d288fdfd310367c20"
+        "file_count": 5,
+        "sha256": "b2c4f5c892619f12b11322ce4548840727a34ab9cce822809c5aeaf30a723201"
       },
       "skills/skill-quality-audit": {
-        "file_count": 4,
-        "sha256": "748a2493f246baa68fc3dac99e7c98d1dc71dc17a3e203eb9311ffbe40e49670"
+        "file_count": 5,
+        "sha256": "64455b2bffa45e1d28ba746c2548ed950e183bfd835520e3ad0a810ae74a6b5c"
       },
       "skills/test-gap-analysis": {
         "file_count": 6,

@@ -2,3 +2,5 @@ interface:
   display_name: "Skill Authoring"
   short_description: "Create or update a scoped Skill using the repository template."
   default_prompt: "Use $skill-authoring. Create or update a scoped Skill using this repository’s conventions."
+policy:
+  allow_implicit_invocation: true

@@ -14,6 +14,8 @@ summary:
 triggers:
   en:
     - Review this diff and harden any confirmed issue inside the scope I approve. Give me a PR receipt.
+    - Audit this pull request diff for security or correctness flaws, fix verified findings, and record evidence.
+    - Run a guarded review-and-harden pass on these changes.
 tool_requirements:
   filesystem: write
   git: required

@@ -10,7 +10,10 @@ These limits do not grant authorization. Follow the user's scope and the stricte
 
 ## Execution Contract
 
+Mode: `fast` (bounded implicit invocation allowed). Stay within this Skill's scope and pause for new material decisions or authorization.
+For a human-only blocker, give the location, action, success signal and resume step. Never ask for secret values or assume completion.
 Always reply, ask clarifying questions, and write human-facing summaries in the user's language (e.g., Simplified Chinese when the user writes in Chinese), while keeping code, file paths, identifiers, and CLI commands exact.
+Use `audit` for high-risk work.
 
 # Meeting Notes to Actions
 

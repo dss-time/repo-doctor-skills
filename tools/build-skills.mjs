@@ -59,7 +59,8 @@ function renderSkill(skillDir, target) {
   instructions = instructions.replaceAll("../../workflows.yaml", target.startsWith("claude-code")
     ? "references/workflows.yaml" : `references/${skillName}/workflows.yaml`);
   {
-    const contract = executionContract(metadata.execution).replaceAll('references/workflows.yaml',
+    const hasExecutionModes = existsSync(path.join(path.dirname(path.dirname(skillDir)), "references", "execution-modes.en.md"));
+    const contract = executionContract(metadata.execution, { hasExecutionModes }).replaceAll('references/workflows.yaml',
       target.startsWith('claude-code') ? 'references/workflows.yaml' : `references/${skillName}/workflows.yaml`);
     instructions = `${contract}\n\n${instructions}`;
   }

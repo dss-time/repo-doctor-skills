@@ -460,11 +460,12 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Canonical metadata:** `packs/productivity/productivity-toolkit/skills/report-writer/skill.yaml`
 - **Version / status / risk:** `0.2.0` / `beta` / `safe_edit`
 - **Invocation identifier:** `report-writer`
+- **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
 - **Canonical purpose and boundary:** Draft or revise a structured report from user-provided goals, audience, evidence, and format, separating facts, quotations, inferences, recommendations, and unknowns. Use when the deliverable is a report; use research-brief when the main task is gathering and synthesizing evidence, and do not invent missing facts or claim DOCX/PDF generation without available tools and explicit authorization.
 - **Use example:** Turn this supplied evidence into a structured report for executives, preserving citations and figures.
 - **Do-not-use example:** Review this finished document for logic and grammar; give an issue list rather than a new report. → route to no matching repository Skill; stop and state the boundary
-- **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=yes; destructive actions=no
-- **Tool requirements:** filesystem=write, git=none, shell=optional, web=optional
+- **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=no; destructive actions=no
+- **Tool requirements:** filesystem=write, git=none, shell=optional, web=none
 - **Distribution:** Plugin: `productivity-toolkit` v0.2.0 / Report Writer; ChatGPT ZIP: `dist/chatgpt-skills/pt-report-writer.zip` / PT · Report Writer (the ZIP does not embed version/status; source and drift checks establish consistency)
 - **Activation-contract neighbors:** `research-brief`
 
@@ -473,6 +474,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Canonical metadata:** `packs/productivity/productivity-toolkit/skills/research-brief/skill.yaml`
 - **Version / status / risk:** `0.1.0` / `beta` / `networked`
 - **Invocation identifier:** `research-brief`
+- **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
 - **Canonical purpose and boundary:** Define and answer a bounded research question with a source plan, evidence ledger, cross-checking, conclusions, unknowns, and next steps. Use when gathering or synthesizing evidence is the primary task; use report-writer when supplied material only needs a polished report, and never claim current research without accessible sources or network capability.
 - **Use example:** Prepare a sourced research brief, cross-check conflicting evidence, and separate facts from inference.
 - **Do-not-use example:** Create a slide-by-slide story from these confirmed findings without doing new research. → route to `presentation-outline`
@@ -486,6 +488,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Canonical metadata:** `packs/productivity/productivity-toolkit/skills/meeting-notes-to-actions/skill.yaml`
 - **Version / status / risk:** `0.1.0` / `beta` / `advisory`
 - **Invocation identifier:** `meeting-notes-to-actions`
+- **Execution profile:** classification=`lightweight`; default=`fast`; implicit invocation=yes
 - **Canonical purpose and boundary:** Convert supplied meeting notes or transcripts into a summary, decisions, action items, owners, due dates, dependencies, and open questions while distinguishing discussion, proposals, decisions, and commitments. Use when the source is meeting material; do not invent owners, dates, decisions, or task-system updates, and mark missing fields TBD.
 - **Use example:** Extract explicit decisions and commitments from these meeting notes with owners, dates, dependencies, and evidence.
 - **Do-not-use example:** Create a presentation outline from this approved project update. → route to `presentation-outline`
@@ -499,11 +502,12 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Canonical metadata:** `packs/productivity/productivity-toolkit/skills/presentation-outline/skill.yaml`
 - **Version / status / risk:** `0.1.0` / `beta` / `safe_edit`
 - **Invocation identifier:** `presentation-outline`
+- **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
 - **Canonical purpose and boundary:** Design an audience-specific presentation story and slide-by-slide outline with each slide's purpose, title, key points, evidence, and suggested visual. Use when the default deliverable is an outline; generate PPTX only when the user explicitly requests it and capable presentation tools are available, and do not invent missing data or turn a report into dense slides.
 - **Use example:** Create a slide-by-slide outline for this audience with message titles, evidence needs, visuals, and timing.
 - **Do-not-use example:** Review this existing presentation and two reports only for conflicting figures and dates. → route to `content-consistency-check`
-- **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=yes; destructive actions=no
-- **Tool requirements:** filesystem=write, git=none, shell=optional, web=optional
+- **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=no; destructive actions=no
+- **Tool requirements:** filesystem=write, git=none, shell=optional, web=none
 - **Distribution:** Plugin: `productivity-toolkit` v0.2.0 / Presentation Outline; ChatGPT ZIP: `dist/chatgpt-skills/pt-presentation-outline.zip` / PT · Presentation Outline (the ZIP does not embed version/status; source and drift checks establish consistency)
 - **Activation-contract neighbors:** `report-writer`, `research-brief`, `content-consistency-check`
 
@@ -512,11 +516,12 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Canonical metadata:** `packs/productivity/productivity-toolkit/skills/content-consistency-check/skill.yaml`
 - **Version / status / risk:** `0.1.1` / `beta` / `tool_execution`
 - **Invocation identifier:** `content-consistency-check`
+- **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
 - **Canonical purpose and boundary:** Compare one or more artifacts for conflicting terminology, figures, dates, units, people, versions, links, and conclusions, reporting both locations, severity, conflict type, and a recommended authority. Use when reconciliation across content is primary; do not select a correct value without authoritative evidence or claim unsupported file-format checks.
 - **Use example:** Compare these artifacts for inconsistent figures, dates, links, versions, and conclusions, showing both locations.
 - **Do-not-use example:** Clean and normalize the source workbook into a new audited file. → route to no matching repository Skill; stop and state the boundary
-- **Declared permissions:** read files=yes; write files=no; run shell=yes; access network=yes; destructive actions=no
-- **Tool requirements:** filesystem=read, git=none, shell=optional, web=optional
+- **Declared permissions:** read files=yes; write files=no; run shell=yes; access network=no; destructive actions=no
+- **Tool requirements:** filesystem=read, git=none, shell=optional, web=none
 - **Distribution:** Plugin: `productivity-toolkit` v0.2.0 / Content Consistency Check; ChatGPT ZIP: `dist/chatgpt-skills/pt-content-consistency-check.zip` / PT · Content Consistency Check (the ZIP does not embed version/status; source and drift checks establish consistency)
 - **Activation-contract neighbors:** none
 
@@ -534,11 +539,12 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Canonical metadata:** `packs/engineering/skill-maintainer/skills/skill-authoring/skill.yaml`
 - **Version / status / risk:** `0.2.0` / `beta` / `safe_edit`
 - **Invocation identifier:** `skill-authoring`
+- **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
 - **Canonical purpose and boundary:** Engineer one new or updated AI Skill in this Skills repository from concrete use cases through canonical source, minimal resources, English metadata, UI integration, activation contracts, validation, and cross-platform build inspection. Use when a maintainer explicitly wants a reusable Skill artifact, not for a one-off prompt, using an existing business Skill, empty plugin scaffolding, ordinary code changes, or silently creating multiple Skills.
 - **Use example:** Engineer one bilingual repository-standard Skill from these repeated use cases through activation tests and generated-output inspection.
 - **Do-not-use example:** Use the existing report-writer Skill to draft a report from these materials; do not add a new Skill. → route to `report-writer`
-- **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=yes; destructive actions=no
-- **Tool requirements:** filesystem=write, git=optional, shell=optional, web=optional
+- **Declared permissions:** read files=yes; write files=yes; run shell=yes; access network=no; destructive actions=no
+- **Tool requirements:** filesystem=write, git=optional, shell=optional, web=none
 - **Distribution:** Plugin: `skill-maintainer` v0.2.1 / Skill Authoring; ChatGPT ZIP: `dist/chatgpt-skills/sm-skill-authoring.zip` / SM · Skill Authoring (the ZIP does not embed version/status; source and drift checks establish consistency)
 - **Activation-contract neighbors:** `documentation-sync`, `safe-fix-implementation`, `report-writer`, `skill-quality-audit`
 
@@ -547,6 +553,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 - **Canonical metadata:** `packs/engineering/skill-maintainer/skills/skill-quality-audit/skill.yaml`
 - **Version / status / risk:** `0.2.0` / `beta` / `tool_execution`
 - **Invocation identifier:** `skill-quality-audit`
+- **Execution profile:** classification=`standard`; default=`standard`; implicit invocation=yes
 - **Canonical purpose and boundary:** Perform a strictly read-only, pre-release quality audit of one AI Skill, a Pack, a plugin, or a Skills repository across structure, triggering, workflow, progressive resources, English source and cross-platform output, safety, and publishing integration. Use when maintainers want findings, severity, evidence, and a release recommendation; do not audit ordinary application code or PRs, run a broad project health check, gate a product release candidate, or automatically fix files.
 - **Use example:** Audit this AI Skill whose SKILL.md frontmatter has an extra field and a name that differs from its folder; report only.
 - **Do-not-use example:** Review this ordinary application pull request for correctness, regressions, and maintainability; it contains no AI Skill artifacts. → route to `safe-code-review`

@@ -30,6 +30,10 @@ permissions:
   destructive_actions_allowed: false
 risk_level:
   default: tool_execution
+execution:
+  classification: standard
+  default_mode: standard
+  allow_implicit_invocation: true
 output_schema:
   type: skill_quality_audit_report
 localization:

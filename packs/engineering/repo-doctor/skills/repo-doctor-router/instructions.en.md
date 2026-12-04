@@ -35,6 +35,8 @@ Use [execution modes](../../references/execution-modes.en.md) when detailed mode
    - A single design, interaction, state, or business-logic question that needs runnable evidence -> `decision-prototype`; production implementation is a separate later step.
    - Broad diff review -> `safe-code-review`; pre-change blast-radius analysis -> `change-impact-analysis`.
    - CI-specific failure -> `ci-failure-diagnosis`; complex non-CI runtime failure -> `bug-root-cause-analysis`.
+   - Single-run guarded end-to-end loop (read-only scan/diagnosis/review -> scope approval -> isolated fix -> independent verification + receipt) -> `scan-and-fix` (repository scan + repair), `debug-and-fix` (concrete symptom/CI failure + repair), or `review-and-harden` (diff review + confirmed hardening); use the read-only specialist above when no fix is requested.
+   - Explicit delegation or multiple truly independent parallel slices -> `multi-agent-workflow`.
    - Evidence-backed architecture friction and migration options -> `architecture-deepening-analysis`; a request to directly perform a large refactor requires clarification, impact analysis, planning, and explicit write authorization instead.
    - Documentation drift -> `documentation-sync`; candidate release -> `release-readiness-check`; long-session transfer -> `session-handoff`.
    - Other onboarding, health, or specialist review -> the narrowest active owner represented by the registry or active inventory.

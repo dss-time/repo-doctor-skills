@@ -14,6 +14,8 @@ summary:
 triggers:
   en:
     - Find why this CI job failed, fix the verified cause in a separate worktree, and run a regression check.
+    - Diagnose this failing test or runtime error, patch the confirmed root cause, and verify the fix.
+    - Debug and fix this defect in an isolated worktree without touching my unfinished edits.
 tool_requirements:
   filesystem: write
   git: required

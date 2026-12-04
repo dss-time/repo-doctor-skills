@@ -1,0 +1,6 @@
+interface:
+  display_name: "Report Writer"
+  short_description: "Report Writer"
+  default_prompt: "Use $report-writer for this task."
+policy:
+  allow_implicit_invocation: true

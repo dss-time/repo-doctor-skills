@@ -2,3 +2,5 @@ interface:
   display_name: "Report Writer"
   short_description: "Draft a structured, evidence-based report."
   default_prompt: "Use $report-writer. Draft a report from this material and distinguish evidence from inference."
+policy:
+  allow_implicit_invocation: true

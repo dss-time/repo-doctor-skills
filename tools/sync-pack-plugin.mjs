@@ -50,13 +50,15 @@ export const replyLanguageRule = "Always reply, ask clarifying questions, and wr
 
 export function renderInstallableSkill(skillDir) {
   const metadata = readSkillMetadata(skillDir);
+  const packRoot = path.dirname(path.dirname(skillDir));
+  const hasExecutionModes = existsSync(path.join(packRoot, "references", "execution-modes.en.md"));
   const instructions = readFileSync(path.join(skillDir, "instructions.en.md"), "utf8").trim()
     .replaceAll("../../references/", "references/").replaceAll("../../workflows.yaml", "references/workflows.yaml");
   const output = readFileSync(path.join(skillDir, "output.en.md"), "utf8").trim();
-  return `---\nname: ${path.basename(skillDir)}\ndescription: ${JSON.stringify(localizedDescription(metadata))}\n---\n\n${permissionContract(metadata.permissions)}\n\n${executionContract(metadata.execution)}\n\n${instructions}\n\n${output}\n`;
+  return `---\nname: ${path.basename(skillDir)}\ndescription: ${JSON.stringify(localizedDescription(metadata))}\n---\n\n${permissionContract(metadata.permissions)}\n\n${executionContract(metadata.execution, { hasExecutionModes })}\n\n${instructions}\n\n${output}\n`;
 }
 
-export function executionContract(execution) {
+export function executionContract(execution, { hasExecutionModes = true } = {}) {
   if (!execution) return "## Execution Contract\n\n" + replyLanguageRule;
   const defaultMode = execution.default_mode;
   const implicit = execution.allow_implicit_invocation;
@@ -66,7 +68,9 @@ export function executionContract(execution) {
     `Mode: \`${defaultMode}\` (${implicit ? "bounded implicit invocation allowed" : "explicit invocation only"}). Stay within this Skill's scope and pause for new material decisions or authorization.`,
     "For a human-only blocker, give the location, action, success signal and resume step. Never ask for secret values or assume completion.",
     replyLanguageRule,
-    "Use `audit` for high-risk work. Read `references/execution-modes.en.md` when mode selection is unclear.",
+    hasExecutionModes
+      ? "Use `audit` for high-risk work. Read `references/execution-modes.en.md` when mode selection is unclear."
+      : "Use `audit` for high-risk work.",
   ].join("\n");
 }
 

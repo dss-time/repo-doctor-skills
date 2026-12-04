@@ -1,0 +1,6 @@
+interface:
+  display_name: "Meeting Notes to Actions"
+  short_description: "Meeting Notes to Actions"
+  default_prompt: "Use $meeting-notes-to-actions for this task."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Skill Quality Audit"
+  short_description: "Skill Quality Audit"
+  default_prompt: "Use $skill-quality-audit for this task."
+policy:
+  allow_implicit_invocation: true

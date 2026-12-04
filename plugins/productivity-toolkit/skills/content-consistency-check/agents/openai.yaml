@@ -2,3 +2,5 @@ interface:
   display_name: "Content Consistency Check"
   short_description: "Compare facts, figures, terms, and links across materials."
   default_prompt: "Use $content-consistency-check. Compare these materials and report discrepancies with the source evidence."
+policy:
+  allow_implicit_invocation: true

@@ -2,3 +2,5 @@ interface:
   display_name: "Skill Quality Audit"
   short_description: "Audit Skill structure, triggering, safety, and packaging."
   default_prompt: "Use $skill-quality-audit. Audit this Skill for release readiness without editing it."
+policy:
+  allow_implicit_invocation: true

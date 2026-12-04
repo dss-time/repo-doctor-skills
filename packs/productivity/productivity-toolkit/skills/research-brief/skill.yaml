@@ -30,6 +30,10 @@ permissions:
   destructive_actions_allowed: false
 risk_level:
   default: networked
+execution:
+  classification: standard
+  default_mode: standard
+  allow_implicit_invocation: true
 output_schema:
   type: research_brief
 localization:

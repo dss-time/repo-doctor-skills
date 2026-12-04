@@ -2,3 +2,5 @@ interface:
   display_name: "Meeting Notes to Actions"
   short_description: "Extract decisions, actions, owners, and due dates."
   default_prompt: "Use $meeting-notes-to-actions. Extract decisions and actions. Mark unassigned owners and dates TBD."
+policy:
+  allow_implicit_invocation: true

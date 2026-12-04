@@ -490,12 +490,13 @@
 - **Canonical 元数据：** `packs/productivity/productivity-toolkit/skills/report-writer/skill.yaml`
 - **版本 / 状态 / 风险：** `0.2.0` / `beta` / `safe_edit`
 - **调用标识：** `report-writer`
+- **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 撰写结构清晰、证据边界明确的报告
 - **Canonical 用途与边界（英文）：** Draft or revise a structured report from user-provided goals, audience, evidence, and format, separating facts, quotations, inferences, recommendations, and unknowns. Use when the deliverable is a report; use research-brief when the main task is gathering and synthesizing evidence, and do not invent missing facts or claim DOCX/PDF generation without available tools and explicit authorization.
 - **适合使用的例子：** 根据这些已经提供的访谈和数据撰写结构化报告，区分事实、推断和未知。
 - **不应使用的例子：** 请先联网搜集当前官方资料、交叉验证冲突并制作研究简报。 → 应转给 `research-brief`
-- **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=是；允许破坏性操作=否
-- **工具需求：** filesystem=write, git=none, shell=optional, web=optional
+- **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
+- **工具需求：** filesystem=write, git=none, shell=optional, web=none
 - **分发：** 插件：`productivity-toolkit` v0.2.0 / Report Writer；ChatGPT ZIP：`dist/chatgpt-skills/pt-report-writer.zip` / PT · Report Writer（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `research-brief`
 
@@ -504,6 +505,7 @@
 - **Canonical 元数据：** `packs/productivity/productivity-toolkit/skills/research-brief/skill.yaml`
 - **版本 / 状态 / 风险：** `0.1.0` / `beta` / `networked`
 - **调用标识：** `research-brief`
+- **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 定义并完成范围明确的研究简报
 - **Canonical 用途与边界（英文）：** Define and answer a bounded research question with a source plan, evidence ledger, cross-checking, conclusions, unknowns, and next steps. Use when gathering or synthesizing evidence is the primary task; use report-writer when supplied material only needs a polished report, and never claim current research without accessible sources or network capability.
 - **适合使用的例子：** 围绕这个明确问题研究官方和原始来源，记录发布、事件和访问日期并制作简报。
@@ -518,6 +520,7 @@
 - **Canonical 元数据：** `packs/productivity/productivity-toolkit/skills/meeting-notes-to-actions/skill.yaml`
 - **版本 / 状态 / 风险：** `0.1.0` / `beta` / `advisory`
 - **调用标识：** `meeting-notes-to-actions`
+- **执行配置：** 分类=`lightweight`；默认=`fast`；允许隐式调用=是
 - **中文作用：** 把会议记录整理为可执行的行动项
 - **Canonical 用途与边界（英文）：** Convert supplied meeting notes or transcripts into a summary, decisions, action items, owners, due dates, dependencies, and open questions while distinguishing discussion, proposals, decisions, and commitments. Use when the source is meeting material; do not invent owners, dates, decisions, or task-system updates, and mark missing fields TBD.
 - **适合使用的例子：** 把会议记录整理成摘要、决定和行动项，缺失负责人或日期全部写 TBD。
@@ -532,12 +535,13 @@
 - **Canonical 元数据：** `packs/productivity/productivity-toolkit/skills/presentation-outline/skill.yaml`
 - **版本 / 状态 / 风险：** `0.1.0` / `beta` / `safe_edit`
 - **调用标识：** `presentation-outline`
+- **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 为目标受众设计可执行的演示提纲
 - **Canonical 用途与边界（英文）：** Design an audience-specific presentation story and slide-by-slide outline with each slide's purpose, title, key points, evidence, and suggested visual. Use when the default deliverable is an outline; generate PPTX only when the user explicitly requests it and capable presentation tools are available, and do not invent missing data or turn a report into dense slides.
 - **适合使用的例子：** 为十五分钟演示设计故事线和逐页大纲，包括每页目的、证据和视觉建议，不生成 PPTX。
 - **不应使用的例子：** 根据完整材料撰写带摘要、方法、发现和建议的正式报告。 → 应转给 `report-writer`
-- **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=是；允许破坏性操作=否
-- **工具需求：** filesystem=write, git=none, shell=optional, web=optional
+- **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
+- **工具需求：** filesystem=write, git=none, shell=optional, web=none
 - **分发：** 插件：`productivity-toolkit` v0.2.0 / Presentation Outline；ChatGPT ZIP：`dist/chatgpt-skills/pt-presentation-outline.zip` / PT · Presentation Outline（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `report-writer`、`research-brief`、`content-consistency-check`
 
@@ -546,12 +550,13 @@
 - **Canonical 元数据：** `packs/productivity/productivity-toolkit/skills/content-consistency-check/skill.yaml`
 - **版本 / 状态 / 风险：** `0.1.1` / `beta` / `tool_execution`
 - **调用标识：** `content-consistency-check`
+- **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 检查多个材料之间的事实与术语一致性
 - **Canonical 用途与边界（英文）：** Compare one or more artifacts for conflicting terminology, figures, dates, units, people, versions, links, and conclusions, reporting both locations, severity, conflict type, and a recommended authority. Use when reconciliation across content is primary; do not select a correct value without authoritative evidence or claim unsupported file-format checks.
 - **适合使用的例子：** 对比报告、表格、PDF 和演示中的术语、数字、日期、单位、版本和结论冲突。
 - **不应使用的例子：** 整体审查一份文档的论证、结构、语法和完整性，不需要跨文件核对。 → 应转给 当前没有匹配的仓库 Skill；停止并说明边界
-- **声明权限：** 读取文件=是；写入文件=否；运行 shell=是；访问网络=是；允许破坏性操作=否
-- **工具需求：** filesystem=read, git=none, shell=optional, web=optional
+- **声明权限：** 读取文件=是；写入文件=否；运行 shell=是；访问网络=否；允许破坏性操作=否
+- **工具需求：** filesystem=read, git=none, shell=optional, web=none
 - **分发：** 插件：`productivity-toolkit` v0.2.0 / Content Consistency Check；ChatGPT ZIP：`dist/chatgpt-skills/pt-content-consistency-check.zip` / PT · Content Consistency Check（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** 无
 
@@ -569,12 +574,13 @@
 - **Canonical 元数据：** `packs/engineering/skill-maintainer/skills/skill-authoring/skill.yaml`
 - **版本 / 状态 / 风险：** `0.2.0` / `beta` / `safe_edit`
 - **调用标识：** `skill-authoring`
+- **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 按仓库约定设计和编写高质量 Skill
 - **Canonical 用途与边界（英文）：** Engineer one new or updated AI Skill in this Skills repository from concrete use cases through canonical source, minimal resources, English metadata, UI integration, activation contracts, validation, and cross-platform build inspection. Use when a maintainer explicitly wants a reusable Skill artifact, not for a one-off prompt, using an existing business Skill, empty plugin scaffolding, ordinary code changes, or silently creating multiple Skills.
 - **适合使用的例子：** 请按这个仓库现有脚手架工程化创建一个双语 AI Skill，包含真实触发例、反例、UI 元数据和跨平台验证。
 - **不应使用的例子：** 只帮我把这一封一次性请假邮件润色得更自然，不要创建任何可复用 Skill。 → 应转给 当前没有匹配的仓库 Skill；停止并说明边界
-- **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=是；允许破坏性操作=否
-- **工具需求：** filesystem=write, git=optional, shell=optional, web=optional
+- **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
+- **工具需求：** filesystem=write, git=optional, shell=optional, web=none
 - **分发：** 插件：`skill-maintainer` v0.2.1 / Skill Authoring；ChatGPT ZIP：`dist/chatgpt-skills/sm-skill-authoring.zip` / SM · Skill Authoring（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `documentation-sync`、`safe-fix-implementation`、`report-writer`、`skill-quality-audit`
 
@@ -583,6 +589,7 @@
 - **Canonical 元数据：** `packs/engineering/skill-maintainer/skills/skill-quality-audit/skill.yaml`
 - **版本 / 状态 / 风险：** `0.2.0` / `beta` / `tool_execution`
 - **调用标识：** `skill-quality-audit`
+- **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 审计 Skill 的触发、边界、权限和输出质量
 - **Canonical 用途与边界（英文）：** Perform a strictly read-only, pre-release quality audit of one AI Skill, a Pack, a plugin, or a Skills repository across structure, triggering, workflow, progressive resources, English source and cross-platform output, safety, and publishing integration. Use when maintainers want findings, severity, evidence, and a release recommendation; do not audit ordinary application code or PRs, run a broad project health check, gate a product release candidate, or automatically fix files.
 - **适合使用的例子：** 发布前只读审计这个结构合法的 AI Skill，并在没有问题时也给出有证据的评分卡和发布建议。

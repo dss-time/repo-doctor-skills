@@ -2,3 +2,5 @@ interface:
   display_name: "Research Brief"
   short_description: "Cross-check sources and produce a research brief."
   default_prompt: "Use $research-brief. Research this question, cite sources, and flag any evidence gaps."
+policy:
+  allow_implicit_invocation: true

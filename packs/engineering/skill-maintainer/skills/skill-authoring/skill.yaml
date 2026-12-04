@@ -21,15 +21,19 @@ tool_requirements:
   filesystem: write
   git: optional
   shell: optional
-  web: optional
+  web: none
 permissions:
   read_files: true
   write_files: true
   run_shell_commands: true
-  access_network: true
+  access_network: false
   destructive_actions_allowed: false
 risk_level:
   default: safe_edit
+execution:
+  classification: standard
+  default_mode: standard
+  allow_implicit_invocation: true
 output_schema:
   type: skill_authoring_report
 localization:
