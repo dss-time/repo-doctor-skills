@@ -11,6 +11,9 @@ import {
 } from "../../tools/generate-skill-catalog.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const releaseContract = JSON.parse(readFileSync(path.join(root, "tools", "release-contract.json"), "utf8"));
+const expectedPackCount = releaseContract.packs.length;
+const expectedActiveSkillCount = releaseContract.packs.reduce((sum, pack) => sum + pack.activeSkillCount, 0);
 const model = collectCatalogModel(root);
 
 for (const filename of ["README.md", "README.zh-CN.md"]) {
@@ -31,17 +34,13 @@ for (const filename of ["docs/WORKFLOW_COOKBOOK.md", "docs/WORKFLOW_COOKBOOK.zh-
     `${filename} must allow reuse of valid scoped authorization`);
 }
 
-assert.equal(model.projectVersion, "0.13.0", "expected prepared project version 0.13.0");
-assert.equal(model.counts.packs, 3, "expected three active Packs");
-assert.equal(model.counts.skills, 39, "expected 39 active Skills");
-assert.equal(model.counts.pluginSkills, 39, "expected 39 plugin/ChatGPT-distributed Skills");
+assert.equal(model.projectVersion, releaseContract.projectVersion, `expected prepared project version ${releaseContract.projectVersion}`);
+assert.equal(model.counts.packs, expectedPackCount, `expected ${expectedPackCount} active Packs`);
+assert.equal(model.counts.skills, expectedActiveSkillCount, `expected ${expectedActiveSkillCount} active Skills`);
+assert.equal(model.counts.pluginSkills, expectedActiveSkillCount, `expected ${expectedActiveSkillCount} plugin/ChatGPT-distributed Skills`);
 assert.equal(model.counts.regularOnlySkills, 0, "expected zero regular-build-only Skills");
 
-const expectedPackCounts = new Map([
-  ["engineering.repo-doctor", 32],
-  ["productivity.productivity-toolkit", 5],
-  ["engineering.skill-maintainer", 2],
-]);
+const expectedPackCounts = new Map(releaseContract.packs.map((pack) => [pack.id, pack.activeSkillCount]));
 for (const pack of model.packs) {
   assert.equal(
     pack.skills.length,
@@ -79,7 +78,10 @@ for (const pack of model.packs) {
     publishedSlugs.add(skill.interface.publishedSlug);
   }
 }
-assert.deepEqual(Object.fromEntries(prefixCounts), { rd: 32, pt: 5, sm: 2 });
+const expectedPrefixCounts = Object.fromEntries(
+  releaseContract.packs.map((pack) => [catalogDistributionRegistry[pack.id].publishPrefix, pack.activeSkillCount]),
+);
+assert.deepEqual(Object.fromEntries(prefixCounts), expectedPrefixCounts);
 
 for (const locale of ["en", "zh-CN"]) {
   const first = renderCatalog(model, locale);
@@ -96,4 +98,4 @@ for (const [filename, expected] of Object.entries(generatedCatalogs(model))) {
 }
 assert.deepEqual(checkCatalogs(root), [], "generated catalogs must be current");
 
-console.log("User documentation catalog tests passed (3 Packs, 39 Skills, 39 plugin/ZIP distributions).");
+console.log(`User documentation catalog tests passed (${expectedPackCount} Packs, ${expectedActiveSkillCount} Skills, ${expectedActiveSkillCount} plugin/ZIP distributions).`);

@@ -25,6 +25,8 @@ import { createDeterministicZip, listZipEntries, readZipEntry } from "../../tool
 import { discoverActivePackSkills } from "../../tools/sync-pack-plugin.mjs";
 
 const root = process.cwd();
+const releaseContract = JSON.parse(readFileSync(path.join(root, "tools", "release-contract.json"), "utf8"));
+const expectedPluginSkillCount = releaseContract.packs.reduce((sum, pack) => sum + pack.activeSkillCount, 0);
 const buildScript = path.join(root, "tools", "build-skills.mjs");
 const failures = [];
 
@@ -116,7 +118,10 @@ for (const { packRoot, pluginRoot, prefix } of pluginBuilds) {
     expect(renderedDocument.body === sourceDocument.body, `${prefix}-${slug} should preserve the plugin body`);
   }
 }
-expect(pluginSkillCount === 39, `ChatGPT source coverage should include 39 plugin Skills, received ${pluginSkillCount}`);
+expect(
+  pluginSkillCount === expectedPluginSkillCount,
+  `ChatGPT source coverage should include ${expectedPluginSkillCount} plugin Skills, received ${pluginSkillCount}`,
+);
 
 const repoDoctorPack = path.join(root, "packs", "engineering", "repo-doctor");
 
@@ -310,4 +315,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("Build integrity tests passed for descriptions, 39 plugin Skills, manifest ordering, filesystem perturbation, and ZIP determinism.");
+console.log(`Build integrity tests passed for descriptions, ${expectedPluginSkillCount} plugin Skills, manifest ordering, filesystem perturbation, and ZIP determinism.`);

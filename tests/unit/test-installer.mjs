@@ -10,6 +10,10 @@ import { install, recommendedSkills, runInstallerCli } from "../../src/install.m
 import { readInstallationState } from "../../src/installation-state.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const releaseContract = JSON.parse(readFileSync(path.join(root, "tools", "release-contract.json"), "utf8"));
+const expectedFullCount = releaseContract.packs.reduce((sum, pack) => sum + pack.activeSkillCount, 0);
+const expectedRecommendedCount = recommendedSkills.length;
+const expectedExpansionCount = expectedFullCount - expectedRecommendedCount;
 const tempRoot = mkdtempSync(path.join(tmpdir(), "repo-doctor-installer-"));
 
 try {
@@ -38,7 +42,7 @@ try {
   assert.deepEqual(installed, [...recommendedSkills].sort());
   for (const slug of installed) assert.ok(existsSync(path.join(target, slug, "SKILL.md")), `${slug}: SKILL.md missing`);
   assert.match(result.stdout, /Repo Doctor Skills installed\./);
-  assert.match(result.stdout, /Installed: 7 Skills/);
+  assert.match(result.stdout, new RegExp(`Installed: ${expectedRecommendedCount} Skills`));
   assert.match(result.stdout, /Preset: Recommended/);
   assert.match(result.stdout, /\$debug-and-fix/);
   assert.match(result.stdout, /unchanged: 0/);
@@ -52,8 +56,8 @@ try {
     fullTarget,
   ], { cwd: root, encoding: "utf8", env: { ...process.env, HOME: path.join(tempRoot, "isolated-home") }, timeout: 15000 });
   assert.equal(full.status, 0, full.stderr || full.stdout);
-  assert.equal(readdirSync(fullTarget, { withFileTypes: true }).filter((entry) => entry.isDirectory()).length, 39);
-  assert.match(full.stdout, /Installed: 39 Skills/);
+  assert.equal(readdirSync(fullTarget, { withFileTypes: true }).filter((entry) => entry.isDirectory()).length, expectedFullCount);
+  assert.match(full.stdout, new RegExp(`Installed: ${expectedFullCount} Skills`));
   assert.match(full.stdout, /Preset: Full/);
 
   const cli = (args) => spawnSync(process.execPath, [path.join(root, "src/install.mjs"), ...args], {
@@ -61,11 +65,11 @@ try {
   });
   const repeated = cli(["--target-dir", target]);
   assert.equal(repeated.status, 0, repeated.stderr);
-  assert.match(repeated.stdout, /Installed: 0 Skills; unchanged: 7/);
+  assert.match(repeated.stdout, new RegExp(`Installed: 0 Skills; unchanged: ${expectedRecommendedCount}`));
   const expansion = cli(["--preset", "full", "--target-dir", target]);
   assert.equal(expansion.status, 0, expansion.stderr);
-  assert.match(expansion.stdout, /Installed: 32 Skills; unchanged: 7/);
-  assert.equal(readdirSync(target).length, 39);
+  assert.match(expansion.stdout, new RegExp(`Installed: ${expectedExpansionCount} Skills; unchanged: ${expectedRecommendedCount}`));
+  assert.equal(readdirSync(target).length, expectedFullCount);
 
   const featureTarget = path.join(tempRoot, "feature-only");
   const featureInstall = cli(["--skill", "feature-implementation", "--language", "en", "--target-dir", featureTarget]);
@@ -148,7 +152,7 @@ try {
   assert.equal(readFileSync(changedFile, "utf8"), originalContent);
   assert.ok(!existsSync(staleResource), "replacement must remove stale resources");
   assert.equal(readFileSync(unselectedFile, "utf8"), "unselected local edit\n");
-  assert.equal(readdirSync(target).length, 39, "replacement must reuse the same Skill directory");
+  assert.equal(readdirSync(target).length, expectedFullCount, "replacement must reuse the same Skill directory");
 
   writeFileSync(changedFile, "legacy force edit\n");
   const legacyForce = cli(["--skill", "safe-code-review", "--target-dir", target, "--force"]);
@@ -278,7 +282,7 @@ try {
 
   const removedAll = runBin(["uninstall", "--all", "--target-dir", uninstallTarget]);
   assert.equal(removedAll.status, 0, removedAll.stderr || removedAll.stdout);
-  assert.match(removedAll.stdout, /Removed: 7 Skills/);
+  assert.match(removedAll.stdout, new RegExp(`Removed: ${expectedRecommendedCount} Skills`));
   assert.deepEqual(readdirSync(uninstallTarget), ["third-party-skill"]);
   assert.deepEqual(readInstallationState(uninstallTarget).entries, {});
 
@@ -291,4 +295,4 @@ try {
 }
 
 assert.ok(!existsSync(tempRoot), "installer test temp directory was not cleaned");
-console.log("Installer tests passed: Recommended 7/7, Full 39/39, explicit Codex target, ambiguous-target safety, and cleanup.");
+console.log(`Installer tests passed: Recommended ${expectedRecommendedCount}/${expectedRecommendedCount}, Full ${expectedFullCount}/${expectedFullCount}, explicit Codex target, ambiguous-target safety, and cleanup.`);

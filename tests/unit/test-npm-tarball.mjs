@@ -4,8 +4,12 @@ import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { recommendedSkills } from "../../src/install.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const releaseContract = JSON.parse(readFileSync(path.join(root, "tools", "release-contract.json"), "utf8"));
+const expectedFullCount = releaseContract.packs.reduce((sum, pack) => sum + pack.activeSkillCount, 0);
+const expectedRecommendedCount = recommendedSkills.length;
 const tempRoot = mkdtempSync(path.join(tmpdir(), "repo-doctor-npm-tarball-"));
 
 function runNpm(args, options) {
@@ -145,24 +149,24 @@ try {
   const recommendedTarget = path.join(tempRoot, "recommended");
   const recommended = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
   assert.equal(recommended.status, 0, recommended.stderr || recommended.stdout);
-  assert.equal(installedCount(recommendedTarget), 7);
-  assert.match(recommended.stdout, /Installed: 7 Skills/);
+  assert.equal(installedCount(recommendedTarget), expectedRecommendedCount);
+  assert.match(recommended.stdout, new RegExp(`Installed: ${expectedRecommendedCount} Skills`));
   assert.match(recommended.stdout, /Preset: Recommended/);
   assert.match(recommended.stdout, /\$debug-and-fix/);
 
   const fullTarget = path.join(tempRoot, "full");
   const full = runNpx(tarball, ["install", "--preset", "full", "--target-dir", fullTarget]);
   assert.equal(full.status, 0, full.stderr || full.stdout);
-  assert.equal(installedCount(fullTarget), 39);
-  assert.match(full.stdout, /Installed: 39 Skills/);
+  assert.equal(installedCount(fullTarget), expectedFullCount);
+  assert.match(full.stdout, new RegExp(`Installed: ${expectedFullCount} Skills`));
   assert.match(full.stdout, /Preset: Full/);
   const installedState = runState(["installations", "check", "--target-dir", fullTarget]);
   assert.equal(installedState.targets[0].ledger_status, "valid");
-  assert.equal(installedState.targets[0].records.length, 39);
+  assert.equal(installedState.targets[0].records.length, expectedFullCount);
 
   const collision = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
   assert.equal(collision.status, 0, collision.stderr);
-  assert.match(collision.stdout, /unchanged: 7/);
+  assert.match(collision.stdout, new RegExp(`unchanged: ${expectedRecommendedCount}`));
   const modifiedSkill = path.join(recommendedTarget, "safe-code-review", "SKILL.md");
   const originalSkill = readFileSync(modifiedSkill, "utf8");
   const staleResource = path.join(recommendedTarget, "safe-code-review", "old-resource.md");
@@ -172,7 +176,7 @@ try {
   assert.equal(replacement.status, 0, replacement.stderr || replacement.stdout);
   assert.equal(readFileSync(modifiedSkill, "utf8"), originalSkill);
   assert.ok(!existsSync(staleResource));
-  assert.equal(installedCount(recommendedTarget), 7);
+  assert.equal(installedCount(recommendedTarget), expectedRecommendedCount);
   assert.match(replacement.stdout, /Installed: 1 Skills; unchanged: 6/);
   const forced = runNpx(tarball, ["install", "--target-dir", recommendedTarget, "--force"]);
   assert.equal(forced.status, 0, forced.stderr || forced.stdout);
@@ -210,4 +214,4 @@ try {
 }
 
 assert.ok(!existsSync(tempRoot), "npm tarball test temp directory was not cleaned");
-console.log("npm tarball tests passed: minimal contents, isolated CLI, Recommended 7/7, Full 39/39, options, safety, and cleanup.");
+console.log(`npm tarball tests passed: minimal contents, isolated CLI, Recommended ${expectedRecommendedCount}/${expectedRecommendedCount}, Full ${expectedFullCount}/${expectedFullCount}, options, safety, and cleanup.`);
