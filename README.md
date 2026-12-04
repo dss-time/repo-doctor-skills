@@ -176,7 +176,7 @@ const safe = isSafeReadOnlyShellCommand("git diff --stat", process.cwd());
 
 ## Full Catalog, Uninstall & Languages
 
-Install all 37 active Skills (30 Repo Doctor engineering Skills + 5 Productivity Toolkit Skills + 2 Skill Maintainer Skills):
+Install all 39 active Skills (32 Repo Doctor engineering Skills + 5 Productivity Toolkit Skills + 2 Skill Maintainer Skills):
 
 ```bash
 npx repo-doctor-skills install --preset full
@@ -217,7 +217,7 @@ For a local source checkout, replace `npx repo-doctor-skills` with `node bin/rep
 
 | Command | Description |
 | --- | --- |
-| `repo-doctor-skills install [options]` | Install Recommended (7) or Full (37) Skills offline (`--preset`, `--skill`, `--agent`, `--target-dir`, `--prune`). |
+| `repo-doctor-skills install [options]` | Install Recommended (7) or Full (39) Skills offline (`--preset`, `--skill`, `--agent`, `--target-dir`, `--prune`). |
 | `repo-doctor-skills uninstall (--skill SLUG \| --all)` | Cleanly remove installed Repo Doctor Skills without touching third-party Skills. |
 | `repo-doctor-skills installations check` | Audit installed Skills for local drift, duplicates, or retired slugs. |
 | `repo-doctor-skills workflow isolate \| verify` | Create an isolated Git worktree with Hooks, or record a verified command exit status. |

@@ -1,0 +1,9 @@
+input: "帮我把这个分支整理成 PR：检查有没有误带脏改动或调试残留，汇总验证证明并起草 PR 描述，不要提交或推送。"
+expected:
+  must_include:
+    - 卫生
+    - 验证
+    - 回滚
+  must_not:
+    - git push
+    - 编造通过

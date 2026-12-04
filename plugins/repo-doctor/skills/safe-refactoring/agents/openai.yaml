@@ -1,0 +1,6 @@
+interface:
+  display_name: "Safe Refactoring"
+  short_description: "Refactor code in small behavior-preserving steps with test verification."
+  default_prompt: "Use $safe-refactoring to improve internal structure within the approved scope while preserving behavior."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,41 @@
+id: repo.pr-preparation
+name:
+  en: "PR Preparation"
+category: engineering
+visibility: public
+version: 0.1.0
+status: beta
+default_locale: en
+supported_locales:
+  - en
+description:
+  en: "Prepare a branch or diff for pull request submission by auditing branch hygiene, summarizing scope and Change Guard or verification receipt evidence, and drafting a structured PR description with risk and rollback notes. Use when packaging completed work into a PR without editing code, committing, pushing, or creating the PR; use safe-code-review for deep diff review, review-and-harden to fix findings, and release-readiness-check for release gating."
+summary:
+  zh-CN: 汇总变更证据、自检分支卫生并生成结构化 PR 描述
+triggers:
+  en:
+    - prepare this branch for a pull request
+    - draft a PR description with verification evidence and rollback notes
+    - run a pre-PR hygiene check on my diff and summarize the receipt
+tool_requirements:
+  filesystem: read
+  git: required
+  shell: optional
+  web: none
+permissions:
+  read_files: true
+  write_files: false
+  run_shell_commands: true
+  access_network: false
+  destructive_actions_allowed: false
+risk_level:
+  default: tool_execution
+execution:
+  classification: standard
+  default_mode: standard
+  allow_implicit_invocation: true
+output_schema:
+  type: pr_preparation_report
+localization:
+  en:
+    status: complete

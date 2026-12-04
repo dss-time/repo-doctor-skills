@@ -69,7 +69,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 
 See [Legacy Codex Plugin](LEGACY_CODEX_PLUGIN.md) for the compatibility path and host-specific notes.
 
-Current source contains 37 Skills: Repo Doctor has 30 and the three plugins contain 37 together. A Full source installation includes all 37. Release 0.11.0 distributes 34 Skills and 34 ChatGPT ZIPs, including the six PDF/Word/Excel removals and two requirements/planning consolidations.
+Current source contains 39 Skills: Repo Doctor has 32 and the three plugins contain 39 together. A Full source installation includes all 39. Release 0.11.0 distributes 34 Skills and 34 ChatGPT ZIPs, including the six PDF/Word/Excel removals and two requirements/planning consolidations.
 
 ## 3. ChatGPT single-Skill ZIPs
 
@@ -89,7 +89,7 @@ Prefixes identify the source library:
 | `pt-*` | Productivity Toolkit | `pt-report-writer.zip` |
 | `sm-*` | Skill Maintainer | `sm-skill-quality-audit.zip` |
 
-The `$slug` syntax is not guaranteed for personally uploaded ChatGPT Skills. All 37 current source Skills have standalone ChatGPT ZIPs.
+The `$slug` syntax is not guaranteed for personally uploaded ChatGPT Skills. All 39 current source Skills have standalone ChatGPT ZIPs.
 
 ## 4. Other platform outputs
 

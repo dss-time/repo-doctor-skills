@@ -44,3 +44,5 @@ skills:
   - scan-and-fix
   - debug-and-fix
   - review-and-harden
+  - pr-preparation
+  - safe-refactoring

@@ -1,0 +1,41 @@
+id: repo.safe-refactoring
+name:
+  en: "Safe Refactoring"
+category: engineering
+visibility: public
+version: 0.1.0
+status: beta
+default_locale: en
+supported_locales:
+  - en
+description:
+  en: "Refactor existing code in small, behavior-preserving steps within an explicitly authorized scope after confirming characterization or regression coverage. Use when improving internal structure, readability, or modularity without changing externally observable behavior; use safe-fix-implementation for bug fixes, feature-implementation for new behavior, and architecture-deepening-analysis for read-only architectural option comparison."
+summary:
+  zh-CN: 在测试保护下按小步执行行为等价的安全重构
+triggers:
+  en:
+    - refactor this module without changing behavior
+    - safely simplify and extract helpers in this file with test verification
+    - perform a behavior-preserving refactor within this approved scope
+tool_requirements:
+  filesystem: write
+  git: optional
+  shell: optional
+  web: none
+permissions:
+  read_files: true
+  write_files: true
+  run_shell_commands: true
+  access_network: false
+  destructive_actions_allowed: false
+risk_level:
+  default: safe_edit
+execution:
+  classification: standard
+  default_mode: standard
+  allow_implicit_invocation: true
+output_schema:
+  type: safe_refactoring_report
+localization:
+  en:
+    status: complete

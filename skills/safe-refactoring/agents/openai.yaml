@@ -1,0 +1,6 @@
+interface:
+  display_name: "Safe Refactoring"
+  short_description: "Safe Refactoring"
+  default_prompt: "Use $safe-refactoring for this task."
+policy:
+  allow_implicit_invocation: true

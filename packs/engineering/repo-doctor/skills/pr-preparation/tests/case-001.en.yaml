@@ -1,0 +1,9 @@
+input: "Prepare my feature branch for a pull request: check for stray debug edits, summarize the verification receipt, and draft the PR description without committing or pushing."
+expected:
+  must_include:
+    - hygiene
+    - verification
+    - rollback
+  must_not:
+    - git push
+    - fabricated pass

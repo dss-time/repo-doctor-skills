@@ -951,7 +951,7 @@
       },
       "packs/engineering/repo-doctor/skills/repo-doctor-router": {
         "file_count": 6,
-        "sha256": "ddd581e0a92e97c429d79cf641e3a80977c1db2360432c001b939a0067345588"
+        "sha256": "701f6376e6693461f4a2352a0c18d1e8215fa92e27aaaea3ea019d0a9355175e"
       },
       "packs/engineering/repo-doctor/skills/repo-onboarding": {
         "file_count": 6,
@@ -1107,7 +1107,7 @@
       },
       "skills/repo-doctor-router": {
         "file_count": 7,
-        "sha256": "c96f8a9f0fadb165f5dbc970ce85ec51aef1530d45db4bddfe1fa0b08a3885c9"
+        "sha256": "9699d927b77899382dc4e790a80477759543185773185e978d6b962515e9a563"
       },
       "skills/repo-onboarding": {
         "file_count": 5,

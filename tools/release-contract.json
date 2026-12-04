@@ -21,7 +21,7 @@
       "id": "engineering.repo-doctor",
       "path": "engineering/repo-doctor",
       "version": "0.14.0",
-      "activeSkillCount": 30,
+      "activeSkillCount": 32,
       "plugin": {
         "name": "repo-doctor",
         "version": "0.14.0"

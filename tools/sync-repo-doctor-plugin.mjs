@@ -15,6 +15,14 @@ const interfaces = {
     shortDescription: "Review a diff, fix confirmed findings, and produce a PR receipt.",
     defaultPrompt: "Use $review-and-harden to review this diff and verify scoped hardening.",
   },
+  "pr-preparation": {
+    shortDescription: "Audit branch hygiene, summarize receipts, and draft a PR description.",
+    defaultPrompt: "Use $pr-preparation to run a read-only pre-PR hygiene check and draft a structured PR description.",
+  },
+  "safe-refactoring": {
+    shortDescription: "Refactor code in small behavior-preserving steps with test verification.",
+    defaultPrompt: "Use $safe-refactoring to improve internal structure within the approved scope while preserving behavior.",
+  },
   "multi-agent-workflow": {
     shortDescription: "Choose and coordinate single-agent or multi-agent execution.",
     defaultPrompt: "Use $multi-agent-workflow. Choose single or multi mode, reuse existing Skills, and verify integration.",

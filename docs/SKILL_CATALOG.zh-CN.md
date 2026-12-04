@@ -2,7 +2,7 @@
 
 > 此文件由 `tools/generate-skill-catalog.mjs` 基于 `packs/`、activation contracts 和插件 UI 元数据确定性生成。请勿手工编辑；运行 `node tools/generate-skill-catalog.mjs` 更新。
 
-本目录对应项目版本 `0.13.0` 的当前工作树，收录 3 个 active Pack 中的 37 个 active Skill。当前其中 37 个配置了插件兼容产物和独立 ChatGPT ZIP，0 个仅进入常规跨平台构建产物。相邻 Skill 来自 302 条 activation contract 以及 canonical description 中明确提到的 Skill。
+本目录对应项目版本 `0.13.0` 的当前工作树，收录 3 个 active Pack 中的 39 个 active Skill。当前其中 39 个配置了插件兼容产物和独立 ChatGPT ZIP，0 个仅进入常规跨平台构建产物。相邻 Skill 来自 316 条 activation contract 以及 canonical description 中明确提到的 Skill。
 
 这里的 **beta** 表示已经可以公开使用并通过当前仓库的 contract、构建和文档验证，但仍需要真实环境反馈。v0.7.3 Skill 集合具有 GPT-6.1 Sol（low）317/317 次真实 Codex 调用 PASS 证据（不代表后续工作树修改已经重测），包括核心路由、双语工作流、模式、三态判定和权限边界。`stable` 也只表示成熟度更高，不代表绝对无 Bug。
 
@@ -21,10 +21,10 @@
 
 - **Pack ID：** `engineering.repo-doctor`
 - **Canonical：** `packs/engineering/repo-doctor/pack.yaml`
-- **Active Skill：** 30
+- **Active Skill：** 32
 - **Pack 版本 / 状态：** `0.14.0` / `beta`
 - **Canonical Pack 说明：** 用于理解、审查、诊断和安全修改软件仓库的公开安全技能包。
-- **实际 active 清单：** `repo-doctor-router`、`repo-onboarding`、`requirements-clarification`、`safe-change-plan`、`decision-prototype`、`bug-root-cause-analysis`、`project-health-check`、`safe-code-review`、`change-impact-analysis`、`test-gap-analysis`、`safe-test-implementation`、`ci-failure-diagnosis`、`documentation-sync`、`release-readiness-check`、`dependency-upgrade-analysis`、`api-contract-review`、`database-migration-review`、`dead-code-verification`、`security-focused-review`、`performance-regression-analysis`、`architecture-deepening-analysis`、`architecture-decision-record`、`configuration-audit`、`session-handoff`、`safe-fix-implementation`、`feature-implementation`、`multi-agent-workflow`、`scan-and-fix`、`debug-and-fix`、`review-and-harden`
+- **实际 active 清单：** `repo-doctor-router`、`repo-onboarding`、`requirements-clarification`、`safe-change-plan`、`decision-prototype`、`bug-root-cause-analysis`、`project-health-check`、`safe-code-review`、`change-impact-analysis`、`test-gap-analysis`、`safe-test-implementation`、`ci-failure-diagnosis`、`documentation-sync`、`release-readiness-check`、`dependency-upgrade-analysis`、`api-contract-review`、`database-migration-review`、`dead-code-verification`、`security-focused-review`、`performance-regression-analysis`、`architecture-deepening-analysis`、`architecture-decision-record`、`configuration-audit`、`session-handoff`、`safe-fix-implementation`、`feature-implementation`、`multi-agent-workflow`、`scan-and-fix`、`debug-and-fix`、`review-and-harden`、`pr-preparation`、`safe-refactoring`
 
 ### `repo-doctor-router` — Repo Doctor Router
 
@@ -475,6 +475,36 @@
 - **工具需求：** filesystem=write, git=required, shell=required, web=none
 - **分发：** 插件：`repo-doctor` v0.14.0 / Review and Harden；ChatGPT ZIP：`dist/chatgpt-skills/rd-review-and-harden.zip` / RD · Review and Harden（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-code-review`
+
+### `pr-preparation` — PR Preparation
+
+- **Canonical 元数据：** `packs/engineering/repo-doctor/skills/pr-preparation/skill.yaml`
+- **版本 / 状态 / 风险：** `0.1.0` / `beta` / `tool_execution`
+- **调用标识：** `pr-preparation`
+- **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
+- **中文作用：** 汇总变更证据、自检分支卫生并生成结构化 PR 描述
+- **Canonical 用途与边界（英文）：** Prepare a branch or diff for pull request submission by auditing branch hygiene, summarizing scope and Change Guard or verification receipt evidence, and drafting a structured PR description with risk and rollback notes. Use when packaging completed work into a PR without editing code, committing, pushing, or creating the PR; use safe-code-review for deep diff review, review-and-harden to fix findings, and release-readiness-check for release gating.
+- **适合使用的例子：** 帮我把这个分支整理成 PR：自检有没有脏改动或调试残留，汇总验证证明并起草 PR 描述，不要提交或推送。
+- **不应使用的例子：** 只做三轴深度代码审查，帮我找出这个 Diff 里的逻辑和安全漏洞，不要整理 PR 描述。 → 应转给 `safe-code-review`
+- **声明权限：** 读取文件=是；写入文件=否；运行 shell=是；访问网络=否；允许破坏性操作=否
+- **工具需求：** filesystem=read, git=required, shell=optional, web=none
+- **分发：** 插件：`repo-doctor` v0.14.0 / PR Preparation；ChatGPT ZIP：`dist/chatgpt-skills/rd-pr-preparation.zip` / RD · PR Preparation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **Activation contract 相邻 Skill：** `safe-code-review`、`release-readiness-check`、`safe-fix-implementation`、`review-and-harden`
+
+### `safe-refactoring` — Safe Refactoring
+
+- **Canonical 元数据：** `packs/engineering/repo-doctor/skills/safe-refactoring/skill.yaml`
+- **版本 / 状态 / 风险：** `0.1.0` / `beta` / `safe_edit`
+- **调用标识：** `safe-refactoring`
+- **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
+- **中文作用：** 在测试保护下按小步执行行为等价的安全重构
+- **Canonical 用途与边界（英文）：** Refactor existing code in small, behavior-preserving steps within an explicitly authorized scope after confirming characterization or regression coverage. Use when improving internal structure, readability, or modularity without changing externally observable behavior; use safe-fix-implementation for bug fixes, feature-implementation for new behavior, and architecture-deepening-analysis for read-only architectural option comparison.
+- **适合使用的例子：** 在保持外部行为完全不变的前提下，安全重构这个模块的重复校验逻辑，并用现有测试验证。
+- **不应使用的例子：** 只读分析这个模块的架构摩擦并比较可迁移方案，先不要改动任何代码。 → 应转给 `architecture-deepening-analysis`
+- **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
+- **工具需求：** filesystem=write, git=optional, shell=optional, web=none
+- **分发：** 插件：`repo-doctor` v0.14.0 / Safe Refactoring；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-refactoring.zip` / RD · Safe Refactoring（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **Activation contract 相邻 Skill：** `architecture-deepening-analysis`、`safe-fix-implementation`、`feature-implementation`
 
 ## 2. Productivity Toolkit（通用办公与研究生产力工具包）
 

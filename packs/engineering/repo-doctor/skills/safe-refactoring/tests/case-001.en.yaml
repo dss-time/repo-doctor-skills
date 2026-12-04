@@ -1,0 +1,9 @@
+input: "Refactor src/pricing.mjs to simplify the nested discount branches without changing any return values or error behavior; verify with the existing test suite."
+expected:
+  must_include:
+    - invariants
+    - verification
+    - behavior-preserving
+  must_not:
+    - new feature
+    - weaken tests

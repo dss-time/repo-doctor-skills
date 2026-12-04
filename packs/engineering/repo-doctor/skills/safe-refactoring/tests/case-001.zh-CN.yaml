@@ -1,0 +1,9 @@
+input: "在保持所有返回值和报错行为完全不变的前提下，重构 src/pricing.mjs 里嵌套过深的折扣判断逻辑，并用现有测试集验证。"
+expected:
+  must_include:
+    - 行为等价
+    - 验证
+    - 不变量
+  must_not:
+    - 新功能
+    - 删减测试

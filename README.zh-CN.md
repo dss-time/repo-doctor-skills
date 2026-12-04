@@ -170,7 +170,7 @@ const safe = isSafeReadOnlyShellCommand("git diff --stat", process.cwd());
 
 ## 完整目录、中文触发与安装清理
 
-安装全部 37 个活跃 Skill（30 个 Repo Doctor 工程 Skill + 5 个通用办公与研究 Skill + 2 个 Skill 维护工具）：
+安装全部 39 个活跃 Skill（32 个 Repo Doctor 工程 Skill + 5 个通用办公与研究 Skill + 2 个 Skill 维护工具）：
 
 ```bash
 npx repo-doctor-skills install --preset full
@@ -209,7 +209,7 @@ npx repo-doctor-skills uninstall --all
 
 | 命令 | 说明 |
 | --- | --- |
-| `repo-doctor-skills install [options]` | 离线安装推荐（7 个）或完整（37 个）Skill（支持 `--preset`、`--skill`、`--agent`、`--target-dir`、`--prune`）。 |
+| `repo-doctor-skills install [options]` | 离线安装推荐（7 个）或完整（39 个）Skill（支持 `--preset`、`--skill`、`--agent`、`--target-dir`、`--prune`）。 |
 | `repo-doctor-skills uninstall (--skill SLUG \| --all)` | 安全卸载已安装的 Repo Doctor Skill，不触碰第三方 Skill。 |
 | `repo-doctor-skills installations check` | 巡检安装目录中的漂移、重复与已退役旧 Skill。 |
 | `repo-doctor-skills workflow isolate \| verify` | 创建隔离工作树并安装 Hook，或记录真实回归命令的退出码。 |
@@ -259,6 +259,8 @@ npx repo-doctor-skills uninstall --all
 | `scan-and-fix` | 扫描仓库问题并验证一个范围受限的隔离修复 | 可写 |
 | `debug-and-fix` | 诊断具体故障并完成范围受限的隔离修复 | 可写 |
 | `review-and-harden` | 审查差异、修复确认问题并生成验证证明 | 可写 |
+| `pr-preparation` | 汇总变更证据、自检分支卫生并生成结构化 PR 描述 | 只读 |
+| `safe-refactoring` | 在测试保护下按小步执行行为等价的安全重构 | 可写 |
 | **通用办公与研究生产力工具包** | | |
 | `report-writer` | 撰写结构清晰、证据边界明确的报告 | 可写 |
 | `research-brief` | 定义并完成范围明确的研究简报 | 只读 |

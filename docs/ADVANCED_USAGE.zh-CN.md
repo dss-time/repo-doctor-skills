@@ -69,7 +69,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 
 兼容路径和宿主差异见[历史 Codex 插件说明](LEGACY_CODEX_PLUGIN.zh-CN.md)。
 
-当前源码包含 37 个 Skill：Repo Doctor 为 30 个，三个插件合计 37 个。源码 Full 安装包含全部 37 个。0.11.0 分发 34 个 Skill 和 34 个 ChatGPT ZIP，包含删除 6 个 PDF、Word、Excel Skill 及合并两组需求/规划入口的变更。
+当前源码包含 39 个 Skill：Repo Doctor 为 32 个，三个插件合计 39 个。源码 Full 安装包含全部 39 个。0.11.0 分发 34 个 Skill 和 34 个 ChatGPT ZIP，包含删除 6 个 PDF、Word、Excel Skill 及合并两组需求/规划入口的变更。
 
 ## 3. ChatGPT 单 Skill ZIP
 
@@ -89,7 +89,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 | `pt-*` | Productivity Toolkit | `pt-report-writer.zip` |
 | `sm-*` | Skill Maintainer | `sm-skill-quality-audit.zip` |
 
-个人上传的 ChatGPT Skill 不保证支持 `$slug`。当前源码的 37 个 Skill 均有独立 ChatGPT ZIP。
+个人上传的 ChatGPT Skill 不保证支持 `$slug`。当前源码的 39 个 Skill 均有独立 ChatGPT ZIP。
 
 ## 4. 其他平台产物
 
