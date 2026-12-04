@@ -2,7 +2,7 @@
 
 # Repo Doctor
 
-Safe, scoped repairs for AI coding agents in existing repositories and dirty worktrees.
+Safe, scoped repairs for AI coding agents in existing repositories and dirty worktrees. Zero runtime dependencies, Node.js 18+, works offline across Codex, Claude Code, Cursor, Qwen, Kimi, and ChatGPT.
 
 | Before | After |
 | --- | --- |
@@ -21,9 +21,9 @@ Start `$debug-and-fix` with one request after installing the Skills.
 $debug-and-fix Diagnose this error, fix the confirmed cause, and run the smallest regression check.
 ```
 
-The recommended install also includes the supporting repair and review Skills.
+The recommended install adds the 7 core repair and review Skills (`debug-and-fix`, `scan-and-fix`, `review-and-harden`, `bug-root-cause-analysis`, `safe-code-review`, `safe-fix-implementation`, `safe-test-implementation`).
 
-If you already use the external Skills CLI, install the English entry directly.
+If you already use the external Skills CLI, install an entry directly:
 
 ```bash
 npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
@@ -33,51 +33,201 @@ npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
 
 **Scan → Scope Gate → Isolated Fix → Independent Verify.**
 
-- `scan-and-fix` ranks observed repository issues and repairs one selected issue.
-- `debug-and-fix` traces a concrete failure and verifies the fix with a regression check.
-- `review-and-harden` reviews a diff, fixes confirmed findings, and records the evidence.
+| Workflow | Purpose | Typical Request |
+| --- | --- | --- |
+| `scan-and-fix` | Rank observed repository issues and repair one selected issue. | `$scan-and-fix Audit this repo, rank high-risk findings, and fix the approved scope in isolation.` |
+| `debug-and-fix` | Trace a concrete failure and verify the fix with a minimal regression check. | `$debug-and-fix Diagnose this failing test, fix the root cause, and run the smallest regression check.` |
+| `review-and-harden` | Review a diff, fix confirmed findings, and record verification evidence. | `$review-and-harden Review this diff for safety issues, fix confirmed findings, and emit a PR receipt.` |
 
-The workflow keeps the original worktree read-only. It asks before capturing an approved exact file that overlaps preexisting work. Once the scope is approved, the Fixer works in an isolated checkout. Native subagents can run disjoint modules in separate worktrees. Hosts without subagents use sequential stages and a distinct verification pass. Commands come from the target repository's conventions, manifests, and CI. [Workflow safeguards](packs/engineering/repo-doctor/references/guarded-workflow.en.md)
+The workflow keeps your original worktree read-only and asks before capturing an approved exact file that overlaps preexisting work. Once scope is approved, the Fixer runs in an isolated checkout. Native subagents can run disjoint modules in separate worktrees; hosts without subagents use sequential stages and a distinct verification pass. Commands come from the target repository's conventions, manifests, and CI. See [Workflow safeguards](packs/engineering/repo-doctor/references/guarded-workflow.en.md).
 
-## Install project Hooks
+## Project Hooks, Change Guard & Receipts
 
-Run this before the first write in the candidate worktree. Example for Codex, using a concrete scope from your project.
+Run this before the first write in the candidate worktree (use `--host codex`, `--host claude`, or `--host cursor`):
 
 ```bash
+# Install Hook + capture Change Guard baseline for approved scope
 npx repo-doctor-skills hooks install --host codex --id scoped-fix --scope src/parser.ts
+
+# Or create an isolated Git worktree and install Hooks in one step
+npx repo-doctor-skills workflow isolate --host codex --id scoped-fix --scope src/parser.ts
+
+# Record a real verification command exit status
+npx repo-doctor-skills workflow verify --id scoped-fix -- npm test
+
+# Update the allowed verification command or shell policy without resetting the baseline
+npx repo-doctor-skills hooks update --host codex --id scoped-fix --verify-command "npm test" --shell-policy verify-and-readonly
+
+# Cleanly remove Repo Doctor Hook handlers and state (preserves user hooks & PR receipts)
+npx repo-doctor-skills hooks uninstall --host codex --id scoped-fix
 ```
 
-Use `claude` or `cursor` for those hosts. The installer merges local Hook settings and captures the scope baseline. Reload the candidate workspace and approve the Hook through the host's native trust controls. To create the worktree and install Hooks together, use `workflow isolate --host codex` with the task ID and paths. Use `hooks update --host codex --id scoped-fix (--verify-command COMMAND | --clear-verify-command)` to adjust the allowed verification command, and `hooks uninstall --host codex [--id scoped-fix]` to cleanly remove Repo Doctor handlers and state while preserving other host settings and PR receipts.
+### Shell Policy Tiers (`--shell-policy`)
 
-The Hook blocks out-of-scope structured edits, protected paths, and edits to preexisting dirty files. By default (`--shell-policy strict`), it permits a terminal check only when the exact command was reviewed and configured with `--verify-command`. Use `--shell-policy verify-and-readonly` to also allow safe, single-command read-only inspection (`git status/diff/log/show/grep`, `rg`, `ls`, `cat`, `head`, `tail`, `wc`, read-only `repo-doctor-skills` checks) without shell chaining or redirection, or `--shell-policy advisory` to rely on PostToolUse Change Guard checks while keeping structured writes gated. Use `workflow verify --id scoped-fix -- EXECUTABLE ARG...` to record a real exit status. The Stop Hook writes the PR receipt under `.repo-doctor/hooks/`. The receipt records the active shell policy, coverage limits, and flags stale verification.
+Hooks always block out-of-scope structured edits, protected paths (such as `.git` and `.repo-doctor`), and edits to preexisting dirty files. Choose how strictly shell commands are gated:
 
-Hook installation uses Git and Node.js 18+. Windows invokes Node directly; POSIX uses Bash with an optional Git-only fallback. Without Node, the installed launcher can compare Git-visible paths against the pinned HEAD. It reports incomplete coverage and denies new writes. Hooks cover supported host events. Run the Fixer with the host sandbox restricted to its isolated workspace.
+| Policy | Behavior | Best For |
+| --- | --- | --- |
+| `strict` *(default)* | Permits shell execution only when the command exactly matches `--verify-command`. | Maximum containment on high-risk or untrusted tasks. |
+| `verify-and-readonly` | Permits `--verify-command` plus single-command read-only inspection (`git status/diff/log/show/grep`, `rg`, `ls`, `cat`, `head`, `tail`, `wc`, read-only `repo-doctor-skills` checks) without shell chaining or redirection. | Everyday engineering workflows that need read-only inspection. |
+| `advisory` | Keeps structured file writes gated while relying on PostToolUse Change Guard checks for shell commands. | Fast iteration when host shell access is already sandboxed. |
 
-For this source checkout, use `node bin/repo-doctor-skills.mjs` in place of `npx repo-doctor-skills`. Local changes become available to npm users after publication.
+The Stop Hook writes a PR Verification Receipt under `.repo-doctor/hooks/` recording the active shell policy, observed diff scope, coverage limits, and whether verification is fresh or stale.
 
-## Full
+Hook installation uses Git and Node.js 18+. Windows invokes Node directly; POSIX uses Bash with an optional Git-only fallback. Without Node, the installed launcher compares Git-visible paths against the pinned HEAD, reports incomplete coverage, and denies new writes.
 
-For the complete catalog, including optional Productivity and Skill Maintainer Skills:
+### Standalone Change Guard & Receipt Export
+
+```bash
+# Track a dirty worktree without touching Git index or files
+npx repo-doctor-skills change begin --id scoped-fix --scope src/parser.ts
+npx repo-doctor-skills change check --id scoped-fix --json
+npx repo-doctor-skills change status --id scoped-fix
+
+# Export a sanitized PR Verification Receipt (Markdown or JSON)
+npx repo-doctor-skills receipt export --id scoped-fix
+npx repo-doctor-skills receipt export --id scoped-fix --format json --out receipt.json
+```
+
+Receipts omit file bodies, environment values, and credential-like metadata, and `--out` refuses to overwrite existing files.
+
+## Offline Skill Linter
+
+Lint any standalone `SKILL.md` file or directory offline for frontmatter schema issues, token budgets, trigger/routing overlaps, and unbounded effect warnings:
+
+```bash
+# Scan current directory or specific Skill paths
+npx repo-doctor-skills skills lint ./skills
+
+# Strict mode for CI (fail on warnings as well as errors) with JSON output
+npx repo-doctor-skills skills lint ./skills --strict --json
+```
+
+Exit codes: `0` clean (or warnings only without `--strict`), `1` errors (or warnings under `--strict`), `2` command failure.
+
+## MCP Server (Claude Desktop, Cursor, Codex)
+
+`repo-doctor-skills` includes a zero-dependency stdio MCP Server (`JSON-RPC 2.0`, protocol `2024-11-05`) exposing the Guard Engine directly to MCP-capable hosts:
+
+```json
+{
+  "mcpServers": {
+    "repo-doctor": {
+      "command": "npx",
+      "args": ["-y", "repo-doctor-skills", "mcp"]
+    }
+  }
+}
+```
+
+Exposed MCP tools:
+
+| Tool | Description |
+| --- | --- |
+| `repo_doctor_skill_lint` | Lint `SKILL.md` files or directories offline (frontmatter, budgets, trigger overlaps, boundaries). |
+| `repo_doctor_change_guard` | Run advisory Change Guard `begin`, `check`, or `status` without mutating tracked files or index. |
+| `repo_doctor_receipt_export` | Render a PR Verification Receipt in `markdown` or `json` without writing files. |
+| `repo_doctor_installations_check` | Inspect installed Skills across target directories for drift, duplicates, or retired slugs. |
+| `repo_doctor_shell_policy_check` | Check whether a shell command is allowed by the `verify-and-readonly` Hook allowlist. |
+
+## GitHub Action
+
+Add offline Skill linting, Change Guard checks, or PR Receipt export directly in GitHub Actions:
+
+```yaml
+name: Skill Quality Gate
+on: [pull_request]
+
+jobs:
+  lint-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dss-time/repo-doctor-skills@v0.13.0
+        with:
+          mode: skills-lint   # skills-lint | change-check | receipt-export
+          paths: skills
+          strict: "true"
+          json: "true"
+```
+
+Supported inputs: `mode`, `paths`, `strict`, `json`, `task-id`, `root`, `format`, `receipt-out`, `node-version`. Output: `steps.<id>.outputs.report-json`.
+
+## Programmatic Node.js / TypeScript API
+
+Install as a devDependency or import directly (ESM with bundled TypeScript `.d.ts` declarations and zero runtime dependencies):
+
+```js
+import {
+  runChangeGuard,
+  buildVerificationReceipt,
+  renderVerificationReceipt,
+  lintSkills,
+  isSafeReadOnlyShellCommand,
+  startMcpServer,
+} from "repo-doctor-skills";
+
+const lint = lintSkills(["./skills"], process.cwd());
+const guard = runChangeGuard(process.cwd(), "check", { id: "scoped-fix" });
+const receipt = await buildVerificationReceipt(process.cwd(), "scoped-fix");
+const markdown = renderVerificationReceipt(receipt, "markdown");
+const safe = isSafeReadOnlyShellCommand("git diff --stat", process.cwd());
+```
+
+## Full Catalog, Uninstall & Languages
+
+Install all 37 active Skills (30 Repo Doctor engineering Skills + 5 Productivity Toolkit Skills + 2 Skill Maintainer Skills):
 
 ```bash
 npx repo-doctor-skills install --preset full
 ```
 
-The Codex engineering plugin is separate from those optional plugins.
+Install the Codex engineering plugin separately:
 
 ```bash
 codex plugin marketplace add dss-time/repo-doctor-skills
 codex plugin add repo-doctor@repo-doctor-marketplace
 ```
 
-English is the only maintained Skill source. Default `npx repo-doctor-skills install` already includes Chinese trigger summaries and instructions to reply in the user's language, so no language flag is required. `--language zh-CN` installs identical files offline and only switches installer confirmation messages and installation metadata (retained for compatibility).
+Manage existing installations safely:
+
+```bash
+# Inspect installed Skills for drift, duplicates, or retired legacy slugs
+npx repo-doctor-skills installations check
+
+# Remove retired or renamed legacy Repo Doctor Skills during install (never touches third-party Skills)
+npx repo-doctor-skills install --prune
+
+# Uninstall specific or all Repo Doctor Skills
+npx repo-doctor-skills uninstall --skill debug-and-fix
+npx repo-doctor-skills uninstall --all
+```
+
+English is the only maintained Skill source. Default `npx repo-doctor-skills install` already includes Chinese trigger summaries and instructions to reply in the user's language, so no language flag is required. `--language zh-CN` installs identical files offline and only switches installer confirmation messages and installation metadata (retained for compatibility):
 
 ```bash
 npx repo-doctor-skills install --language zh-CN
 ```
 
-Add `--prune` during installation to remove retired or renamed legacy Repo Doctor Skills without touching third-party Skills, or run `npx repo-doctor-skills uninstall (--skill SLUG | --all)` to uninstall.
-
 Installation never calls translation services. Optional maintainer-only translation uses a reviewed local dictionary: `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`.
 
-[User manual](docs/USER_MANUAL.md) · [Skill catalog](docs/SKILL_CATALOG.md) · [Advanced usage](docs/ADVANCED_USAGE.md) · [Choose by problem](docs/guides/problem-to-skill.md) · [Contribute](CONTRIBUTING.md)
+For a local source checkout, replace `npx repo-doctor-skills` with `node bin/repo-doctor-skills.mjs`.
+
+## CLI Quick Reference
+
+| Command | Description |
+| --- | --- |
+| `repo-doctor-skills install [options]` | Install Recommended (7) or Full (37) Skills offline (`--preset`, `--skill`, `--agent`, `--target-dir`, `--prune`). |
+| `repo-doctor-skills uninstall (--skill SLUG \| --all)` | Cleanly remove installed Repo Doctor Skills without touching third-party Skills. |
+| `repo-doctor-skills installations check` | Audit installed Skills for local drift, duplicates, or retired slugs. |
+| `repo-doctor-skills workflow isolate \| verify` | Create an isolated Git worktree with Hooks, or record a verified command exit status. |
+| `repo-doctor-skills hooks install \| update \| uninstall` | Manage Codex / Claude Code / Cursor safety Hooks and shell policies. |
+| `repo-doctor-skills change begin \| check \| status` | Capture and inspect Git Change Guard baselines without modifying repository files. |
+| `repo-doctor-skills receipt export` | Export a sanitized PR Verification Receipt in Markdown or JSON. |
+| `repo-doctor-skills skills lint [PATH ...] [--strict] [--json]` | Lint `SKILL.md` files offline for schema, budgets, overlaps, and boundary warnings. |
+| `repo-doctor-skills mcp` | Start the zero-dependency stdio MCP Server. |
+| `repo-doctor-skills project / task ...` | Manage local project profiles and resumable task checkpoints under `.repo-doctor/`. |
+
+## Documentation
+
+[User manual](docs/USER_MANUAL.md) · [Quick start](docs/QUICK_START.md) · [Skill catalog](docs/SKILL_CATALOG.md) · [Advanced usage](docs/ADVANCED_USAGE.md) · [Workflow cookbook](docs/WORKFLOW_COOKBOOK.md) · [Choose by problem](docs/guides/problem-to-skill.md) · [Security model](docs/SECURITY_MODEL.md) · [Release notes](docs/RELEASE_NOTES_0.13.0.md) · [Contribute](CONTRIBUTING.md)

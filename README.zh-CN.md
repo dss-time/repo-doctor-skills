@@ -2,7 +2,12 @@
 
 # Repo Doctor
 
-Skill 规则只维护一份英文源文件，相比中英文全文同时加载，通常可减少约一半规则上下文 Token（实际取决于 tokenizer） 并保证更新同步；你可以直接用中文提问，Skill 会用你的语言回复，同时保持代码、路径、标识符和命令准确。
+面向 AI 编程 Agent 的安全、范围受控、可验证代码修复工具集。零运行时依赖，支持 Node.js 18+，离线支持 Codex、Claude Code、Cursor、Qwen、Kimi 与 ChatGPT。
+
+| 使用前 | 使用后 |
+| --- | --- |
+| Agent 直接在已有未提交修改的脏工作树中改代码，容易覆盖半成品。 | 先只读扫描、锁定批准路径，再在独立 Git 工作树中隔离修复。 |
+| 只给你一段口头总结说“已修复”。 | 独立验证阶段运行真实回归命令，由 Change Guard 与 Stop Hook 基于观测证据输出 PR 验证证明。 |
 
 ## 当前稳定版 / 当前源码预览版
 
@@ -10,13 +15,13 @@ Skill 规则只维护一份英文源文件，相比中英文全文同时加载�
 npx repo-doctor-skills install
 ```
 
-以上 npm 命令安装当前已发布稳定版，未发布功能请在本地源码运行：
+默认安装 7 个核心推荐 Skill（`debug-and-fix`、`scan-and-fix`、`review-and-harden`、`bug-root-cause-analysis`、`safe-code-review`、`safe-fix-implementation`、`safe-test-implementation`）。以上 npm 命令安装当前已发布稳定版；未发布功能请在本地源码运行：
 
 ```bash
 node bin/repo-doctor-skills.mjs install
 ```
 
-本源码安装过程离线、确定性；npx 获取 npm 包本身可能需要网络。安装后可以直接用中文自然语言调用端到端工作流：
+本源码安装过程离线、确定性（`npx` 下载 npm 包本身可能需要网络）。Skill 规则只维护一份英文源文件，相比中英文全文同时加载通常可减少约一半规则上下文 Token（实际取决于 tokenizer）并保证更新同步；你可以直接用中文提问，Skill 会用你的语言回复，同时保持代码、路径、标识符和命令准确。
 
 | 工作流 | 一句话作用 | 典型中文问法 |
 | --- | --- | --- |
@@ -24,13 +29,159 @@ node bin/repo-doctor-skills.mjs install
 | `debug-and-fix` | 定位具体报错或 CI 失败，只修复确认的根因并做回归检查。 | `这个接口偶发 500，请定位根因，在隔离工作树中修复并运行最小回归测试。` |
 | `review-and-harden` | 审查 Diff，修复确认的安全或正确性问题并输出 PR 证明。 | `审查这个 Diff 的安全问题，只修复有证据的问题并给出 PR 验证摘要。` |
 
-也可以直接安装某个英文入口：
+也可以直接用外部 Skills CLI 单独安装英文入口：
 
 ```bash
 npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
 ```
 
-## 中文触发与清理
+完整守护流程遵循 **扫描 → 范围审批 → 隔离修复 → 独立验证**，保持原工作树只读；若原生宿主支持子 Agent，可对不相交模块并行隔离工作树，不支持子 Agent 的宿主自动按阶段串行执行。详见 [工作流安全机制](packs/engineering/repo-doctor/references/guarded-workflow.en.md)。
+
+## 宿主 Hook、Change Guard 与验证证明
+
+在候选工作树第一次写代码前运行（支持 `--host codex`、`--host claude`、`--host cursor`）：
+
+```bash
+# 安装 Hook 并采集批准范围的 Change Guard 基线
+npx repo-doctor-skills hooks install --host codex --id scoped-fix --scope src/parser.ts
+
+# 或者一步创建隔离 Git 工作树并同时安装 Hook
+npx repo-doctor-skills workflow isolate --host codex --id scoped-fix --scope src/parser.ts
+
+# 运行并记录真实回归命令的退出码
+npx repo-doctor-skills workflow verify --id scoped-fix -- npm test
+
+# 在不重置基线的前提下更新允许的验证命令或 Shell 策略
+npx repo-doctor-skills hooks update --host codex --id scoped-fix --verify-command "npm test" --shell-policy verify-and-readonly
+
+# 安全移除 Repo Doctor Hook 配置与状态（保留用户原有 Hook 和 PR 证明）
+npx repo-doctor-skills hooks uninstall --host codex --id scoped-fix
+```
+
+### Shell 策略三档控制（`--shell-policy`）
+
+Hook 会始终拦截越界结构化写入、受保护路径（如 `.git`、`.repo-doctor`）以及对已有用户脏修改的改写；针对终端 Shell 命令提供三档精细策略：
+
+| 策略 | 行为说明 | 适用场景 |
+| --- | --- | --- |
+| `strict` *(默认)* | 仅放行与 `--verify-command` 精确匹配的验证命令。 | 高风险或需要最强隔离约束的任务。 |
+| `verify-and-readonly` | 放行 `--verify-command` 及无管道/重定向的只读排查命令（`git status/diff/log/show/grep`、`rg`、`ls`、`cat`、`head`、`tail`、`wc` 及只读 `repo-doctor-skills` 检查）。 | 兼顾安全与流畅排查的日常研发场景。 |
+| `advisory` | 继续拦截越界结构化文件写入，Shell 命令改由 PostToolUse 的 Change Guard 越界检查兜底。 | 宿主本身已有严格沙箱时的快速迭代。 |
+
+Stop 阶段会在 `.repo-doctor/hooks/` 下生成 PR 验证证明，如实记录当前 Shell 策略、观测变更、覆盖范围限制以及验证结果是否过期。普通非 Git 目录或没有基线的目录会自动安静跳过，不影响日常编辑。Windows 使用纯 Node 的 `.mjs` 入口，无需 Bash。
+
+### 独立使用 Change Guard 与导出 PR 证明
+
+```bash
+# 在不修改 Git 暂存区和工作树的前提下建立/核对变更基线
+npx repo-doctor-skills change begin --id scoped-fix --scope src/parser.ts
+npx repo-doctor-skills change check --id scoped-fix --json
+npx repo-doctor-skills change status --id scoped-fix
+
+# 导出脱敏 PR 验证证明（支持 Markdown 或 JSON）
+npx repo-doctor-skills receipt export --id scoped-fix
+npx repo-doctor-skills receipt export --id scoped-fix --format json --out receipt.json
+```
+
+验证证明绝不输出代码正文、环境变量值或疑似凭据信息，且 `--out` 拒绝覆盖已有文件。
+
+## 离线 Skill 质量检查（Linter）
+
+无需联网即可对任意独立 `SKILL.md` 或目录做 Frontmatter 校验、Token 预算检查、触发路由重叠检测与无界副作用告警：
+
+```bash
+# 扫描当前目录或指定 Skill 目录
+npx repo-doctor-skills skills lint ./skills
+
+# CI 严格模式（警告也视为失败）并输出 JSON
+npx repo-doctor-skills skills lint ./skills --strict --json
+```
+
+退出码：`0` 无错误（非 `--strict` 模式下仅含警告也返回 `0`），`1` 存在错误（`--strict` 下含警告即返回 `1`），`2` 命令参数或运行异常。
+
+## MCP Server 接入（Claude Desktop / Cursor / Codex）
+
+内置零依赖 stdio MCP Server（`JSON-RPC 2.0`，协议版本 `2024-11-05`），直接把 Guard Engine 暴露给支持 MCP 的客户端：
+
+```json
+{
+  "mcpServers": {
+    "repo-doctor": {
+      "command": "npx",
+      "args": ["-y", "repo-doctor-skills", "mcp"]
+    }
+  }
+}
+```
+
+提供的 5 个 MCP 工具：
+
+| 工具名 | 作用 |
+| --- | --- |
+| `repo_doctor_skill_lint` | 离线校验 `SKILL.md` 的 Frontmatter、预算、触发重叠与权限边界。 |
+| `repo_doctor_change_guard` | 执行只读/建议型 Change Guard（`begin` / `check` / `status`），不改写业务文件或暂存区。 |
+| `repo_doctor_receipt_export` | 渲染 `markdown` 或 `json` 格式的 PR 验证证明（不写文件）。 |
+| `repo_doctor_installations_check` | 巡检已安装 Skill 目录，发现本地漂移、重复或已退役 Skill。 |
+| `repo_doctor_shell_policy_check` | 检测某条 Shell 命令是否符合 `verify-and-readonly` 只读白名单。 |
+
+## GitHub Action 集成
+
+一行接入 GitHub Actions，在 PR 中自动执行离线 Skill 质量门禁、Change Guard 检查或 PR 证明导出：
+
+```yaml
+name: Skill Quality Gate
+on: [pull_request]
+
+jobs:
+  lint-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dss-time/repo-doctor-skills@v0.13.0
+        with:
+          mode: skills-lint   # skills-lint | change-check | receipt-export
+          paths: skills
+          strict: "true"
+          json: "true"
+```
+
+支持输入：`mode`、`paths`、`strict`、`json`、`task-id`、`root`、`format`、`receipt-out`、`node-version`；输出：`steps.<id>.outputs.report-json`。
+
+## Node.js / TypeScript 编程 API
+
+零运行时依赖，自带完整 TypeScript `.d.ts` 类型声明，可在自研 Agent、脚本或内部平台中直接导入：
+
+```js
+import {
+  runChangeGuard,
+  buildVerificationReceipt,
+  renderVerificationReceipt,
+  lintSkills,
+  isSafeReadOnlyShellCommand,
+  startMcpServer,
+} from "repo-doctor-skills";
+
+const lint = lintSkills(["./skills"], process.cwd());
+const guard = runChangeGuard(process.cwd(), "check", { id: "scoped-fix" });
+const receipt = await buildVerificationReceipt(process.cwd(), "scoped-fix");
+const markdown = renderVerificationReceipt(receipt, "markdown");
+const safe = isSafeReadOnlyShellCommand("git diff --stat", process.cwd());
+```
+
+## 完整目录、中文触发与安装清理
+
+安装全部 37 个活跃 Skill（30 个 Repo Doctor 工程 Skill + 5 个通用办公与研究 Skill + 2 个 Skill 维护工具）：
+
+```bash
+npx repo-doctor-skills install --preset full
+```
+
+单独安装 Codex 工程插件：
+
+```bash
+codex plugin marketplace add dss-time/repo-doctor-skills
+codex plugin add repo-doctor@repo-doctor-marketplace
+```
 
 默认执行 `npx repo-doctor-skills install` 即已安装英文单源规则、中文触发摘要与按用户语言回复规则，无需额外传参。`--language zh-CN` 安装的文件与默认完全一致，仅用于输出中文安装提示并兼容既有命令：
 
@@ -38,19 +189,36 @@ npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
 npx repo-doctor-skills install --language zh-CN
 ```
 
-安装过程始终离线、确定性、无运行时翻译依赖，激活测试验证路由约定，不保证所有模型的实际命中率。安装时附加 `--prune` 可清理已下线/改名的历史 Repo Doctor Skill；如需卸载，可运行 `npx repo-doctor-skills uninstall --skill SLUG` 或 `npx repo-doctor-skills uninstall --all`（不会触碰无关的第三方 Skill）。
-
-维护者如需在发布阶段制作中文派生材料，可在可丢弃的产物副本上显式运行 `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`，使用经过审核的本地译文字典。它不属于安装流程，安装用户不需要 API Key，也不会被主构建或安装命令调用。
-
-## 安装宿主 Hook
-
-在候选工作树第一次写代码前运行：
+日常巡检、清理历史 Skill 与卸载（绝不触碰无关的第三方 Skill）：
 
 ```bash
-npx repo-doctor-skills hooks install --host codex --id scoped-fix --scope src/parser.ts
+# 巡检已安装 Skill 的漂移、重复与旧版残留
+npx repo-doctor-skills installations check
+
+# 安装同时自动清理已下线/改名的历史 Repo Doctor Skill
+npx repo-doctor-skills install --prune
+
+# 卸载单个或全部 Repo Doctor Skill
+npx repo-doctor-skills uninstall --skill debug-and-fix
+npx repo-doctor-skills uninstall --all
 ```
 
-Claude Code 和 Cursor 分别使用 `--host claude` 与 `--host cursor`。Hook 会检查范围、受保护路径和已有用户修改；默认采用 `--shell-policy strict`（仅放行精确匹配的 `--verify-command`），日常排查可使用 `--shell-policy verify-and-readonly`（额外放行无管道/重定向的只读排查命令如 `git diff/status/log`、`rg`、`cat`、`head`、`wc`），或 `--shell-policy advisory`（依赖 PostToolUse 越界兜底并继续拦截结构化写入）；Stop 阶段生成的 PR 证明会如实记录当前 Shell 策略。可用 `hooks update --host codex --id scoped-fix [--verify-command COMMAND | --clear-verify-command] [--shell-policy strict|verify-and-readonly|advisory]` 调整策略，用 `hooks uninstall --host codex [--id scoped-fix]` 安全移除 Repo Doctor Hook 配置与状态（保留用户原有 Hook 和 PR 证明）。普通非 Git 目录或没有 Change Guard 基线的目录会安静跳过，不影响日常编辑。Windows 使用纯 Node 的 `.mjs` 入口，无需 Bash。
+安装过程始终离线、确定性、无运行时翻译依赖，激活测试验证路由约定，不保证所有模型的实际命中率。维护者如需在发布阶段制作中文派生材料，可在可丢弃的产物副本上显式运行 `node tools/translate-skills.mjs STAGING_DIRECTORY DICTIONARY.json`，使用经过审核的本地译文字典。它不属于安装流程，安装用户不需要 API Key，也不会被主构建或安装命令调用。
+
+## CLI 命令速查
+
+| 命令 | 说明 |
+| --- | --- |
+| `repo-doctor-skills install [options]` | 离线安装推荐（7 个）或完整（37 个）Skill（支持 `--preset`、`--skill`、`--agent`、`--target-dir`、`--prune`）。 |
+| `repo-doctor-skills uninstall (--skill SLUG \| --all)` | 安全卸载已安装的 Repo Doctor Skill，不触碰第三方 Skill。 |
+| `repo-doctor-skills installations check` | 巡检安装目录中的漂移、重复与已退役旧 Skill。 |
+| `repo-doctor-skills workflow isolate \| verify` | 创建隔离工作树并安装 Hook，或记录真实回归命令的退出码。 |
+| `repo-doctor-skills hooks install \| update \| uninstall` | 管理 Codex / Claude Code / Cursor 安全 Hook 与 Shell 策略。 |
+| `repo-doctor-skills change begin \| check \| status` | 建立与核对 Git Change Guard 基线，不修改仓库文件。 |
+| `repo-doctor-skills receipt export` | 导出脱敏 PR 验证证明（Markdown / JSON）。 |
+| `repo-doctor-skills skills lint [PATH ...] [--strict] [--json]` | 离线校验 `SKILL.md` 的格式、预算、路由重叠与边界告警。 |
+| `repo-doctor-skills mcp` | 启动零依赖 stdio MCP Server。 |
+| `repo-doctor-skills project / task ...` | 管理 `.repo-doctor/` 下的项目配置与可续接任务检查点。 |
 
 <!-- SKILL_CATALOG_ZH_START -->
 <details>
@@ -104,6 +272,6 @@ Claude Code 和 Cursor 分别使用 `--host claude` 与 `--host cursor`。Hook �
 </details>
 <!-- SKILL_CATALOG_ZH_END -->
 
-完整说明：
+## 完整文档
 
-[用户手册](docs/USER_MANUAL.zh-CN.md) · [Skill 目录](docs/SKILL_CATALOG.zh-CN.md) · [高级用法](docs/ADVANCED_USAGE.zh-CN.md) · [按问题选择](docs/guides/problem-to-skill.zh-CN.md) · [参与贡献](CONTRIBUTING.md)
+[用户手册](docs/USER_MANUAL.zh-CN.md) · [快速上手](docs/QUICK_START.zh-CN.md) · [Skill 目录](docs/SKILL_CATALOG.zh-CN.md) · [高级用法](docs/ADVANCED_USAGE.zh-CN.md) · [工作流手册](docs/WORKFLOW_COOKBOOK.zh-CN.md) · [按问题选择](docs/guides/problem-to-skill.zh-CN.md) · [安全模型](docs/SECURITY_MODEL.md) · [发布说明](docs/RELEASE_NOTES_0.13.0.zh-CN.md) · [参与贡献](CONTRIBUTING.md)
