@@ -69,7 +69,7 @@ test('independently installed writing skills share an existing baseline and proj
     process.execPath, [entry, ...args, '--id', 'shared-task', '--root', root, '--json'], installs,
   ).stdout);
 
-  const profile = JSON.parse(run(root, ['project', 'init', '--apply']).stdout).project;
+  const profile = JSON.parse(run(root, ['project', 'init', '--apply', '--json']).stdout).project;
   profile.change_guard = { schema_version: 1, protected_paths: ['src/app.js'] };
   put(root, '.repo-doctor/project.json', JSON.stringify(profile));
   put(root, 'src/app.js', '// existing user change\n');
@@ -136,10 +136,10 @@ test('compares dirty contents, index transitions, dependencies, renames and expl
 
 test('protects both sides of a newly observed rename and preserves the optional project policy', t => {
   const root = fixture(t);
-  const profile = JSON.parse(run(root, ['project', 'init', '--apply']).stdout).project;
+  const profile = JSON.parse(run(root, ['project', 'init', '--apply', '--json']).stdout).project;
   profile.change_guard = { schema_version: 1, protected_paths: ['src/old.js'] };
   put(root, '.repo-doctor/project.json', JSON.stringify(profile));
-  const refresh = JSON.parse(run(root, ['project', 'refresh', '--revision', '1', '--apply']).stdout);
+  const refresh = JSON.parse(run(root, ['project', 'refresh', '--revision', '1', '--apply', '--json']).stdout);
   assert.deepEqual(refresh.project.change_guard, profile.change_guard);
   change(root, 'begin', 'edit', ['--scope', 'src/destination.js']);
   git(root, 'mv', 'src/old.js', 'src/destination.js');
@@ -332,7 +332,7 @@ test('rejects damaged state, preserves Git index bytes and reports hidden entrie
 test('matches scope and protection aliases on case-insensitive filesystems', t => {
   const root = fixture(t);
   if (!existsSync(path.join(root, 'SRC/APP.JS'))) { t.skip('fixture filesystem is case-sensitive'); return; }
-  const profile = JSON.parse(run(root, ['project', 'init', '--apply']).stdout).project;
+  const profile = JSON.parse(run(root, ['project', 'init', '--apply', '--json']).stdout).project;
   profile.change_guard = { schema_version: 1, protected_paths: ['SRC/APP.JS'] };
   if (process.platform !== 'win32') {
     symlinkSync('old.js', path.join(root, 'src/link'));
