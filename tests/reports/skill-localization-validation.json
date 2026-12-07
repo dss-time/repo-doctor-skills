@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T06:51:38.951Z",
-  "project_version": "0.13.0",
+  "generated_at": "2026-12-07T03:17:29.857Z",
+  "project_version": "0.14.0",
   "scope": "English Skill source and activation fixtures in English and Chinese. Generated translations are tested at the installer boundary.",
   "summary": {
     "active_skills": 39,

@@ -1,6 +1,6 @@
 # Repo Doctor User Manual
 
-> Current source: 39 Skills / Repo Doctor 32. GitHub release v0.13.0 includes guarded repair workflows, host Hooks, PR Verification Receipts, offline `skills lint`, GitHub Action, programmatic JS API, and stdio MCP Server. [Examples](guides/delivery-examples.md).
+> Current source: 39 Skills / Repo Doctor 32. GitHub release v0.14.0 includes guarded repair workflows, host Hooks, PR Verification Receipts, offline `skills lint`, GitHub Action, programmatic JS API, and stdio MCP Server. [Examples](guides/delivery-examples.md).
 
 This manual starts with the shortest supported path for a new Repo Doctor user. Platform packaging and maintainer details are collected in [Advanced Usage](ADVANCED_USAGE.md).
 
@@ -146,10 +146,10 @@ These versions describe different layers and do not have to match. A project rel
 There is no automatic-update capability promised by this project.
 
 1. Read the release notes and choose the exact release tag you trust.
-2. Refresh or replace the configured marketplace source so it points to that tag. The command below selects the published stable release `v0.13.0`.
+2. Refresh or replace the configured marketplace source so it points to that tag. The command below selects the published stable release `v0.14.0`.
 
    ```bash
-   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.13.0
+   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.14.0
    ```
 
 3. Reinstall or refresh **Repo Doctor** using the controls offered by your host.

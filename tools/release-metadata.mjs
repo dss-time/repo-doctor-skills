@@ -672,7 +672,7 @@ export function inspectReleaseMetadata(root = scriptRoot, contract = releaseCont
     const eligibleEvidenceVersion = promotionEvidenceVersion(resolvedRoot, contract, errors);
     auditLiveModelEvidence(resolvedRoot, contract, errors, eligibleEvidenceVersion);
     const waiver = contract.liveModelWaiver;
-    const coordinationWaived = (contract.projectVersion === "0.12.0" || contract.projectVersion === "0.13.0")
+    const coordinationWaived = (contract.projectVersion === "0.12.0" || contract.projectVersion === "0.13.0" || contract.projectVersion === "0.14.0")
       && contract.liveModelStatus === "UNKNOWN"
       && liveWaiverErrors.length === 0
       && waiver?.authorized === true

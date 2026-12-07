@@ -8,6 +8,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07
+
+Stable non-prerelease targeting Git tag `v0.14.0` and npm `latest`. Full-corpus Live-model validation is UNKNOWN and independent coordination acceptance is incomplete under the explicit [one-time v0.14.0 maintainer waiver](docs/releases/RELEASE_WAIVER_0.14.0.md). All deterministic tests, static typecheck, schema validation, strict `skills lint` checks, build integrity, and cross-platform CI gates remain mandatory.
+
+### Breaking / Behavior Changes
+
+- Changed default stdout output of `repo-doctor-skills installations check`, `hooks`, `workflow`, `project`, and `task` from raw JSON to concise human-readable summaries. Pass `--json` (before `--` for `workflow verify`) when machine-readable JSON is required. Programmatic JS API, MCP Server, and GitHub Action contracts are unchanged.
+
+### Added
+
+- Add two engineering Skills (`pr-preparation` and `safe-refactoring`), expanding the active catalog to 39 Skills (32 Repo Doctor engineering + 5 productivity + 2 Skill maintainer).
+- Add `--agent claude` support to `install`, `uninstall`, and `installations check` (honoring `CLAUDE_CONFIG_DIR` or `~/.claude/skills`), and emit `disable-model-invocation: true` in `claude-code-en` build outputs for explicit-only Skills.
+- Add `triggers.zh-CN` colloquial Chinese activation phrases across all 39 Skills and add plain-language intent quick-reference tables to `README.md` and `README.zh-CN.md`.
+- Add three routing quality rules to offline `skills lint`: `budget.description-short`, `routing.repeated-use-when`, and `routing.missing-exclusion`.
+- Add multi-provider CLI evaluation host adapter (`evals/runners/live-host-adapter.mjs`) supporting `codex`, `claude`, `gemini`, and `agy`.
+- Add canonical `interface` (`short_description`, `default_prompt`, optional `display_name`) support to `schemas/skill.schema.json` and all 39 canonical `skill.yaml` manifests.
+
+### Changed
+
+- Tighten all 39 Skill descriptions with concise positive/negative routing boundaries, establish read-only-first defaults for ambiguous bug/diff/scan requests with a one-line offer to repair, and simplify `fast`/`standard` outputs to plain language without internal workflow jargon.
+- Complete `repo-doctor-router` ownership coverage across all 31 companion Repo Doctor Skills.
+- Reuse canonical `skill.yaml` `interface` metadata in `tools/build-skills.mjs` and `tools/sync-pack-plugin.mjs` so `skills/*/agents/openai.yaml` and `dist/codex-en` carry real descriptions and prompts instead of placeholders.
+- Extract shared utilities into `tools/shared-utils.mjs` and `evals/runners/runner-utils.mjs`, and remove obsolete `tools/translate-skills.mjs`, `tools/assemble-coordination-release.mjs`, stale `bilingual-skill-validation.json`, and empty `examples/` placeholders.
+
+### Fixed
+
+- Fix `installations check` (CLI and MCP Server) reading stale or absent `package-assets/skills` in source checkouts by resolving `bundledSkillsRoot()` from `src/workspace-runtime.mjs`.
+- Fix `tools/release-validation-reports.mjs` English artifact validation to ignore frontmatter Chinese trigger metadata (unified via `englishArtifactBody()`), restoring 6/6 target PASS.
+- Fix optional parameter defaults in `tools/sync-pack-plugin.mjs` and `tools/sync-repo-doctor-plugin.mjs` for clean `tsc --noEmit` checking.
+
+### Documentation
+
+- Add bilingual v0.14.0 release notes (`docs/RELEASE_NOTES_0.14.0.md`, `docs/RELEASE_NOTES_0.14.0.zh-CN.md`), one-time waiver record (`docs/releases/RELEASE_WAIVER_0.14.0.md`), plain-language intent tables in `README.md` and `README.zh-CN.md`, and regenerated `docs/SKILL_CATALOG*.md` for all 39 Skills.
+
+### Security
+
+- Emit native `disable-model-invocation: true` on explicit-only Skills in `claude-code-en` build outputs, enforce read-only-first defaults for ambiguous requests, and preserve all permission, Change Guard, and Hook safety boundaries.
+
 ## [0.13.0] - 2026-12-03
 
 Stable non-prerelease targeting Git tag `v0.13.0` and npm `latest`. Full-corpus Live-model validation is UNKNOWN and independent coordination acceptance is incomplete under the explicit [one-time v0.13.0 maintainer waiver](docs/releases/RELEASE_WAIVER_0.13.0.md). All deterministic tests, static typecheck, schema validation, skill-lint strict checks, build integrity, and cross-platform CI gates remain mandatory.
@@ -830,3 +868,5 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 [0.12.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.11.1...v0.12.0
 
 [0.13.0-beta.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.12.0...v0.13.0-beta.1
+[0.13.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.13.0-beta.1...v0.13.0
+[0.14.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.13.0...v0.14.0

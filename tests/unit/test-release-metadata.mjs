@@ -249,23 +249,23 @@ assert.deepEqual(
   ["draft", "beta", "stable", "deprecated"],
   "Pack Schema must use the lifecycle status vocabulary",
 );
-assert.equal(releaseContract.projectVersion, "0.13.0");
+assert.equal(releaseContract.projectVersion, "0.14.0");
 assert.equal(releaseContract.releaseChannel, "stable");
 assert.equal(releaseContract.liveModelStatus, "UNKNOWN");
 assert.deepEqual(releaseContract.liveModelWaiver, {
   authorized: true,
-  version: "0.13.0",
+  version: "0.14.0",
   scope: "live-model-and-coordination-status-only",
-  record: "docs/releases/RELEASE_WAIVER_0.13.0.md",
+  record: "docs/releases/RELEASE_WAIVER_0.14.0.md",
 });
 assert.equal(releaseContract.liveModelPublicKey, "tools/live-evidence-public.pem");
-assert.equal(releaseContract.liveModelEvidenceVersion, "0.13.0");
+assert.equal(releaseContract.liveModelEvidenceVersion, "0.14.0");
 
 const coordinationMissing = `${releaseContract.coordinationReport}: missing`;
 assert.deepEqual(inspectReleaseMetadata(repositoryRoot, releaseContract).errors, []);
 const stableWaiver = releaseContract.liveModelWaiver;
 for (const overrides of [
-  { projectVersion: "0.13.1" },
+  { projectVersion: "0.14.1" },
   { liveModelWaiver: null },
   { liveModelWaiver: { ...stableWaiver, authorized: false } },
   { liveModelWaiver: { ...stableWaiver, scope: "all-release-gates" } },

@@ -1,6 +1,6 @@
 {
   "name": "repo-doctor-skills",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Safe, scoped, and verifiable code changes for AI coding agents.",
   "type": "module",
   "license": "MIT",

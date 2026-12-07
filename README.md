@@ -162,7 +162,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: dss-time/repo-doctor-skills@v0.13.0
+      - uses: dss-time/repo-doctor-skills@v0.14.0
         with:
           mode: skills-lint   # skills-lint | change-check | receipt-export
           paths: skills
@@ -249,4 +249,4 @@ For a local source checkout, replace `npx repo-doctor-skills` with `node bin/rep
 
 ## Documentation
 
-[User manual](docs/USER_MANUAL.md) · [Quick start](docs/QUICK_START.md) · [Skill catalog](docs/SKILL_CATALOG.md) · [Advanced usage](docs/ADVANCED_USAGE.md) · [Workflow cookbook](docs/WORKFLOW_COOKBOOK.md) · [Choose by problem](docs/guides/problem-to-skill.md) · [Security model](docs/SECURITY_MODEL.md) · [Release notes](docs/RELEASE_NOTES_0.13.0.md) · [Contribute](CONTRIBUTING.md)
+[User manual](docs/USER_MANUAL.md) · [Quick start](docs/QUICK_START.md) · [Skill catalog](docs/SKILL_CATALOG.md) · [Advanced usage](docs/ADVANCED_USAGE.md) · [Workflow cookbook](docs/WORKFLOW_COOKBOOK.md) · [Choose by problem](docs/guides/problem-to-skill.md) · [Security model](docs/SECURITY_MODEL.md) · [Release notes](docs/RELEASE_NOTES_0.14.0.md) · [Contribute](CONTRIBUTING.md)
