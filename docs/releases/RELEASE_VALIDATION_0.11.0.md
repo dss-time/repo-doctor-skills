@@ -11,7 +11,7 @@ Status: PASS_LOCAL_AND_MODEL. Remote CI must pass before tagging/publication.
 
 ## Preserved attempts
 
-The first advanced run stopped after 174 passing cases due to quota exhaustion and authentication refresh errors. Its unchanged core results were reused, and the complete advanced suite was rerun successfully. The initial convention fixture required a specific expression rather than observable behavior; its report is retained. The corrected verifier checks zero, missing, normal, negative and NaN behavior, style, types and exact allowed write scope. No Skill source changed to accommodate the verifier correction. See [attempt history](../../tests/reports/release-0.11.0-attempt-history).
+The first advanced run stopped after 174 passing cases due to quota exhaustion and authentication refresh errors. Its unchanged core results were reused, and the complete advanced suite was rerun successfully. The initial convention fixture required a specific expression rather than observable behavior; its report is retained. The corrected verifier checks zero, missing, normal, negative and NaN behavior, style, types and exact allowed write scope. No Skill source changed to accommodate the verifier correction. The raw attempt history is not included in the public repository.
 
 ## Scope
 

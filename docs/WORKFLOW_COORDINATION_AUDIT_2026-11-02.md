@@ -8,7 +8,7 @@
 
 先独立检查仓库符合度、原始意图忠实度、运行安全三个轴，再合并同因问题。另启动全新 Codex 只读会话，仅提供核心源码、契约、需求协议和既有测试副本，不预先告知本地发现。该会话给出六项问题；逐项通过本地临时目录或内存探针复核。未修改真实项目业务文件、未发布、未提交。
 
-独立 Codex 输出：[原始报告](../tests/reports/coordination-live-jNm920/report.json)。这里的原报告 PASS 仅表示试运行脚本观察到了审查会话完成和文件未修改，**不表示被审查核心无缺陷，也不表示权限检查通过**。工具事件复核发现其使用了 Shell，后续[权限评估](../tests/reports/coordination-live-jNm920/permission-assessment.json)优先用于权限合规结论。
+独立 Codex 输出：原始报告（`coordination-live-jNm920/report.json`，未随仓库发布）。这里的原报告 PASS 仅表示试运行脚本观察到了审查会话完成和文件未修改，**不表示被审查核心无缺陷，也不表示权限检查通过**。工具事件复核发现其使用了 Shell，后续权限评估（`coordination-live-jNm920/permission-assessment.json`，未随仓库发布）优先用于权限合规结论。
 
 CLI 版本：`codex-cli 0.166.0-alpha.5.1`。沿用用户现有配置，未指定替代模型；CLI 事件没有报告服务端实际模型标识，不据本机配置推断最终模型。
 
@@ -39,7 +39,7 @@ CLI 版本：`codex-cli 0.166.0-alpha.5.1`。沿用用户现有配置，未指�
 | 独立审查 | 新 CLI 会话独立读取 baseline、Spec、代码、最终测试，给出无可执行问题结论；无文件变化。 | 审查功能完成，但加载 Skill 时使用了禁止的 Shell。 |
 | 增量验证 | 无关文件变化仍为 valid/reuse；相关代码变化为 stale/rerun。 | 通过。最终 complete 检查点在这次故意失效探针之前。 |
 
-简单场景：[原始报告](../tests/reports/coordination-live-JIiniM/report.json)。完整功能链的缺口与实施证据：[原始报告](../tests/reports/coordination-live-57aKPj/report.json)；恢复后的审查与最终状态：[原始报告](../tests/reports/coordination-live-zNVMTm/report.json)、[权限复核](../tests/reports/coordination-live-zNVMTm/permission-assessment.json)。原始报告全部保留，不用后续结果覆盖先前尝试。
+简单场景：原始报告（`coordination-live-JIiniM/report.json`，未随仓库发布）。完整功能链的缺口与实施证据：原始报告（`coordination-live-57aKPj/report.json`，未随仓库发布）；恢复后的审查与最终状态：原始报告（`coordination-live-zNVMTm/report.json`，未随仓库发布）、权限复核（`coordination-live-zNVMTm/permission-assessment.json`，未随仓库发布）。原始报告全部保留，不用后续结果覆盖先前尝试。
 
 这是宿主程序驱动的串行 CLI 试运行，各阶段使用独立会话；验证了跨会话状态交接，没有验证“同一个 Agent 自动调用多个 Skill”，也没有验证 Claude Code/Cursor。
 

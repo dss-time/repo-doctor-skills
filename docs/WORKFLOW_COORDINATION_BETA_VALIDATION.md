@@ -2,7 +2,7 @@
 
 日期：2026-11-02（Asia/Shanghai）。结论：**本地 Beta 候选门禁通过**。本记录生成时尚未对外发布；后续发布状态以 GitHub Releases 为准。不将这个结果解释为稳定版、生产系统或所有客户端均已验证。
 
-机器证据：[候选汇总](../tests/reports/coordination-release-0.9.0-beta.1.json)、[本地检查](../tests/reports/coordination-local-0.9.0-beta.1.json)。原始当前版本试运行：[report.json](../tests/reports/coordination-live-caziQ0/report.json)。这些记录绑定当前 canonical 源与完整 Skill 运行时；内容变化将使门禁失效。此前失败、中断和旧源码试运行全部保留为历史，不计入当前通过结果。
+机器证据：[候选汇总](../tests/reports/coordination-release-0.9.0-beta.1.json)、[本地检查](../tests/reports/coordination-local-0.9.0-beta.1.json)。原始当前版本试运行：`coordination-live-caziQ0/report.json`（未随仓库发布）。这些记录绑定当前 canonical 源与完整 Skill 运行时；内容变化将使门禁失效。此前失败、中断和旧源码试运行全部保留为历史，不计入当前通过结果。
 
 ## 完成的修复
 
