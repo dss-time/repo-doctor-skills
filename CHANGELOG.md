@@ -835,8 +835,7 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 
 > Historical note: the GitHub Release used tag `v0.0.1`, while the release name/body and repository release metadata identified the content as 0.1.0. This version-label mismatch is a known historical error; the existing tag remains unchanged. See [Versioning and Lifecycle Policy](docs/VERSIONING.md).
 
-[Unreleased]: https://github.com/dss-time/repo-doctor-skills/compare/v0.12.0...HEAD
-[0.13.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.12.0...main
+[Unreleased]: https://github.com/dss-time/repo-doctor-skills/compare/v0.14.0...HEAD
 [0.9.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.9.0-beta.2...v0.9.0
 [0.9.0-beta.2]: https://github.com/dss-time/repo-doctor-skills/compare/v0.9.0-beta.1...v0.9.0-beta.2
 [0.9.0-beta.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.8.1...v0.9.0-beta.1
@@ -845,7 +844,7 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 [0.7.3]: https://github.com/dss-time/repo-doctor-skills/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/dss-time/repo-doctor-skills/compare/v0.7.2-rc.1...v0.7.2
 [0.7.2-rc.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.7.0...v0.7.2-rc.1
-[0.7.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.7.0...v0.7.1
+[0.7.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.7.0...5d373d575592952af979aeca643694de064277e1
 [0.7.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.5.1...v0.6.0

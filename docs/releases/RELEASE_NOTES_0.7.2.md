@@ -27,4 +27,4 @@ Use one installation method per agent, then start a new task. Individual ChatGPT
 
 ## Explicit evaluation exception
 
-The maintainer explicitly authorized skipping the 317-call evaluation for v0.7.2. See [the version-scoped waiver](https://github.com/dss-time/repo-doctor-skills/blob/v0.7.2/docs/releases/RELEASE_WAIVER_0.7.2.md). All other checks remain required. Skill content is unchanged from v0.7.2-rc.1. No model PASS is claimed.
+The maintainer explicitly authorized skipping the 317-call evaluation for v0.7.2. See [the version-scoped waiver](https://github.com/dss-time/repo-doctor-skills/blob/v0.7.2/docs/RELEASE_WAIVER_0.7.2.md). All other checks remain required. Skill content is unchanged from v0.7.2-rc.1. No model PASS is claimed.
