@@ -2,7 +2,7 @@
 
 [English](RELEASE_NOTES_0.13.0-beta.1.md)
 
-本次为预发布，目标 Git 标签为 `v0.13.0-beta.1`，npm dist-tag 为 `beta`。发布后可用 `npm install repo-doctor-skills@beta` 试用。公开稳定基线仍为 `v0.12.0`。全量 Live-model 验证状态为 **UNKNOWN**。协调验收**未完成**。已有试验的简单用例和工作流用例通过，`review-core` 仍处于阻塞状态。本版已获维护者授权，[一次性豁免协调验收门禁](releases/RELEASE_WAIVER_0.13.0-beta.1.md)。
+本次为预发布，目标 Git 标签为 `v0.13.0-beta.1`，npm dist-tag 为 `beta`。发布后可用 `npm install repo-doctor-skills@beta` 试用。公开稳定基线仍为 `v0.12.0`。全量 Live-model 验证状态为 **UNKNOWN**。协调验收**未完成**。已有试验的简单用例和工作流用例通过，`review-core` 仍处于阻塞状态。本版已获维护者授权，[一次性豁免协调验收门禁](RELEASE_WAIVER_0.13.0-beta.1.md)。
 
 ## 不兼容变更
 
@@ -19,5 +19,5 @@
 
 ## 维护变更
 
-- 瘦身历史原始评测日志，将历史发布文档移入 [发布归档](releases/)。
+- 瘦身历史原始评测日志，将历史发布文档移入 [发布归档](./)。
 - 原 `scripts/` 按职责迁至 `src/`、`tools/`、`evals/runners/` 和 `tests/unit/`。直接调用仓库源码脚本的命令需更新路径。

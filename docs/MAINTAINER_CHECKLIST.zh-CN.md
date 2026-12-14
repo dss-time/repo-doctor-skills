@@ -70,7 +70,6 @@
 - [ ] `plugins/repo-doctor/`、`plugins/productivity-toolkit/` 和 `plugins/skill-maintainer/` 与各自 canonical Pack manifest 一致。
 - [ ] 每个插件 manifest 仍指向生成的 `./skills/` 目录。
 - [ ] 插件与 ChatGPT 包集合不存在相对 canonical 源的手工漂移。
-- [ ] 除非有意改变架构，Document Data Doctor 的 3 个 Basic Skill 仍只进入 Pack/跨平台产物，没有独立插件或 ChatGPT ZIP。
 - [ ] adapters 文档仍然匹配生成输出行为。
 
 ## Release Candidate

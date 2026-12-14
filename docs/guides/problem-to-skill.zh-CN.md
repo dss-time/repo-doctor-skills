@@ -19,7 +19,7 @@
 ## 交付已批准功能
 
 - **问题：** 已确认规格或已授权工作项，需要实施相关代码和测试。
-- **Skill：** `$feature-implementation`（v0.8.0 可用，v0.7.3 不包含）。
+- **Skill：** `$feature-implementation`
 - **最短示例：** `$feature-implementation 在已授权源码/测试/文档范围内实施 CSV 导出规格，逐个验证行为切片。`
 - 参见[完整样例](delivery-examples.zh-CN.md)；已诊断局部修复仍使用 `safe-fix-implementation`。
 

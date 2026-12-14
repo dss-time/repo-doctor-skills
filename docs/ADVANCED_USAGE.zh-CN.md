@@ -56,7 +56,7 @@ codex plugin add repo-doctor@repo-doctor-marketplace
 安装稳定版时，使用 `--ref v0.14.0` 安装当前稳定版。省略 `--ref` 可使用 marketplace 当前默认分支；安装后新建任务。本仓库分发三个插件：
 
 - **Repo Doctor**：仓库工程任务；
-- **Productivity Toolkit**：报告、研究、表格、文档、会议和演示；
+- **Productivity Toolkit**：报告、研究、会议、演示和内容一致性检查；
 - **Skill Maintainer**：创建或审计 Skill。
 
 其他合集可直接使用 `codex plugin add productivity-toolkit@repo-doctor-marketplace` 或 `codex plugin add skill-maintainer@repo-doctor-marketplace`。使用 `codex plugin marketplace upgrade repo-doctor-marketplace` 刷新未固定版本的 Git source。同一 Agent 选择插件或复制 Skills 其中一种，避免重复发现。
@@ -69,7 +69,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 
 兼容路径和宿主差异见[历史 Codex 插件说明](LEGACY_CODEX_PLUGIN.zh-CN.md)。
 
-当前源码包含 39 个 Skill：Repo Doctor 为 32 个，三个插件合计 39 个。源码 Full 安装包含全部 39 个。0.11.0 分发 34 个 Skill 和 34 个 ChatGPT ZIP，包含删除 6 个 PDF、Word、Excel Skill 及合并两组需求/规划入口的变更。
+当前源码包含 39 个 active Skill：Repo Doctor 为 32 个，Productivity Toolkit 为 5 个，Skill Maintainer 为 2 个。Full 安装包含全部 39 个 Skill 及其独立 ChatGPT ZIP。
 
 ## 3. ChatGPT 单 Skill ZIP
 

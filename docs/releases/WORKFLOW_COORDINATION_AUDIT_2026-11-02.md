@@ -2,7 +2,7 @@
 
 日期：2026-11-02（Asia/Shanghai）。结论：**NOT READY**。发现并复现 5 项 P1、1 项 P2；真实功能路径已跑通，但只读 Skill 的 Shell 权限合规检查未通过。本次未修改协调核心及其既有分发副本，只新增审查/试运行工具、对抗用例和证据报告。
 
-机器汇总：[summary.json](../tests/reports/coordination-audit-PNTYvH/summary.json)。可重复的本地对抗审查：`node tools/audit-workflow-coordination.mjs`，当前按预期退出 1，表示仍存在发现，不是通过。原有 24 项集成测试仍全部通过，因此不能将该基线当作恢复与授权边界已经充分覆盖的证明。
+机器汇总：[summary.json](../../tests/reports/coordination-audit-PNTYvH/summary.json)。可重复的本地对抗审查：`node tools/audit-workflow-coordination.mjs`，当前按预期退出 1，表示仍存在发现，不是通过。原有 24 项集成测试仍全部通过，因此不能将该基线当作恢复与授权边界已经充分覆盖的证明。
 
 ## 独立性与审查范围
 
@@ -16,12 +16,12 @@ CLI 版本：`codex-cli 0.166.0-alpha.5.1`。沿用用户现有配置，未指�
 
 | 级别 | 位置 | 具体问题与影响 | 最小修复方向 |
 |---|---|---|---|
-| P1 | [核心:300](../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L300) | 写操作部分完成后进入 `validation_failed`，`reopen` 不要求核对副作用，下一动作直接成为 `execute`，可能重复非幂等写入。 | 将副作用状态与验证状态分离；失败写尝试也需按具体 attempt 核对后才能重试。 |
-| P1 | [核心:185](../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L185) | 可选条件先于中断检查处理；恢复成 `interrupted` 的写阶段，在条件变为 false 后被改成 `skipped`，未知副作用被掩盖。 | 先处理运行中/中断/不确定副作用，再允许条件跳过。 |
-| P1 | [核心:94](../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L94) | 单 Skill 阶段根据 `write_files: true` 一律推断为写阶段。需求澄清的 fast/standard 明明只读，正常只读请求却得到 `write_scope_missing`。 | 分开表示可用能力和本次必需操作；依据当前模式及宿主核验的正文限制确定操作范围。 |
-| P1 | [核心:309](../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L309) | 写操作已执行后恢复更早的 pending 检查点，模块无法识别检查点之后的已完成操作，直接返回 `execute`。 | 恢复时核对可信执行版本/attempt 记录；即使旧状态是 pending，也不能自动认为从未执行。 |
-| P1 | [核心:202](../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L202) | 阶段已完成后，当前请求路径从 A 改成未授权的 B，旧证据仍被接受并返回 `complete`；完成分支未比较当前 request binding。 | 阶段结果及复用资格绑定当前操作范围；范围变化重新检查授权、证据适用性和必要的副作用核对。 |
-| P2 | [核心:51](../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L51) | 任意非 `pass` 值都立即归为已观察失败；真实 `unknown` 得到 `failed / rerun`，旧失败也未先判断输入是否已变。 | 显式区分未知、历史失败、当前失败和失效；先判断适用性，不把缺失结果视为失败。 |
+| P1 | [核心:300](../../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L300) | 写操作部分完成后进入 `validation_failed`，`reopen` 不要求核对副作用，下一动作直接成为 `execute`，可能重复非幂等写入。 | 将副作用状态与验证状态分离；失败写尝试也需按具体 attempt 核对后才能重试。 |
+| P1 | [核心:185](../../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L185) | 可选条件先于中断检查处理；恢复成 `interrupted` 的写阶段，在条件变为 false 后被改成 `skipped`，未知副作用被掩盖。 | 先处理运行中/中断/不确定副作用，再允许条件跳过。 |
+| P1 | [核心:94](../../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L94) | 单 Skill 阶段根据 `write_files: true` 一律推断为写阶段。需求澄清的 fast/standard 明明只读，正常只读请求却得到 `write_scope_missing`。 | 分开表示可用能力和本次必需操作；依据当前模式及宿主核验的正文限制确定操作范围。 |
+| P1 | [核心:309](../../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L309) | 写操作已执行后恢复更早的 pending 检查点，模块无法识别检查点之后的已完成操作，直接返回 `execute`。 | 恢复时核对可信执行版本/attempt 记录；即使旧状态是 pending，也不能自动认为从未执行。 |
+| P1 | [核心:202](../../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L202) | 阶段已完成后，当前请求路径从 A 改成未授权的 B，旧证据仍被接受并返回 `complete`；完成分支未比较当前 request binding。 | 阶段结果及复用资格绑定当前操作范围；范围变化重新检查授权、证据适用性和必要的副作用核对。 |
+| P2 | [核心:51](../../packs/engineering/repo-doctor/references/workflow-coordination.mjs#L51) | 任意非 `pass` 值都立即归为已观察失败；真实 `unknown` 得到 `failed / rerun`，旧失败也未先判断输入是否已变。 | 显式区分未知、历史失败、当前失败和失效；先判断适用性，不把缺失结果视为失败。 |
 
 独立审查还指出 narrower Skill rules 不能只靠 capability metadata。当前协议本来将正文中的模式/目标约束交给可信宿主核验，因此没有把“故意违反正文的宿主仍返回 execute”另算成一个核心漏洞；但该宿主检查在真实接入中必须落实，不能仅写成约定。
 

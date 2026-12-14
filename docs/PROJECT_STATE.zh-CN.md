@@ -2,7 +2,7 @@
 
 [English](PROJECT_STATE.md)
 
-这些命令包含在 0.11.0 CLI 中，也可通过检出目录使用；0.10.1 尚未包含。原有 Skills 可继续单独使用，初始化为可选功能。项目、任务和安装诊断命令输出 JSON，退出成功表示状态操作执行完成，证据是否有效以返回的 CURRENT、STALE、UNKNOWN 等状态为准。
+这些命令已内置于 `repo-doctor-skills` CLI，也可在源码检出目录中通过 `node bin/repo-doctor-skills.mjs` 运行。各 Skill 可继续单独使用，初始化为可选功能。项目、任务和安装诊断命令默认输出简洁摘要（需要机器可读 JSON 时传 `--json`），退出成功表示状态操作执行完成，证据是否有效以返回的 CURRENT、STALE、UNKNOWN 等状态为准。
 
 ## 项目初始化与复用
 
@@ -47,9 +47,9 @@ node bin/repo-doctor-skills.mjs task save --root . --id export-fix --input check
 
 ## Change Guard
 
-候选版的功能实现、安全修复、安全测试和文档同步 Skills 在适用时使用随 Skill 分发的入口。符合授权且确有风险时，在首次相关写入前建立基线。任务 ID、工作树和范围一致且基线仍有效时，后续阶段复用它。有新增写入时刷新交付检查。缺失可信基线或运行时不可用时，明确保留未知，继续人工核对 Git 差异与必要测试。CLI 也可用于诊断。
+功能实现、安全修复、安全测试和文档同步 Skills 均内置了 Change Guard 运行时入口。符合授权且确有风险时，在首次相关写入前建立基线。任务 ID、工作树和范围一致且基线仍有效时，后续阶段复用它。有新增写入时刷新交付检查。缺失可信基线或运行时不可用时，明确保留未知，继续人工核对 Git 差异与必要测试。CLI 也可用于诊断。
 
-可在当前源码及本地打包版本中使用。已发布的 0.11.1 CLI 早于此功能。需要 Node.js 18+ 和 Git。以下命令在 Repo Doctor 源码目录执行，`--root` 指向目标工作树的根目录。
+需要 Node.js 18+ 和 Git。可通过 `npx repo-doctor-skills`（或在源码目录执行 `node bin/repo-doctor-skills.mjs`）运行，`--root` 指向目标工作树的根目录：
 
 ```sh
 node bin/repo-doctor-skills.mjs change begin --root ../example --id export-fix --scope src/export --scope tests/export

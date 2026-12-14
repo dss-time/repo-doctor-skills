@@ -19,7 +19,7 @@ Use one Skill directly when the problem is clear. The Router is only the fallbac
 ## Deliver an approved feature
 
 - **Problem:** A settled specification or approved work items need implementation across related code and tests.
-- **Skill:** `$feature-implementation` (available in v0.8.0; not in v0.7.3).
+- **Skill:** `$feature-implementation`
 - **Example:** `$feature-implementation Implement the approved CSV export spec within the authorized source/test/doc scope, validating each behavior slice.`
 - See [worked examples](delivery-examples.md). Use `safe-fix-implementation` for diagnosed local repairs.
 

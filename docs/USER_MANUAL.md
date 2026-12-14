@@ -55,7 +55,7 @@ Use `--agent codex` to choose Codex explicitly. The installer does not identify 
 npx repo-doctor-skills install --preset full
 ```
 
-Current source contains 39 active Skills, including 32 in Repo Doctor and 39 across the three plugins. Six PDF, Word, and Excel Skills have been removed. Published npm 0.11.1 Full installs 34 Skills. To install current local source, run `node src/install.mjs --preset full`.
+Full installation includes all 39 active Skills: 32 in Repo Doctor, 5 in Productivity Toolkit, and 2 in Skill Maintainer. To install from a local source checkout, run `node src/install.mjs --preset full`.
 
 ### Individual
 
@@ -132,12 +132,12 @@ Fast never means skipping safety. Audit is not imposed on every small problem. A
 
 ## 7. Update
 
-The local candidate was tested upgrading from the published 0.11.1 in isolated directories. Existing project state stays readable, and old task evidence still requires host revalidation. Installing replaces selected same-name Skills under the existing contract and preserves unselected custom directories. The revised candidate passed the Linux, macOS and Windows matrix on Node 18 and LTS. The separate Beta package passed macOS upgrades on Node 18 and 24. Public installation instructions continue to target the published release.
+Re-run `npx repo-doctor-skills install` (or `install --preset full`) to upgrade installed Skills in place; add `--prune` to remove retired legacy slugs without touching third-party Skills. Existing project state stays readable, and prior task evidence still requires host revalidation before reuse.
 
 ### Understand the two version layers
 
-- **Project Release Version** identifies a tested repository snapshot, such as GitHub Release `v0.6.1`.
-- **Plugin / Pack Component Version** identifies the individual distributed component, such as Repo Doctor `0.8.0`.
+- **Project Release Version** identifies a tested repository snapshot, such as GitHub Release `v0.14.0`.
+- **Plugin / Pack Component Version** identifies the individual distributed component, such as Repo Doctor `0.14.0` or Productivity Toolkit `0.2.0`.
 
 These versions describe different layers and do not have to match. A project release can include a component whose own contract did not change.
 

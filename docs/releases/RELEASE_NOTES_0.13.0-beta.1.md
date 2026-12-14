@@ -2,7 +2,7 @@
 
 [简体中文](RELEASE_NOTES_0.13.0-beta.1.zh-CN.md)
 
-This prerelease targets Git tag `v0.13.0-beta.1` and npm dist-tag `beta`. After publication, opt in with `npm install repo-doctor-skills@beta`. The public stable baseline stays at `v0.12.0`. Full-corpus Live-model validation is **UNKNOWN**. Coordination acceptance is **incomplete**. The earlier scoped run passed the simple and workflow cases, while `review-core` was blocked. The maintainer authorized a [one-time waiver for the coordination gate](releases/RELEASE_WAIVER_0.13.0-beta.1.md).
+This prerelease targets Git tag `v0.13.0-beta.1` and npm dist-tag `beta`. After publication, opt in with `npm install repo-doctor-skills@beta`. The public stable baseline stays at `v0.12.0`. Full-corpus Live-model validation is **UNKNOWN**. Coordination acceptance is **incomplete**. The earlier scoped run passed the simple and workflow cases, while `review-core` was blocked. The maintainer authorized a [one-time waiver for the coordination gate](RELEASE_WAIVER_0.13.0-beta.1.md).
 
 ## Breaking changes
 
@@ -19,5 +19,5 @@ This prerelease targets Git tag `v0.13.0-beta.1` and npm dist-tag `beta`. After 
 
 ## Maintenance
 
-- Pruned historical raw evaluation logs and moved historical release documents to [the release archive](releases/).
+- Pruned historical raw evaluation logs and moved historical release documents to [the release archive](./).
 - Moved repository scripts to `src/`, `tools/`, `evals/runners/`, and `tests/unit/`. Update direct source-script invocations to the new paths.

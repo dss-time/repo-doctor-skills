@@ -1,6 +1,6 @@
 # 工作流实战手册
 
-> `feature-implementation` 包含在 v0.8.0 中。参见[完整样例](guides/delivery-examples.zh-CN.md)。
+> 端到端完整演示见[完整交付样例](guides/delivery-examples.zh-CN.md)。
 
 这份手册按“我要完成什么任务”组织，而不是要求你先记住所有 Skill 名称。每条工作流都说明调用顺序、选择原因、可复制提示词、权限变化、停止条件和安全交接方式。
 

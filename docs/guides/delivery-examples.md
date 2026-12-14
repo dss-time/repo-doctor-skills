@@ -2,7 +2,7 @@
 
 [简体中文](delivery-examples.zh-CN.md) · [Workflow cookbook](../WORKFLOW_COOKBOOK.md)
 
-These are fictional walkthroughs, not commands or test results observed in this repository. Paths, script names and outcomes illustrate what evidence to collect; resolve real commands from the target project's manifest. `feature-implementation` is included in v0.8.0 and is not included in v0.7.3.
+These are fictional walkthroughs, not commands or test results observed in this repository. Paths, script names and outcomes illustrate what evidence to collect; resolve real commands from the target project's manifest.
 
 ## 1. Deliver a settled CSV export feature
 

@@ -1,6 +1,6 @@
 # 工作流协同与增量执行
 
-串行协同、结构化交接和确定性证据检查已随稳定版 0.10.0 发布，采用 Task Context v2。Codex CLI 单点修改、协调恢复试验及独立核心审查已通过。当前文档补丁沿用这些运行组件，实际验证范围为 Codex CLI 串行宿主适配。
+串行协同、结构化交接和确定性证据检查基于 Task Context v2 贯穿工作流各阶段，实际宿主验证范围以当前[测试与评测](TESTING_AND_EVALUATION.zh-CN.md)记录为准。
 
 ## 现状与增量设计
 
@@ -13,7 +13,7 @@
 | live-evidence-binding 与 live-evidence-checkpoint | 面向模型评估、整树绑定，不能替代开发任务局部验证 | 沿用内容绑定/不自动重试语义失败的原则，新增任务依赖范围绑定 |
 | session-handoff | 摘要本身不能证明恢复时仍有效 | JSON 续接、当前来源/环境/授权重新核验 |
 
-协调模块采用 Node.js ESM。当前 Registry 为版本 6，定义 13 条工作流，当前源码分发包含 34 个 active Skills。新增 multi-agent-workflow 入口在已有主能力上选择执行模式，见单独验证的[模式协议](MULTI_AGENT_WORKFLOW.zh-CN.md)。普通开发流程的发布阶段改成有条件适用，明确的 release-preparation 发布检查仍为必需；Bug 工作流的回归测试编写允许在已有充分测试时不适用，但目标行为验证仍必须提供。
+协调模块采用 Node.js ESM。当前 Registry 为版本 6，定义 13 条工作流，当前源码分发包含 39 个 active Skills。`multi-agent-workflow` 入口在已有主能力上选择执行模式，见[模式协议](MULTI_AGENT_WORKFLOW.zh-CN.md)。普通开发流程的发布阶段为有条件适用，明确的 release-preparation 发布检查仍为必需；Bug 工作流的回归测试编写允许在已有充分测试时不适用，但目标行为验证仍必须提供。
 
 ## 模块与权威
 
@@ -128,6 +128,4 @@ D/E/G 中的专家语义判断使用明确的宿主 fixture，不声称真实模
 
 如需比较两版效率，应固定任务、起始代码、模型、reasoning、工具和授权，对同一任务分别运行两版，保存命令、结果和 Token 原始记录，先比较质量与安全，再比较成本。
 
-早期开发阶段的命令和结果见[历史本地验证记录](WORKFLOW_COORDINATION_VALIDATION.md)。当前运行组件的发布证据见 [0.10.0 协调报告](../tests/reports/coordination-release-0.10.0.json)和[发布验证记录](releases/RELEASE_VALIDATION_0.10.0.md)。
-
-Task Context v2 新增当前范围/正文检查、每次导入的恢复核验与具体尝试核验。完整接入以[英文协议](../packs/engineering/repo-doctor/references/workflow-coordination.en.md)为准；早期 Beta 验收保留在[历史验证记录](WORKFLOW_COORDINATION_BETA_VALIDATION.md)。
+完整接入以[英文协议](../packs/engineering/repo-doctor/references/workflow-coordination.en.md)为准；历史发布验证记录统一归档于 [docs/releases/](releases/)。

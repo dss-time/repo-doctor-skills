@@ -21,7 +21,7 @@
 
 ## 使用
 
-同时安装本入口和任务需要的现有 Skills。0.11.0 包含 34 个 Skill；npm 0.10.1 保留较早的 33 个 Skill。
+同时安装本入口和任务需要的配套 Skills（或使用 `--preset full` 安装全部 39 个 active Skills）：
 
 ```sh
 node bin/repo-doctor-skills.mjs install --skill multi-agent-workflow --agent codex
@@ -51,7 +51,7 @@ $multi-agent-workflow 用独立只读子 Agent 分别检查当前 diff 的需求
 
 ## 验证范围
 
-开发回归检查保存原 33 个 Skill 源码与运行内容、共享协议（除明确固定的项目规范新增段落）和 Registry 的固定基线，并核对原推荐 7 个 Skill。检查新增分发和触发用例完整性。模式选择语义及真实原生委派需要模型/宿主试验。已发布的 0.10.0/0.10.1 评测报告对应原发布内容，本项新增能力单独验证。
+确定性回归检查会随全量 active 目录一起验证 `multi-agent-workflow` 的打包、分发一致性以及触发用例完整性。模式选择语义与真实原生委派仍需通过模型/宿主试验单独验证。
 
 行为与子任务契约的权威来源为 [Skill 正文](../packs/engineering/repo-doctor/skills/multi-agent-workflow/instructions.en.md)和[子任务协议](../packs/engineering/repo-doctor/skills/multi-agent-workflow/references/worker-protocol.en.md)。
 

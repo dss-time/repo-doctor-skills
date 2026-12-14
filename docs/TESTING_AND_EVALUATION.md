@@ -30,15 +30,7 @@ The six-case pilot ran with `gpt-6.2-sol` and low reasoning. Each arm passed 6/6
 
 ### Shared integration study
 
-The first run yielded 14 usable turns and the follow-up yielded seven. The final candidate completed a baseline and check in three of four eligible turns. It skipped the shared-module case and left the low-risk edit light. The follow-up revised both the Skill instructions and the consent for local diagnostic state, so their individual effects are unknown. Reports retain cumulative and last-turn tokens, tool counts and elapsed time. [Design, metrics, raw observations and limits](research/change-guard-integration.md)
-
-The frozen candidate retried the public-module, existing-edits and protected-path cases. Each stopped before any tool call with `usageLimitExceeded`, leaving the count at 21 usable observations. An offline business assertion can establish the fixture outcome. Agent-run verification and report handling need their own evidence. [Retry record](../tests/reports/change-guard-0.12.0-freeze-retest-2026-11-24.json)
-
-After quota recovered, all three same-model repeats completed the baseline, final check and fixture assertions, bringing the total to 24 usable observations. The existing-edit answer confirmed preservation, the protected-path answer distinguished policy from authorization, and the public-module answer reported unknown coverage from disabled Git filters. [Observations, usage and bindings](research/change-guard-integration.md#0120-local2-跨平台和模型实测)
-
-The six-agent install study produced 12 successful isolated installs with Skills CLI 1.9.0. Codex also discovered the Skill at project and personal scope. Direct runtime smoke tests are recorded separately from native host calls. [Compatibility evidence](AGENT_COMPATIBILITY.md)
-
-A coordination fix changed the candidate binding. The fresh simple and workflow trials passed. Independent review found a separate checkpoint recovery issue. Earlier Change Guard observations keep their original binding. [Coordination rerun](../tests/reports/coordination-0.12.0-beta.1-p1-retest-2026-11-25.json)
+Archived Change Guard pilot runs, retry records, six-agent install checks, and coordination rerun evidence are documented under [docs/research/](research/) and [Compatibility evidence](AGENT_COMPATIBILITY.md). Always distinguish offline fixture assertions from agent-executed verification and report handling.
 
 ## Offline live-model preparation
 
@@ -110,11 +102,11 @@ A change to a Skill, its installed resources, or a consumed shared reference rer
 These commands make real, metered model calls using the host's existing authentication. Use a temporary empty Git workspace and install Full Skills into `<temporary-skill-home>/skills` first. The runners read the current Skill inventory directly from the canonical packs. The explicit model must match across both phases:
 
 ```bash
-node evals/runners/live-codex-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-0.8.0.json
-node evals/runners/live-codex-advanced-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-0.8.0.json --output tests/reports/live-codex-skill-validation-0.8.0.json
+node evals/runners/live-codex-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-<version>.json
+node evals/runners/live-codex-advanced-validation.mjs --workspace <temporary-git-workspace> --skill-home <temporary-skill-home> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-<version>.json --output tests/reports/live-codex-skill-validation-<version>.json
 ```
 
-The historical 0.8.0 suite contained 328 cases. The current suite size follows the current Skill inventory and case definitions. For quota or service interruptions, preserve the original core report and add `--resume-report <saved-core-report.json>` to the first command. Resume requires identical version, model, fixtures and installed Skill hashes; semantic failures require review. Advanced service-only mode/permission retries use the existing `--retry-service-failures --base-report <saved-full-report.json>` option. Preserve original attempts and never report unexecuted cases as passed.
+The suite size follows the current Skill inventory and case definitions. For quota or service interruptions, preserve the original core report and add `--resume-report <saved-core-report.json>` to the first command. Resume requires identical version, model, fixtures and installed Skill hashes; semantic failures require review. Advanced service-only mode/permission retries use the existing `--retry-service-failures --base-report <saved-full-report.json>` option. Preserve original attempts and never report unexecuted cases as passed.
 
 Reports record per-case model and token usage when supplied by the service. These fixtures assess structured routing, workflow artifacts, declared modes and permission boundaries; they do not establish production task effectiveness. Host authentication and capability metadata can remain visible despite isolated Skill roots and SQLite state.
 

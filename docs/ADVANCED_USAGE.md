@@ -56,7 +56,7 @@ codex plugin add repo-doctor@repo-doctor-marketplace
 For stable installs, use `--ref v0.14.0` to install the current stable release. Omit `--ref` to use the marketplace's current default branch. Start a new task after installation. This repository distributes three plugins:
 
 - **Repo Doctor** for repository engineering;
-- **Productivity Toolkit** for reports, research, spreadsheets, documents, meetings, and presentations;
+- **Productivity Toolkit** for reports, research, meetings, presentations, and content consistency;
 - **Skill Maintainer** for creating or auditing Skills.
 
 Install the other collections directly with `codex plugin add productivity-toolkit@repo-doctor-marketplace` or `codex plugin add skill-maintainer@repo-doctor-marketplace`. Use `codex plugin marketplace upgrade repo-doctor-marketplace` to refresh an unpinned Git source. Choose a plugin or copied Skills for the same agent to avoid duplicate discovery.
@@ -69,7 +69,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 
 See [Legacy Codex Plugin](LEGACY_CODEX_PLUGIN.md) for the compatibility path and host-specific notes.
 
-Current source contains 39 Skills: Repo Doctor has 32 and the three plugins contain 39 together. A Full source installation includes all 39. Release 0.11.0 distributes 34 Skills and 34 ChatGPT ZIPs, including the six PDF/Word/Excel removals and two requirements/planning consolidations.
+Current source contains 39 active Skills: Repo Doctor has 32, Productivity Toolkit has 5, and Skill Maintainer has 2. A Full installation includes all 39 Skills and standalone ChatGPT ZIPs.
 
 ## 3. ChatGPT single-Skill ZIPs
 

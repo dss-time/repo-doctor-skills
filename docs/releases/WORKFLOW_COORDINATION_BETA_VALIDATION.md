@@ -2,7 +2,7 @@
 
 日期：2026-11-02（Asia/Shanghai）。结论：**本地 Beta 候选门禁通过**。本记录生成时尚未对外发布；后续发布状态以 GitHub Releases 为准。不将这个结果解释为稳定版、生产系统或所有客户端均已验证。
 
-机器证据：[候选汇总](../tests/reports/coordination-release-0.9.0-beta.1.json)、[本地检查](../tests/reports/coordination-local-0.9.0-beta.1.json)。原始当前版本试运行：`coordination-live-caziQ0/report.json`（未随仓库发布）。这些记录绑定当前 canonical 源与完整 Skill 运行时；内容变化将使门禁失效。此前失败、中断和旧源码试运行全部保留为历史，不计入当前通过结果。
+机器证据：[候选汇总](../../tests/reports/coordination-release-0.9.0-beta.1.json)、[本地检查](../../tests/reports/coordination-local-0.9.0-beta.1.json)。原始当前版本试运行：`coordination-live-caziQ0/report.json`（未随仓库发布）。这些记录绑定当前 canonical 源与完整 Skill 运行时；内容变化将使门禁失效。此前失败、中断和旧源码试运行全部保留为历史，不计入当前通过结果。
 
 ## 完成的修复
 
@@ -15,7 +15,7 @@
 - 独立审查记录自身必须匹配当前 Skill、阶段、请求和审查基线，不能由其他分析记录拼接满足。
 - Codex 适配宿主先加载 Skill，禁止 Shell 的阶段移除原生 Shell 工具，核对实际工具事件；审查输出必须包含三个轴和结构化结论。
 
-当前 API 的宿主接入以[英文协议](../packs/engineering/repo-doctor/references/workflow-coordination.en.md)和[英文协议](../packs/engineering/repo-doctor/references/workflow-coordination.en.md)为准。新字段包括 `skillChecks`、`recoveryChecks`、具体尝试的 `reconciled`、`operation_binding`、`failureRepairs` 和 `failureResolutions`；这些均由当前可信宿主建立，不能从共享上下文导入授权。
+当前 API 的宿主接入以[英文协议](../../packs/engineering/repo-doctor/references/workflow-coordination.en.md)和[英文协议](../../packs/engineering/repo-doctor/references/workflow-coordination.en.md)为准。新字段包括 `skillChecks`、`recoveryChecks`、具体尝试的 `reconciled`、`operation_binding`、`failureRepairs` 和 `failureResolutions`；这些均由当前可信宿主建立，不能从共享上下文导入授权。
 
 ## 实际运行结果
 

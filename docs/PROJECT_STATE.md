@@ -2,7 +2,7 @@
 
 [简体中文](PROJECT_STATE.zh-CN.md)
 
-These commands are included in the 0.11.0 CLI and can also run from a checkout. Version 0.10.1 predates these additions. The existing Skills remain usable individually; setup is optional. Project, task and installation commands return JSON. A successful command exit means the state operation completed, while the returned status describes whether evidence is current, stale or unverified.
+These commands are built into the `repo-doctor-skills` CLI and can also run from a source checkout via `node bin/repo-doctor-skills.mjs`. The Skills remain usable individually; setup is optional. Project, task, and installation commands print concise summaries by default (pass `--json` for machine-readable JSON). A successful command exit means the state operation completed, while the returned status describes whether evidence is current, stale, or unverified.
 
 ## Project setup and reuse
 
@@ -47,9 +47,9 @@ Saving validates identity, context structure, registry compatibility and revisio
 
 ## Change Guard
 
-The candidate's implementation, safe fix, safe test and documentation Skills can invoke the bundled entry point. A material risk and permission to record local state call for a baseline before the first relevant edit. Later phases can reuse it while the task ID, worktree and scope still match. Refresh the final check after further writes. If the runtime or a trustworthy baseline is unavailable, record the unknown and continue with manual Git diff review and focused tests. The CLI also supports explicit diagnostics.
+The implementation, safe fix, safe test, and documentation Skills bundle the Change Guard runtime entry point. A material risk and permission to record local state call for a baseline before the first relevant edit. Later phases can reuse it while the task ID, worktree and scope still match. Refresh the final check after further writes. If the runtime or a trustworthy baseline is unavailable, record the unknown and continue with manual Git diff review and focused tests. The CLI also supports explicit diagnostics.
 
-Available in the current source and locally packed builds. The published 0.11.1 CLI predates this feature. Node.js 18+ and Git are required. Run from the Repo Doctor checkout with `--root` pointing to the worktree root:
+Node.js 18+ and Git are required. Run with `npx repo-doctor-skills` (or from a source checkout via `node bin/repo-doctor-skills.mjs`) with `--root` pointing to the worktree root:
 
 ```sh
 node bin/repo-doctor-skills.mjs change begin --root ../example --id export-fix --scope src/export --scope tests/export

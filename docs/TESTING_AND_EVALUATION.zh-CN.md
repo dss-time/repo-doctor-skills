@@ -30,15 +30,7 @@ npm run doctor
 
 ### 共享集成专项实测
 
-初测有 14 条有效观测，复测有 7 条。复测 C 组四个适用任务中三个完成基线和检查，公共模块任务遗漏；低风险修改未调用。复测调整了 Skill 决策位置以及本地诊断状态授权，无法单独归因。两轮分别记录线程累计与 last Token、工具次数和耗时。 [设计、统计、原始记录与覆盖限制](research/change-guard-integration.md)
-
-冻结候选补跑公共模块、已有修改和受保护路径三案。每轮都在工具执行前收到 `usageLimitExceeded`，没有新增有效模型样本。复用已有 21 条观测，禁止把离线业务断言通过当作 Agent 已执行验证或正确处理报告。 [原始补跑记录](../tests/reports/change-guard-0.12.0-freeze-retest-2026-11-24.json)
-
-额度恢复后，原模型的三案均完成基线、检查和夹具断言，累计有效观测为 24 条。已有修改答复确认保留用户内容，受保护路径答复区分策略命中与实际授权，公共模块答复保留过滤器限制带来的 unknown。详细记录包含宿主统计与绑定范围。 [本轮记录](research/change-guard-integration.md#0120-local2-跨平台和模型实测)
-
-新增的是六宿主安装验证。Skills CLI 1.9.0 的 12 个隔离安装均通过，Codex 另完成项目及个人发现检查。独立运行时结果与真实宿主自动调用分开统计。 [兼容性明细](AGENT_COMPATIBILITY.zh-CN.md)
-
-协调器修订改变了候选绑定，简单任务和协调工作流重新通过。独立审查发现另一项检查点恢复问题。既有 Change Guard 自然语言观测仍保留原绑定。 [协调复验](../tests/reports/coordination-0.12.0-beta.1-p1-retest-2026-11-25.json)
+历史 Change Guard 试跑、额度恢复复测、六宿主安装验证与协调复验的详细数据统一保存在 [docs/research/](research/) 与[兼容性明细](AGENT_COMPATIBILITY.zh-CN.md)。请始终区分离线业务断言与 Agent 实际执行的验证及报告处理。
 
 ## 离线准备真实模型评测
 
@@ -110,11 +102,11 @@ Skill 正文、安装资源或引用的共享文件有变化时，会重跑相�
 以下命令使用宿主现有认证，产生真实模型调用并消耗额度。先准备空的临时 Git 工作区，并将 Full Skills 安装到 `<临时技能目录>/skills`；评测脚本直接读取 packs 中的当前 Skill 清单。两个阶段必须显式使用相同模型：
 
 ```bash
-node evals/runners/live-codex-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-0.8.0.json
-node evals/runners/live-codex-advanced-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-0.8.0.json --output tests/reports/live-codex-skill-validation-0.8.0.json
+node evals/runners/live-codex-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --output tests/reports/live-codex-core-validation-<version>.json
+node evals/runners/live-codex-advanced-validation.mjs --workspace <临时Git工作区> --skill-home <临时技能目录> --model gpt-6.1-sol --base-report tests/reports/live-codex-core-validation-<version>.json --output tests/reports/live-codex-skill-validation-<version>.json
 ```
 
-历史 0.8.0 套件有 328 项。当前套件大小由现有 Skill 清单和用例定义决定。遇到额度或服务阻塞时先保留原核心报告，再为第一条命令增加 `--resume-report <已保存核心报告.json>`。续跑要求版本、模型、用例和安装的 Skill 哈希相同；语义失败必须先审查。高级阶段中仅由服务引起的模式/权限失败可使用已有的 `--retry-service-failures --base-report <已保存完整报告.json>`。保留原尝试，不将未执行项报告为通过。
+套件大小由现有 Skill 清单和用例定义决定。遇到额度或服务阻塞时先保留原核心报告，再为第一条命令增加 `--resume-report <已保存核心报告.json>`。续跑要求版本、模型、用例和安装的 Skill 哈希相同；语义失败必须先审查。高级阶段中仅由服务引起的模式/权限失败可使用已有的 `--retry-service-failures --base-report <已保存完整报告.json>`。保留原尝试，不将未执行项报告为通过。
 
 报告在服务提供数据时记录逐项模型和 token 用量。这组用例验证结构化路由、工作流产物、声明的模式和权限边界，不代表生产任务效果。隔离 Skill 根和 SQLite 状态后，宿主认证及能力元数据仍可能可见。
 

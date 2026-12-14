@@ -2,7 +2,7 @@
 
 [简体中文](RELEASE_NOTES_0.13.0.zh-CN.md)
 
-This is a stable non-prerelease targeting Git tag `v0.13.0` and npm dist-tag `latest`. Full-corpus Live-model validation is **UNKNOWN** and independent coordination acceptance is **incomplete** under the explicitly authorized [one-time v0.13.0 maintainer waiver](releases/RELEASE_WAIVER_0.13.0.md). All deterministic unit tests, static typecheck (`tsc --noEmit`), schema validation, strict `skills lint`, build integrity, and cross-platform CI checks pass.
+This is a stable non-prerelease targeting Git tag `v0.13.0` and npm dist-tag `latest`. Full-corpus Live-model validation is **UNKNOWN** and independent coordination acceptance is **incomplete** under the explicitly authorized [one-time v0.13.0 maintainer waiver](RELEASE_WAIVER_0.13.0.md). All deterministic unit tests, static typecheck (`tsc --noEmit`), schema validation, strict `skills lint`, build integrity, and cross-platform CI checks pass.
 
 ## Highlights
 
@@ -16,4 +16,4 @@ This is a stable non-prerelease targeting Git tag `v0.13.0` and npm dist-tag `la
 - Removed `--language bilingual`. Default installation already includes English rules with Chinese trigger summaries; `--language zh-CN` installs identical files offline for compatibility.
 - The recommended preset defaults to `debug-and-fix`, `scan-and-fix`, and `review-and-harden` (with `repo-doctor-router` still individually installable).
 
-See [README](../README.md) · [Change Guard Demo](guides/change-guard-demo.md) · [CHANGELOG](../CHANGELOG.md).
+See [README](../../README.md) · [Change Guard Demo](../guides/change-guard-demo.md) · [CHANGELOG](../../CHANGELOG.md).

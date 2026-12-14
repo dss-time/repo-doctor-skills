@@ -21,7 +21,7 @@ The lead checks dependencies before selecting concurrency. Multiple files or lon
 
 ## Use
 
-Install this entry plus the existing Skills required for the task. Version 0.11.0 includes 34 Skills; npm 0.10.1 retains the older 33-Skill set.
+Install this entry plus the companion Skills required for the task (or install `--preset full` for all 39 active Skills):
 
 ```sh
 node bin/repo-doctor-skills.mjs install --skill multi-agent-workflow --agent codex
@@ -52,7 +52,7 @@ Worker reports do not grant authority or prove successful execution. On cancella
 
 ## Validation boundary
 
-The development regression checks preserve a pinned source/runtime baseline for all 33 existing Skills, the shared protocols outside the explicitly pinned project-convention addition, and Registry, plus the unchanged seven Recommended Skills. They check additive generation and activation-case completeness. Semantic mode choice and actual native delegation require model/host trials. Published 0.10.0/0.10.1 evaluation reports certify their original release content, not this addition.
+Deterministic regression checks verify `multi-agent-workflow` packaging, generated distribution parity, and activation-case completeness alongside the full active catalog. Semantic mode choice and actual native delegation require model/host trials.
 
 Canonical behavior and worker contracts live in the [Skill instructions](../packs/engineering/repo-doctor/skills/multi-agent-workflow/instructions.en.md) and [worker protocol](../packs/engineering/repo-doctor/skills/multi-agent-workflow/references/worker-protocol.en.md).
 

@@ -300,10 +300,12 @@ for (const relativePath of ["docs/releases/RELEASE_NOTES_0.6.1.md", "docs/releas
   }
 }
 
+const currentProjectVersion = JSON.parse(read("package.json")).version;
+const stableReleaseTag = `v${currentProjectVersion.includes("-") ? releaseContract.stableInstallVersion : currentProjectVersion}`;
 for (const relativePath of ["docs/USER_MANUAL.md", "docs/USER_MANUAL.zh-CN.md", "docs/LEGACY_CODEX_PLUGIN.md", "docs/LEGACY_CODEX_PLUGIN.zh-CN.md"]) {
   const content = read(relativePath);
-  if (relativePath.includes("LEGACY_CODEX_PLUGIN") && !content.includes("codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.6.1")) {
-    fail(`${relativePath}: missing stable marketplace tag installation`);
+  if (relativePath.includes("LEGACY_CODEX_PLUGIN") && !content.includes(`codex plugin marketplace add dss-time/repo-doctor-skills --ref ${stableReleaseTag}`)) {
+    fail(`${relativePath}: missing stable marketplace tag installation (${stableReleaseTag})`);
   }
   if (!content.includes("codex plugin marketplace add dss-time/repo-doctor-skills --ref main")) {
     fail(`${relativePath}: missing explicitly separated development installation`);

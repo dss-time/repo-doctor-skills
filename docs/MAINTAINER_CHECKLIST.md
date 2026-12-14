@@ -70,7 +70,6 @@ There are intentionally no standalone `format` or `lint` scripts at this stage. 
 - [ ] `plugins/repo-doctor/`, `plugins/productivity-toolkit/`, and `plugins/skill-maintainer/` match their canonical Pack manifests.
 - [ ] Each plugin manifest still points to its generated `./skills/` directory.
 - [ ] Plugin and ChatGPT package sets contain no manual drift from canonical sources.
-- [ ] The three Document Data Doctor Basic Skills remain Pack/cross-platform-only and have no standalone plugin or ChatGPT ZIP unless that architecture is intentionally changed.
 - [ ] Adapter documentation still matches generated output behavior.
 
 ## Release Candidate

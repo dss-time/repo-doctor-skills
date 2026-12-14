@@ -55,7 +55,7 @@ npx repo-doctor-skills install
 npx repo-doctor-skills install --preset full
 ```
 
-当前源码共 39 个 active Skill，其中 Repo Doctor 为 32 个，三个插件合计 39 个。PDF、Word、Excel 相关的 6 个 Skill 已删除。npm 0.11.1 Full 安装包含 34 个；本地安装当前源码也可运行 `node src/install.mjs --preset full`。
+完整安装包含全部 39 个 active Skill（Repo Doctor 32 个、Productivity Toolkit 5 个、Skill Maintainer 2 个）。从本地源码检出安装可运行 `node src/install.mjs --preset full`。
 
 ### Individual
 
@@ -132,12 +132,12 @@ Fast 不代表跳过安全，Audit 也不会用于每一个小问题。只有任
 
 ## 7. 更新
 
-本地候选已经在隔离目录验证从已发布的 0.11.1 升级。原有项目和任务状态可读取，旧任务凭据继续要求宿主重新验证。安装会按当前契约替换所选同名 Skill，未选的自定义目录保留。修订候选通过 Linux、macOS、Windows 的 Node 18 与 LTS 矩阵。独立 Beta 包的升级已在 macOS Node 18 与 24 验证。公开升级仍以已发布版本为准。
+重新运行 `npx repo-doctor-skills install`（或 `install --preset full`）即可原地升级已安装的 Skill；附加 `--prune` 可安全清理已退役的旧 slug 且不会影响第三方 Skill。原有项目和任务状态保持可读，旧任务凭据在复用前仍需宿主重新核验。
 
 ### 先理解两个版本层级
 
-- **Project Release Version（项目发布版本）**标识一个经过测试的仓库发布快照，例如 GitHub Release `v0.6.1`。
-- **Plugin / Pack Component Version（插件 / Pack 组件版本）**标识单独分发的组件，例如 Repo Doctor `0.8.0`。
+- **Project Release Version（项目发布版本）**标识一个经过测试的仓库发布快照，例如 GitHub Release `v0.14.0`。
+- **Plugin / Pack Component Version（插件 / Pack 组件版本）**标识单独分发的组件，例如 Repo Doctor `0.14.0` 或 Productivity Toolkit `0.2.0`。
 
 两者描述不同层级，因此不要求相同。一次项目发布可以包含自身契约没有变化的组件。
 

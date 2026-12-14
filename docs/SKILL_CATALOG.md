@@ -4,7 +4,7 @@
 
 This catalog describes the current working tree at project version `0.14.0` and covers 39 active Skills in 3 active Packs. Of these, 39 currently have plugin-compatible distributions and standalone ChatGPT ZIPs, while 0 are included only in the regular cross-platform build outputs. Neighboring Skills are derived from 329 activation-contract cases and explicit Skill references in canonical descriptions.
 
-Here, **beta** means the content is ready for public use and has passed the repository's current contract, build, and documentation checks, while still requiring real-environment feedback. The v0.7.3 Skill corpus has 317/317 PASS evidence from real GPT-6.1 Sol (low) calls (this does not certify later working-tree changes) across core routing, bilingual workflows, modes, prototype verdicts, and permission boundaries. `stable` would indicate greater maturity, not an absolute absence of bugs.
+Here, **beta** means the content is ready for public use and has passed the repository's current contract, build, and documentation checks, while still requiring real-environment feedback. `stable` would indicate greater maturity, not an absolute absence of bugs. See [Testing and Evaluation](TESTING_AND_EVALUATION.md) and the [release archive](releases/) for version-specific live-model evaluation records.
 
 Permission fields express declared canonical intent; they do not guarantee enforcement by a host platform. Actual file, shell, network, and destructive-operation access remains subject to host capabilities, user authorization, and runtime safety controls.
 

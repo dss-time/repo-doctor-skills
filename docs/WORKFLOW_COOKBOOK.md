@@ -1,6 +1,6 @@
 # Workflow Cookbook
 
-> `feature-implementation` is included in v0.8.0. See [worked examples](guides/delivery-examples.md).
+> See [worked delivery examples](guides/delivery-examples.md) for end-to-end walkthroughs.
 
 This guide starts with real tasks instead of assuming that you already know every Skill name. Each workflow explains the sequence, why each Skill belongs there, copyable prompts, permission transitions, stop conditions, and safe handoffs.
 
