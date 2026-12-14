@@ -24,19 +24,22 @@ function parsePackReport(output) {
   return JSON.parse(lines.slice(jsonStart).join("\n"));
 }
 
-function runNpx(tarball, args, env = {}) {
-  const result = runNpm(["exec", "--yes", `--package=${tarball}`, "--", "repo-doctor-skills", ...args], {
-    cwd: tempRoot,
+const consumer = path.join(tempRoot, "consumer");
+const installedBin = path.join(consumer, "node_modules", "repo-doctor-skills", "bin", "repo-doctor-skills.mjs");
+const commandTimeout = 60000;
+
+function consumerOptions(env = {}, timeout = commandTimeout) {
+  return {
+    cwd: consumer,
     encoding: "utf8",
-    timeout: 30000,
+    timeout,
     env: {
       ...process.env,
       HOME: path.join(tempRoot, "home"),
       ...(process.platform === "win32" ? { USERPROFILE: path.join(tempRoot, "home") } : {}),
       npm_config_cache: path.join(tempRoot, "npm-cache"),
       npm_config_update_notifier: "false",
-      // This test installs the local tarball, including all runtime resources.
-      // Registry availability must not affect package self-containment checks.
+      // The tarball must install and run without reaching a registry.
       npm_config_offline: "true",
       npm_config_audit: "false",
       npm_config_fund: "false",
@@ -44,16 +47,38 @@ function runNpx(tarball, args, env = {}) {
       AGENTS_HOME: "",
       ...env,
     },
-  });
-  assert.ifError(result.error);
-  assert.equal(result.signal, null, `Packed CLI terminated by ${result.signal}`);
+  };
+}
+
+function checkProcess(result, label, timeout) {
+  assert.ok(!result.error, `${label} failed (timeout ${timeout} ms): ${result.error?.message ?? ""}\n${result.stderr ?? ""}`);
+  assert.equal(result.signal, null, `${label} terminated by ${result.signal}`);
   return result;
+}
+
+function installTarball(tarball) {
+  mkdirSync(consumer);
+  writeFileSync(path.join(consumer, "package.json"), JSON.stringify({ name: "packed-cli-test-consumer", private: true }));
+  const timeout = 120000;
+  const result = checkProcess(runNpm(["install", "--no-save", "--package-lock=false", tarball], consumerOptions({}, timeout)),
+    "Offline npm tarball install", timeout);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.ok(existsSync(installedBin), "npm install did not install the CLI entry point");
+  const shim = process.platform === "win32" ? "repo-doctor-skills.cmd" : "repo-doctor-skills";
+  assert.ok(existsSync(path.join(consumer, "node_modules", ".bin", shim)), "npm install did not create the CLI shim");
+}
+
+function runPackedCli(args, env = {}) {
+  // Exercise the installed package for every case without repeatedly invoking npm's installer.
+  return checkProcess(spawnSync(process.execPath, [installedBin, ...args], consumerOptions(env)),
+    `Packed CLI ${args[0]}`, commandTimeout);
 }
 
 function installedCount(target) {
   return readdirSync(target, { withFileTypes: true }).filter((entry) => entry.isDirectory()).length;
 }
 
+let testFailed = false;
 try {
   const packed = runNpm(["pack", "--json", "--pack-destination", tempRoot], {
     cwd: root,
@@ -101,11 +126,14 @@ try {
     assert.doesNotMatch(text, /(?:npm_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/);
   }
 
-  const version = runNpx(tarball, ["--version"]);
+  installTarball(tarball);
+  // Smoke-test the npm-generated command on each platform, including the Windows .cmd shim.
+  const version = checkProcess(runNpm(["exec", "--no", "--", "repo-doctor-skills", "--version"], consumerOptions()),
+    "Installed CLI via npm exec", commandTimeout);
   assert.equal(version.status, 0, version.stderr || version.stdout);
   assert.equal(version.stdout.trim(), releaseContract.projectVersion);
 
-  const help = runNpx(tarball, ["--help"]);
+  const help = runPackedCli(["--help"]);
   assert.equal(help.status, 0, help.stderr || help.stdout);
   assert.match(help.stdout, /repo-doctor-skills install/);
   assert.match(help.stdout, /repo-doctor-skills receipt export/);
@@ -115,14 +143,14 @@ try {
   mkdirSync(externalSkill);
   writeFileSync(path.join(externalSkill, "SKILL.md"),
     "---\nname: external-skill\ndescription: >-\n  Use when supplied meeting notes need a summary of decisions and open questions.\n  Do not use for planning a meeting without notes.\n---\nReturn a concise summary.\n");
-  const lint = runNpx(tarball, ["skills", "lint", externalSkill, "--strict", "--json"]);
+  const lint = runPackedCli(["skills", "lint", externalSkill, "--strict", "--json"]);
   assert.equal(lint.status, 0, lint.stderr || lint.stdout);
   assert.deepEqual(JSON.parse(lint.stdout).summary, { files: 1, errors: 0, warnings: 0 });
 
   const projectTarget = path.join(tempRoot, "project-state");
   mkdirSync(projectTarget);
   const runState = (args) => {
-    const result = runNpx(tarball, args.includes("--json") ? args : [...args, "--json"]);
+    const result = runPackedCli(args.includes("--json") ? args : [...args, "--json"]);
     assert.equal(result.status, 0, result.stderr || result.stdout);
     return JSON.parse(result.stdout);
   };
@@ -147,7 +175,7 @@ try {
   assert.equal(receipt.verification_evidence.status, "not_recorded");
 
   const recommendedTarget = path.join(tempRoot, "recommended");
-  const recommended = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
+  const recommended = runPackedCli(["install", "--target-dir", recommendedTarget]);
   assert.equal(recommended.status, 0, recommended.stderr || recommended.stdout);
   assert.equal(installedCount(recommendedTarget), expectedRecommendedCount);
   assert.match(recommended.stdout, new RegExp(`Installed: ${expectedRecommendedCount} Skills`));
@@ -155,7 +183,7 @@ try {
   assert.match(recommended.stdout, /\$debug-and-fix/);
 
   const fullTarget = path.join(tempRoot, "full");
-  const full = runNpx(tarball, ["install", "--preset", "full", "--target-dir", fullTarget]);
+  const full = runPackedCli(["install", "--preset", "full", "--target-dir", fullTarget]);
   assert.equal(full.status, 0, full.stderr || full.stdout);
   assert.equal(installedCount(fullTarget), expectedFullCount);
   assert.match(full.stdout, new RegExp(`Installed: ${expectedFullCount} Skills`));
@@ -164,7 +192,7 @@ try {
   assert.equal(installedState.targets[0].ledger_status, "valid");
   assert.equal(installedState.targets[0].records.length, expectedFullCount);
 
-  const collision = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
+  const collision = runPackedCli(["install", "--target-dir", recommendedTarget]);
   assert.equal(collision.status, 0, collision.stderr);
   assert.match(collision.stdout, new RegExp(`unchanged: ${expectedRecommendedCount}`));
   const modifiedSkill = path.join(recommendedTarget, "safe-code-review", "SKILL.md");
@@ -172,17 +200,17 @@ try {
   const staleResource = path.join(recommendedTarget, "safe-code-review", "old-resource.md");
   writeFileSync(modifiedSkill, "local edit\n");
   writeFileSync(staleResource, "obsolete resource\n");
-  const replacement = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
+  const replacement = runPackedCli(["install", "--target-dir", recommendedTarget]);
   assert.equal(replacement.status, 0, replacement.stderr || replacement.stdout);
   assert.equal(readFileSync(modifiedSkill, "utf8"), originalSkill);
   assert.ok(!existsSync(staleResource));
   assert.equal(installedCount(recommendedTarget), expectedRecommendedCount);
   assert.match(replacement.stdout, /Installed: 1 Skills; unchanged: 6/);
-  const forced = runNpx(tarball, ["install", "--target-dir", recommendedTarget, "--force"]);
+  const forced = runPackedCli(["install", "--target-dir", recommendedTarget, "--force"]);
   assert.equal(forced.status, 0, forced.stderr || forced.stdout);
 
   const codexHome = path.join(tempRoot, "codex-home");
-  const codex = runNpx(tarball, ["install", "--agent", "codex"], {
+  const codex = runPackedCli(["install", "--agent", "codex"], {
     CODEX_HOME: codexHome,
     AGENTS_HOME: path.join(tempRoot, "ignored-shared-home"),
   });
@@ -190,12 +218,12 @@ try {
   assert.equal(installedCount(path.join(codexHome, "skills")), 7);
 
   const agentsHome = path.join(tempRoot, "agents-home");
-  const shared = runNpx(tarball, ["install", "--agent", "shared"], { AGENTS_HOME: agentsHome });
+  const shared = runPackedCli(["install", "--agent", "shared"], { AGENTS_HOME: agentsHome });
   assert.equal(shared.status, 0, shared.stderr || shared.stdout);
   assert.equal(installedCount(path.join(agentsHome, "skills")), 7);
 
   const defaultHome = path.join(tempRoot, "default-home");
-  const defaultInstall = runNpx(tarball, ["install"], {
+  const defaultInstall = runPackedCli(["install"], {
     HOME: defaultHome,
     ...(process.platform === "win32" ? { USERPROFILE: defaultHome } : {}),
   });
@@ -204,13 +232,21 @@ try {
 
   const ambiguousCodex = path.join(tempRoot, "ambiguous-codex");
   const ambiguousAgents = path.join(tempRoot, "ambiguous-agents");
-  const ambiguous = runNpx(tarball, ["install"], { CODEX_HOME: ambiguousCodex, AGENTS_HOME: ambiguousAgents });
+  const ambiguous = runPackedCli(["install"], { CODEX_HOME: ambiguousCodex, AGENTS_HOME: ambiguousAgents });
   assert.equal(ambiguous.status, 2);
   assert.match(ambiguous.stderr, /Multiple Agent homes were detected/);
   assert.ok(!existsSync(ambiguousCodex));
   assert.ok(!existsSync(ambiguousAgents));
+} catch (error) {
+  testFailed = true;
+  throw error;
 } finally {
-  rmSync(tempRoot, { recursive: true, force: true });
+  try {
+    rmSync(tempRoot, { recursive: true, force: true, maxRetries: 8, retryDelay: 200 });
+  } catch (cleanupError) {
+    if (!testFailed) throw cleanupError;
+    console.error("Additional error cleaning up npm tarball test:", cleanupError);
+  }
 }
 
 assert.ok(!existsSync(tempRoot), "npm tarball test temp directory was not cleaned");
