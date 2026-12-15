@@ -8,6 +8,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-15
+
+Stable non-prerelease targeting Git tag `v0.15.0` and npm `latest`. Full-corpus Live-model validation is UNKNOWN and independent coordination acceptance is incomplete under the explicit [one-time v0.15.0 maintainer waiver](docs/releases/RELEASE_WAIVER_0.15.0.md). All deterministic tests, static typecheck, schema validation, strict `skills lint` and `skills audit` checks, build integrity, and cross-platform CI gates remain mandatory.
+
+### Added
+
+- Add Path-Scoped Repo Scars (`src/repo-scars.mjs`, CLI `repo-doctor-skills scars add|list|match|remove`, MCP `repo_doctor_scars`, and automatic `PostToolUse` Hook wakeup) to surface path-bound historical traps and invariants only when matching files are touched (zero global context bloat, optional `--shared` Git tracking).
+- Add offline Skills Ecosystem Firewall & Context Tax Auditor (`src/skill-audit.mjs`, CLI `repo-doctor-skills skills audit [PATH ... | --installed] [--strict] [--json]`, and MCP `repo_doctor_skill_audit`) detecting hidden Bidi/Tag Unicode prompt injection, `curl | sh` and obfuscated execution scripts, sensitive host credential-store targeting, cross-library positive-intent collisions, and per-turn frontmatter context token tax.
+- Add one-command repository onboarding (`repo-doctor-skills init [--host auto|claude|cursor|codex] [--shared-scars] [--subagents] [--apply]`) to preview or merge project MCP configurations and optional read-only native Claude subagents (`rd-readonly-scanner`, `rd-independent-verifier`) without overwriting user configs.
+- Add surgical dirty-worktree patch backporting (`repo-doctor-skills workflow apply --id <id> [--apply]`, `applyIsolatedWorkflow`, and MCP `repo_doctor_workflow_apply`) with hunk-level non-overlap verification, Git index preservation, and `.repo-doctor/patches/<id>.patch` conflict fallback.
+- Add `mode: skills-audit` support to the GitHub Action (`action.yml` / `tools/github-action.mjs`) with automatic `GITHUB_STEP_SUMMARY` reporting.
+- Bind `workflow verify` and `receipt export` to a post-change worktree digest so any edit after verification automatically downgrades the receipt to `STALE` (`edited_after_verify`).
+- Support `CORE_VERIFIED` tiered Live-model release gate in `tools/release-metadata.mjs` covering the 7 Recommended core Skills without requiring full-corpus waivers.
+
+### Changed
+
+- Refine the 7 Recommended core Skills (`debug-and-fix`, `scan-and-fix`, `review-and-harden`, `bug-root-cause-analysis`, `change-impact-analysis`, `safe-fix-implementation`, `safe-code-review`) with concrete engineering anti-pattern anchors, session reference deduplication, Repo Scars checks, and same-session authorized repair transitions.
+- Remove stale historical version numbers across active user guides and archive legacy `v0.13.0` / `v0.7.0` / `v0.9.0-beta.1` snapshot documents under `docs/releases/`.
+
+### Fixed
+
+- Fix dirty-worktree isolated patch backporting (`applyIsolatedWorkflow`) to diff against the candidate baseline head using a disposable `GIT_INDEX_FILE` so untracked files are captured without mutating the repository index.
+- Fix `skills audit` negation matching so `do not inform/tell/mention/alert/notify the user` stealth instructions are accurately flagged rather than suppressed by negation guards.
+
+### Documentation
+
+- Add bilingual v0.15.0 release notes (`docs/RELEASE_NOTES_0.15.0.md`, `docs/RELEASE_NOTES_0.15.0.zh-CN.md`), one-time waiver record (`docs/releases/RELEASE_WAIVER_0.15.0.md`), and updated READMEs, pack READMEs, adapter guides, and regenerated `docs/SKILL_CATALOG*.md`.
+
+### Security
+
+- Add offline supply-chain and prompt-injection auditing (`skills audit`) for third-party and installed Skills, plus anti-tamper worktree SHA-256 `treeDigest` binding on verification receipts.
+
 ## [0.14.0] - 2026-12-07
 
 Stable non-prerelease targeting Git tag `v0.14.0` and npm `latest`. Full-corpus Live-model validation is UNKNOWN and independent coordination acceptance is incomplete under the explicit [one-time v0.14.0 maintainer waiver](docs/releases/RELEASE_WAIVER_0.14.0.md). All deterministic tests, static typecheck, schema validation, strict `skills lint` checks, build integrity, and cross-platform CI gates remain mandatory.
@@ -869,3 +901,4 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 [0.13.0-beta.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.12.0...v0.13.0-beta.1
 [0.13.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.13.0-beta.1...v0.13.0
 [0.14.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.13.0...v0.14.0
+[0.15.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.14.0...v0.15.0

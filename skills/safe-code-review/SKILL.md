@@ -50,6 +50,13 @@ Evaluate only operational consequences: data migration and integrity, compatibil
 5. Rank by user impact and likelihood. Do not inflate severity because multiple axes observed the same root problem.
 6. Report commands/tests actually run, skipped validation, residual risks, and a bounded next action. Review-only authority never permits a fix.
 
+## High-Signal Anti-Patterns & Follow-Up Transition
+
+- **Co-mutated mock illusion**: the diff changes a return shape or error contract and updates mocks in unit tests to match, hiding breakage in real consumers.
+- **Silent partial-update loss**: an update path overwrites or drops omitted or falsy (`0`, `false`, `""`) fields that existing callers expect to preserve.
+- **Sibling guard omission**: a new endpoint or mutation path skips the permission, tenant-ownership, or validation check enforced on neighboring handlers.
+- **Authorized follow-up transition**: keep the review response strictly read-only. If the user replies in a follow-up turn explicitly authorizing fixes for confirmed findings, lock the approved file scope, protect preexisting edits, and apply `review-and-harden` / `safe-fix-implementation` verification safeguards directly in the current session.
+
 Read [execution boundaries](references/execution-boundaries.en.md). For code analysis, implementation or verification whose rules depend on the stack, consult [language and runtime selection](references/language-security-boundaries.en.md) and apply only relevant component profiles. Routing, handoff and ordinary documentation work do not require language profiles.
 
 Before editing user files or running test/build/diagnostic commands, read [user workspace safety](references/user-workspace-safety.en.md) and apply relevant sections. Read-only analysis/review uses it when assessing authorization/business invariants, existing-data update semantics, validation isolation or edit conflicts; preserve this Skill's own permissions.

@@ -9,6 +9,7 @@ export {
   isolateWorkflow,
   verifyWorkflow,
   readWorkflowVerification,
+  applyIsolatedWorkflow,
   withinScope,
   protectedPath,
 } from "./guarded-workflow.mjs";
@@ -29,6 +30,31 @@ export {
   lintSkills,
   runSkillLintCli,
 } from "./skill-lint.mjs";
+export {
+  auditSkills,
+  formatSkillAuditReport,
+  discoverInstalledSkillDirs,
+  estimateTokens,
+  runSkillAuditCli,
+} from "./skill-audit.mjs";
+export {
+  scarSeverities,
+  validateScarId,
+  validateScarGlob,
+  normalizeRepoRelativePath,
+  matchScarGlob,
+  initRepoScars,
+  listRepoScars,
+  addRepoScar,
+  removeRepoScar,
+  matchRepoScars,
+  formatScarContextAlert,
+  enableSharedScarsIgnore,
+} from "./repo-scars.mjs";
+export {
+  initHosts,
+  initRepository,
+} from "./repo-init.mjs";
 export {
   install,
   uninstall,

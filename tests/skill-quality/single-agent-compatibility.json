@@ -285,7 +285,7 @@
   "reference_additions": {
     "user-workspace-safety.en.md": {
       "heading": "## 5. Adapt to project conventions within the edit scope",
-      "sha256": "d46f0285d3ecc5bebe3cdee708cd44a9afb15834ebf407f285a66cd95160d5d6"
+      "sha256": "0f1fc8d6900c56507ae0da9831b1d67b4e86e0052bbe58fde87ee450caeaff8e"
     },
     "user-workspace-safety.zh-CN.md": {
       "heading": "## 5. 按修改范围适配项目规范",
@@ -1429,6 +1429,68 @@
       "skills/test-gap-analysis": {
         "file_count": 6,
         "sha256": "28849d9e2145c44eea12fb590c034693e03208818a02696ce81580785f0413ef"
+      }
+    }
+  },
+  "project_conventions": {
+    "reason": "Bundled project state tracks root convention files and respects declared package managers.",
+    "trees": {
+      "skills/documentation-sync": {
+        "file_count": 14,
+        "sha256": "73d5435af14a13ced5991a004c08d0dc1a050fde1b11f01489da3a19ca0018c7"
+      },
+      "skills/feature-implementation": {
+        "file_count": 16,
+        "sha256": "aec8406f0ce654aba74200f5212a3e07d0dcb0f2d8dd4ee98d3fc900b39e64da"
+      },
+      "skills/safe-fix-implementation": {
+        "file_count": 14,
+        "sha256": "44daa7286338444a1fb6352a60c4140c7dfd1d40bdf16d0fa4d662d7dd3b024d"
+      },
+      "skills/safe-test-implementation": {
+        "file_count": 15,
+        "sha256": "d429df4e6ff11c8bd48dabdc5086849a7b460c2e58fcbb4f0b0ac3a4551e7027"
+      }
+    }
+  },
+  "core_ux_and_scars": {
+    "reason": "Refine the Recommended core Skills with concrete anti-pattern anchors, same-session authorized repair transitions, path-scoped Repo Scars wakeup, and tree-digest verification rules.",
+    "trees": {
+      "packs/engineering/repo-doctor/references": {
+        "file_count": 9,
+        "sha256": "527b15485cfa7902d5166897b8bf2ee2b9b7720550df9fee2ac0047645b8c43a"
+      },
+      "packs/engineering/repo-doctor/skills/bug-root-cause-analysis": {
+        "file_count": 8,
+        "sha256": "d79d24d06e00bc60ad13f55c71ff856fe4fa4852078201ee29fde55319a0d87d"
+      },
+      "packs/engineering/repo-doctor/skills/change-impact-analysis": {
+        "file_count": 6,
+        "sha256": "d1628f81823e8f99bb534663f5f1715d214c2a90f4090bd6f52da74a5577f01f"
+      },
+      "packs/engineering/repo-doctor/skills/safe-code-review": {
+        "file_count": 8,
+        "sha256": "e1e1262d366ca79e81cd37c3e02e146cc70f4fcd145f7be031dddc6e27b4d63f"
+      },
+      "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
+        "file_count": 8,
+        "sha256": "a50d0d532d3060bc0929dc2328999631af78fa4ec1efc0229c58d06b8dc70bc0"
+      },
+      "skills/bug-root-cause-analysis": {
+        "file_count": 6,
+        "sha256": "0a29ba7ecd7bd6391f7f976741fe141546a6e5db77a3c3d597c716838f6a0975"
+      },
+      "skills/change-impact-analysis": {
+        "file_count": 6,
+        "sha256": "c1c3d9f92c7e027bcd0fc9d39d33407962019540793ed051a048860290fd1596"
+      },
+      "skills/safe-code-review": {
+        "file_count": 6,
+        "sha256": "8d39bb2c6a419f4f45b8558f922a199b45f605478d59e84849aae7c7b24aedd9"
+      },
+      "skills/safe-fix-implementation": {
+        "file_count": 14,
+        "sha256": "486b460e27a7cc578e0277a43aa06b4369e183691d2485d8c2bd14e929a078d6"
       }
     }
   }

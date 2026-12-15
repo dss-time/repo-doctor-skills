@@ -11,8 +11,16 @@ Safe, scoped repairs for AI coding agents in existing repositories and dirty wor
 
 ## Recommended
 
+> **Already have custom Skills?** Read [Protect and recover installed Skills](#protect-and-recover-installed-skills) before upgrading. You can also [discover project conventions](#discover-project-conventions). Both changes are available in this checkout and have yet to ship on npm.
+
 ```bash
 npx repo-doctor-skills install
+```
+
+The command above installs the published npm version. To use the changes in this checkout, run the local installer from the repository root instead.
+
+```bash
+node bin/repo-doctor-skills.mjs install
 ```
 
 Start `$debug-and-fix` with one request after installing the Skills.
@@ -71,8 +79,12 @@ npx repo-doctor-skills hooks install --host codex --id scoped-fix --scope src/pa
 # Or create an isolated Git worktree and install Hooks in one step
 npx repo-doctor-skills workflow isolate --host codex --id scoped-fix --scope src/parser.ts
 
-# Record a real verification command exit status
+# Record a real verification command exit status (binds worktree SHA-256 digest)
 npx repo-doctor-skills workflow verify --id scoped-fix -- npm test
+
+# Preview and surgically backport the verified fix into your dirty worktree (zero hunk overlap check)
+npx repo-doctor-skills workflow apply --id scoped-fix
+npx repo-doctor-skills workflow apply --id scoped-fix --apply
 
 # Update the allowed verification command or shell policy without resetting the baseline
 npx repo-doctor-skills hooks update --host codex --id scoped-fix --verify-command "npm test" --shell-policy verify-and-readonly
@@ -110,19 +122,34 @@ npx repo-doctor-skills receipt export --id scoped-fix --format json --out receip
 
 Receipts omit file bodies, environment values, and credential-like metadata, and `--out` refuses to overwrite existing files.
 
-## Offline Skill Linter
+## Offline Skill Linter & Supply-Chain Audit Firewall
 
-Lint any standalone `SKILL.md` file or directory offline for frontmatter schema issues, token budgets, trigger/routing overlaps, and unbounded effect warnings:
+Lint standalone `SKILL.md` files or run `skills audit` across mixed third-party installations (`~/.claude/skills`, `~/.agents/skills`) for hidden Unicode prompt-injection, `curl | sh` / base64 RCE scripts, cross-library trigger hijacking, and per-turn context token tax:
 
 ```bash
-# Scan current directory or specific Skill paths
-npx repo-doctor-skills skills lint ./skills
-
-# Strict mode for CI (fail on warnings as well as errors) with JSON output
+# Lint current directory or specific Skill paths (CI strict mode + JSON)
 npx repo-doctor-skills skills lint ./skills --strict --json
+
+# Audit all installed agent Skill directories for security risks, collisions & context tax
+npx repo-doctor-skills skills audit --installed
+npx repo-doctor-skills skills audit ~/.claude/skills --strict
 ```
 
 Exit codes: `0` clean (or warnings only without `--strict`), `1` errors (or warnings under `--strict`), `2` command failure.
+
+## One-Command Repo Init & Path-Scoped Repo Scars
+
+Bootstrap MCP configuration and zero-bloat path-scoped Repo Scars (`.repo-doctor/scars.json`) so historical traps wake up **only** when matching files are touched:
+
+```bash
+# Preview or apply repository MCP + Scars + read-only Claude subagents without overwriting existing configs
+npx repo-doctor-skills init
+npx repo-doctor-skills init --shared-scars --subagents --apply
+
+# Record and query path-scoped historical invariants (zero global context tax)
+npx repo-doctor-skills scars add --id auth-lock --glob "src/auth/**" --trap "Concurrent refresh invalidates sibling tokens" --invariant "Acquire per-session lock before rotating" --shared
+npx repo-doctor-skills scars match --path src/auth/refresh.ts
+```
 
 ## MCP Server (Claude Desktop, Cursor, Codex)
 
@@ -148,6 +175,9 @@ Exposed MCP tools:
 | `repo_doctor_receipt_export` | Render a PR Verification Receipt in `markdown` or `json` without writing files. |
 | `repo_doctor_installations_check` | Inspect installed Skills across target directories for drift, duplicates, or retired slugs. |
 | `repo_doctor_shell_policy_check` | Check whether a shell command is allowed by the `verify-and-readonly` Hook allowlist. |
+| `repo_doctor_skill_audit` | Audit Skill collections or `--installed` agent directories for supply-chain risks, collisions, and context tax. |
+| `repo_doctor_scars` | Query (`match`, `list`) or manage (`add`, `remove`) path-scoped Repo Scars with zero global context bloat. |
+| `repo_doctor_workflow_apply` | Preview or surgically backport a verified isolated worktree fix into a dirty worktree without clobbering user edits. |
 
 ## GitHub Action
 
@@ -162,9 +192,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: dss-time/repo-doctor-skills@v0.14.0
+      - uses: dss-time/repo-doctor-skills@v0.15.0
         with:
-          mode: skills-lint   # skills-lint | change-check | receipt-export
+          mode: skills-lint   # skills-lint | skills-audit | change-check | receipt-export
           paths: skills
           strict: "true"
           json: "true"
@@ -179,14 +209,21 @@ Install as a devDependency or import directly (ESM with bundled TypeScript `.d.t
 ```js
 import {
   runChangeGuard,
+  applyIsolatedWorkflow,
   buildVerificationReceipt,
   renderVerificationReceipt,
   lintSkills,
+  auditSkills,
+  addRepoScar,
+  matchRepoScars,
+  initRepository,
   isSafeReadOnlyShellCommand,
   startMcpServer,
 } from "repo-doctor-skills";
 
 const lint = lintSkills(["./skills"], process.cwd());
+const audit = auditSkills([], { installed: true });
+const scars = matchRepoScars(process.cwd(), ["src/guard-hooks.mjs"]);
 const guard = runChangeGuard(process.cwd(), "check", { id: "scoped-fix" });
 const receipt = await buildVerificationReceipt(process.cwd(), "scoped-fix");
 const markdown = renderVerificationReceipt(receipt, "markdown");
@@ -208,20 +245,6 @@ codex plugin marketplace add dss-time/repo-doctor-skills
 codex plugin add repo-doctor@repo-doctor-marketplace
 ```
 
-Manage existing installations safely:
-
-```bash
-# Inspect installed Skills for drift, duplicates, or retired legacy slugs
-npx repo-doctor-skills installations check
-
-# Remove retired or renamed legacy Repo Doctor Skills during install (never touches third-party Skills)
-npx repo-doctor-skills install --prune
-
-# Uninstall specific or all Repo Doctor Skills
-npx repo-doctor-skills uninstall --skill debug-and-fix
-npx repo-doctor-skills uninstall --all
-```
-
 English is the only maintained Skill source. Default `npx repo-doctor-skills install` already includes Chinese trigger summaries and instructions to reply in the user's language, so no language flag is required. `--language zh-CN` installs identical files offline and only switches installer confirmation messages and installation metadata (retained for compatibility):
 
 ```bash
@@ -232,21 +255,171 @@ Installation never calls translation services and requires no translation API ke
 
 For a local source checkout, replace `npx repo-doctor-skills` with `node bin/repo-doctor-skills.mjs`.
 
+## Protect and recover installed Skills
+
+**Check the installation location before updating.** This section describes the installer in the current source checkout. Run these commands from the Repo Doctor repository root with development dependencies available. The published npm package may predate these changes. For Skills installed through an external Skills CLI or a host plugin manager, use the original tool to manage them.
+
+### Check which Skills can be updated
+
+```bash
+# Inspect default locations without changing them
+node bin/repo-doctor-skills.mjs installations check
+
+# Inspect a custom installation directory and its individual records
+node bin/repo-doctor-skills.mjs installations check --target-dir ./demo/skills --json
+```
+
+Point `--target-dir` at the parent of the Skill directories, such as `./demo/skills`. Use the original installer's `Target` value in place of that example throughout this section. Inspection never adopts, updates or deletes Skills.
+
+The installer keeps a local record beside the target. For `./demo/skills` the record is `./demo/.repo-doctor-skills.json`. It includes the source, version, language, installation time and a digest of each managed directory. Editing `SKILL.md`, adding notes or changing a bundled resource can all change the digest.
+
+| What the installer finds | Install or update | Prune or uninstall |
+| --- | --- | --- |
+| No directory for this Skill | Install normally | No directory to remove |
+| Recorded directory matching its saved digest | Update if the incoming files differ, otherwise count it as `unchanged` | Eligible for uninstall. `--prune` only removes retired managed Skills |
+| Recorded directory with local edits | Stop the batch by default and report `modified` | Skip and preserve local changes |
+| Same name without an installation record | Stop the batch with `unmanaged`, even if the files are identical | Leave the directory in place |
+| Recorded directory with a symlink, invalid or missing `SKILL.md`, or unverifiable contents | Stop with `unverified` | Skip the directory |
+
+For example, if you wrote your own `report-writer` and then select the full preset, the installer stops before replacing any Skill. Choose a different `--target-dir` for the full preset or install only the Skills that do not conflict. `--force` cannot take ownership of an unrecorded directory or bypass link checks.
+
+### Update and recover local edits
+
+Try a normal update first. If it reports `modified`, inspect the changes. Run the second command only if you want to replace that particular Skill with the version from this checkout.
+
+```bash
+node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix
+
+# Only when you want to back up and replace the local edits
+node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix --force
+```
+
+When replacing a modified directory, the installer prints a `Backup:` path. For example, if the path is `./demo/.repo-doctor-backup-Ab12Cd`, the original files are under `debug-and-fix/` inside it. The suffix varies, so use the path from your own run.
+
+1. **To recover selected changes**, compare the backup with the new directory and merge the edits you want to keep.
+2. **To restore the previous version**, move the new directory outside the installation target for safekeeping. Copy the backed-up `debug-and-fix/` directory into its original location. This avoids mixing in files unique to the newer version.
+3. Run `installations check` again. Restored files that differ from the recorded installation show as `modified` and remain protected on future updates and uninstalls. Leave the installation record intact.
+
+If installation fails, the installer attempts to roll back the batch. If you see `Recovery files preserved at`, keep the listed directories and compare the original and recovery copies before retrying.
+
+### Prune retired Skills or uninstall
+
+Choose one operation below. `install --prune` also installs or updates the selected Skills. Omitting both `--skill` and `--preset` selects the recommended preset. `uninstall --all` applies only to the chosen target.
+
+```bash
+# Update one Skill and prune unchanged managed retired Skills from this target
+node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix --prune
+
+# Uninstall one Skill
+node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --skill debug-and-fix
+
+# Remove every eligible Skill from this target
+node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --all
+```
+
+Check the `Removed`, `Pruned` and `Skipped` lines. Protected directories can remain after a successful command. `--force` applies only to installation and cannot force pruning or removal.
+
+## Discover project conventions
+
+### Ask the agent to follow local patterns
+
+Describe the change in your own words. For an unfamiliar module, engineering Skills first check the instructions and configuration that apply to the target, then look at a comparable implementation and its tests. They can reuse relevant evidence already in context. Without the local CLI or permission to run commands, the agent can inspect the files it is allowed to read.
+
+```text
+Add a customer name filter to the orders list. Look at the existing filters in
+this module first. Reuse its request wrapper, permission checks, empty-value
+handling and testing conventions. Limit edits to relevant files and report
+what you verified.
+```
+
+Here the agent should trace a neighboring filter through the request parameters and tests. Clearing the filter might require omitting the field or sending an empty value. The API contract and requirements determine that behavior. If two pages use different patterns, check the target module and leave unrelated code alone.
+
+### Inspect the evidence yourself
+
+```bash
+# See root-level configuration, tooling and candidate scripts
+node bin/repo-doctor-skills.mjs project conventions
+
+# Inspect the neighborhood of a file in this checkout
+node bin/repo-doctor-skills.mjs project conventions --path src/install.mjs --json
+
+# Inspect another project from this checkout, substituting your own paths
+node bin/repo-doctor-skills.mjs project conventions --root ../my-app --path src/pages/Orders.tsx
+```
+
+Use a slash-separated `--path` relative to `--root`. The file may be one you plan to create. Omitting `--path` gives a root overview without sampling source files. Discovery is read-only and works without `project init`.
+
+This excerpt from a run against `src/install.mjs` in this repository shows the local style observations.
+
+```json
+{
+  "manifest": "package.json",
+  "manager": "npm",
+  "stack": ["typescript"],
+  "sample_count": 8,
+  "style": {
+    "indentation": "2 spaces",
+    "line_endings": "LF",
+    "file_naming": "kebab-case",
+    "import_quotes": "mixed",
+    "import_semicolons": "yes"
+  },
+  "environment_safety": "unverified"
+}
+```
+
+| Field | How to use it |
+| --- | --- |
+| `manifest`, `manager`, `stack` | Locate the nearest `package.json` and recognized dependencies. Manager detection uses `packageManager` declarations and lockfiles. An unknown manifest or manager can be `null` |
+| `guidance` | Check the listed instructions and configuration files, nearest first, including `AGENTS.md`, `.editorconfig` and `tsconfig.json`. Verify scope, overrides and inheritance |
+| `layout` | Find common directories that exist in the package, such as `src/services`, `src/components` and `tests` |
+| `validation_scripts` | Identify candidates such as `test:unit` and `typecheck`. Discovery runs no scripts. Review definitions and side effects before execution |
+| `sample_count`, `style` | See how many files contributed and what they suggest. Here `mixed` means import quotes vary. Follow the target file and avoid a project-wide rewrite |
+
+**Sampling limits.** For supported source types, discovery selects up to eight same-extension candidates in filename order from the target directory. It skips files larger than 64 KiB and excludes the target itself. Files with `.test.` or `.spec.` in their names are grouped separately from ordinary source. Each hint requires at least two observations. Missing fields or `style: {}` indicate insufficient local evidence.
+
+### Track configuration changes across sessions
+
+Discovery reads neighboring files afresh. To detect changes in root configuration across sessions, optionally save project state. The following example uses this checkout.
+
+```bash
+# Preview first. Add --apply only to save local project state
+node bin/repo-doctor-skills.mjs project init
+node bin/repo-doctor-skills.mjs project init --apply
+
+# Check for changes and read the current revision in a later session
+node bin/repo-doctor-skills.mjs project check --json
+
+# Replace 1 with the actual project.revision from the previous command
+node bin/repo-doctor-skills.mjs project refresh --revision 1
+node bin/repo-doctor-skills.mjs project refresh --revision 1 --apply
+```
+
+- `CURRENT` means the tracked fingerprints match. For `STALE`, review `changed_paths` and inspect the changes before deciding whether to refresh.
+- If an older snapshot reports `conventions_tracked: false`, explicitly refresh it to include common root formatting, type and lint configuration. Nested guidance and peer samples are still discovered live for each target.
+- `.repo-doctor/project.json` stores source fingerprints, document paths and script references. It excludes sampled code, script bodies and personal preferences. Discovery does not train a model. `environment_safety: "unverified"` means the execution environment still needs verification.
+
+See [Project state and task resumption](docs/PROJECT_STATE.md) for details.
+
 ## CLI Quick Reference
 
 | Command | Description |
 | --- | --- |
-| `repo-doctor-skills install [options]` | Install Recommended (7) or Full (39) Skills offline (`--preset`, `--skill`, `--agent`, `--target-dir`, `--prune`). |
-| `repo-doctor-skills uninstall (--skill SLUG \| --all)` | Cleanly remove installed Repo Doctor Skills without touching third-party Skills. |
+| `repo-doctor-skills init [options]` | One-command setup for project MCP configs, Repo Scars, and optional read-only subagents (`--shared-scars`, `--subagents`, `--apply`). |
+| `repo-doctor-skills scars add \| list \| match \| remove` | Manage and query path-scoped Repo Scars (`.repo-doctor/scars.json`) with zero global context bloat. |
+| `repo-doctor-skills install [options]` | Install Recommended (7) or Full (39) Skills offline (`--preset`, `--skill`, `--agent`, `--target-dir`, `--prune`, `--force`). |
+| `repo-doctor-skills uninstall (--skill SLUG \| --all)` | Remove unchanged managed Skills and preserve local edits and unrecorded directories. |
 | `repo-doctor-skills installations check` | Audit installed Skills for local drift, duplicates, or retired slugs. |
-| `repo-doctor-skills workflow isolate \| verify` | Create an isolated Git worktree with Hooks, or record a verified command exit status. |
+| `repo-doctor-skills workflow isolate \| verify \| apply` | Isolate a worktree, bind a tree-digest verification exit status, or surgically backport a verified patch into a dirty worktree. |
 | `repo-doctor-skills hooks install \| update \| uninstall` | Manage Codex / Claude Code / Cursor safety Hooks and shell policies. |
 | `repo-doctor-skills change begin \| check \| status` | Capture and inspect Git Change Guard baselines without modifying repository files. |
-| `repo-doctor-skills receipt export` | Export a sanitized PR Verification Receipt in Markdown or JSON. |
+| `repo-doctor-skills receipt export` | Export a sanitized, tamper-evident PR Verification Receipt in Markdown or JSON. |
 | `repo-doctor-skills skills lint [PATH ...] [--strict] [--json]` | Lint `SKILL.md` files offline for schema, budgets, overlaps, and boundary warnings. |
+| `repo-doctor-skills skills audit [PATH ... \| --installed]` | Supply-chain firewall, cross-library routing collision detector, and per-turn context token tax analyzer. |
 | `repo-doctor-skills mcp` | Start the zero-dependency stdio MCP Server. |
+| `repo-doctor-skills project conventions [--root PATH] [--path FILE] [--json]` | Inspect local guidance, candidate validation scripts and nearby code style without writing files. |
 | `repo-doctor-skills project / task ...` | Manage local project profiles and resumable task checkpoints under `.repo-doctor/`. |
 
 ## Documentation
 
-[User manual](docs/USER_MANUAL.md) · [Quick start](docs/QUICK_START.md) · [Skill catalog](docs/SKILL_CATALOG.md) · [Advanced usage](docs/ADVANCED_USAGE.md) · [Workflow cookbook](docs/WORKFLOW_COOKBOOK.md) · [Choose by problem](docs/guides/problem-to-skill.md) · [Security model](docs/SECURITY_MODEL.md) · [Release notes](docs/RELEASE_NOTES_0.14.0.md) · [Contribute](CONTRIBUTING.md)
+[User manual](docs/USER_MANUAL.md) · [Quick start](docs/QUICK_START.md) · [Skill catalog](docs/SKILL_CATALOG.md) · [Advanced usage](docs/ADVANCED_USAGE.md) · [Workflow cookbook](docs/WORKFLOW_COOKBOOK.md) · [Choose by problem](docs/guides/problem-to-skill.md) · [Security model](docs/SECURITY_MODEL.md) · [Release notes](docs/RELEASE_NOTES_0.15.0.md) · [Contribute](CONTRIBUTING.md)

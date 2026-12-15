@@ -2,6 +2,7 @@ import { lstatSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { changeGuardPathLabels, runChangeGuard, validateChangeGuardId } from './change-guard.mjs';
 import { credentialFindings } from './credential-findings.mjs';
+import { readWorkflowVerification } from './guarded-workflow.mjs';
 import { safePath } from './local-state-files.mjs';
 import { inspectProjectTask, projectGuardPolicy, validateGuardPaths } from './project-state.mjs';
 
@@ -82,7 +83,7 @@ function observedChanges(guard) {
   };
 }
 
-function verificationEvidence(task) {
+function verificationEvidence(task, localVerify) {
   const entries = (task?.evidence ?? []).map(item => {
     const stale = task.stale || item.dependency_match === 'mismatch';
     return {
@@ -99,12 +100,23 @@ function verificationEvidence(task) {
   });
   let status = 'not_recorded';
   if (task?.verification_deferred || task?.evidence.some(item => item.verification_deferred)) status = 'verification_deferred';
-  else if (task?.stale || entries.some(item => item.status === 'STALE')) status = 'STALE';
+  else if (task?.stale || entries.some(item => item.status === 'STALE') || localVerify?.status === 'stale') status = 'STALE';
   else if (task === undefined || entries.length) status = 'UNKNOWN';
+  else if (localVerify) status = localVerify.status;
   return {
     status,
     dependency_coverage: task?.dependency_coverage ?? 'unknown',
     entries,
+    ...(localVerify ? {
+      workflow_verification: {
+        status: localVerify.status,
+        stale_reason: localVerify.staleReason ?? null,
+        tree_digest_matched: Boolean(localVerify.treeDigestMatched),
+        exit_code: localVerify.exitCode,
+        command_digest: localVerify.commandDigest,
+        ...(localVerify.treeDigest ? { tree_digest: localVerify.treeDigest } : {}),
+      },
+    } : {}),
   };
 }
 
@@ -118,6 +130,8 @@ export async function buildVerificationReceipt(root, id) {
   try { policy = projectGuardPolicy(root); } catch { /* Unavailable project state remains unknown. */ }
   let task;
   try { task = await inspectProjectTask(root, { id }); } catch { /* Unreadable checkpoints are never used as evidence. */ }
+  let localVerify = null;
+  try { localVerify = readWorkflowVerification(root, id); } catch { /* Invalid verify state remains unattested. */ }
   const limits = new Set([
     'ignored_paths_and_hidden_index_entries_not_observed', 'submodule_internal_edits_not_observed', 'observations_are_not_atomic',
     ...(guard.limitations ?? []),
@@ -141,7 +155,7 @@ export async function buildVerificationReceipt(root, id) {
       },
     },
     observed_changes: observedChanges(guard),
-    verification_evidence: verificationEvidence(task),
+    verification_evidence: verificationEvidence(task, localVerify),
     coverage_limits: [...limits].filter(code => Object.hasOwn(coverageLimits, code)),
   };
 }
@@ -190,6 +204,13 @@ function markdown(receipt) {
     '## Verification Evidence', '',
     '- Status: ' + evidence.status,
     '- Checkpoint dependency coverage: ' + evidence.dependency_coverage,
+    ...(evidence.workflow_verification ? [
+      '- Workflow verify: ' + evidence.workflow_verification.status
+        + (evidence.workflow_verification.stale_reason ? ' (' + evidence.workflow_verification.stale_reason + ')' : '')
+        + ' · exit code: ' + (evidence.workflow_verification.exit_code ?? 'unknown')
+        + ' · tree digest matched: ' + (evidence.workflow_verification.tree_digest_matched ? 'yes' : 'no')
+        + ' · command digest: ' + codeSpan(evidence.workflow_verification.command_digest),
+    ] : []),
     ...evidence.entries.map(item => '- ' + codeSpan(item.id) + ' (' + item.kind + ')'
       + ' · recorded result: ' + item.recorded_result + ' · status: ' + item.status
       + ' · recorded dependencies: ' + item.dependency_match + ' · execution attestation: unknown'

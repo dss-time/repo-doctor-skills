@@ -1,6 +1,6 @@
 # Repo Doctor 用户手册
 
-> 当前源码：39 个 Skill / Repo Doctor 32 个。GitHub v0.14.0 提供受控隔离修复工作流、宿主 Hook、PR 验证证明、离线 `skills lint`、GitHub Action、编程式 JS API 与 stdio MCP Server。[样例](guides/delivery-examples.zh-CN.md)。
+> 当前源码：39 个 Skill / Repo Doctor 32 个。GitHub v0.15.0 提供受控隔离修复工作流、宿主 Hook、PR 验证证明、离线 `skills lint`、GitHub Action、编程式 JS API 与 stdio MCP Server。[样例](guides/delivery-examples.zh-CN.md)。
 
 这份手册先给新用户一条最短可用路径。平台打包与维护者细节统一放在[高级用法](ADVANCED_USAGE.zh-CN.md)。
 
@@ -32,7 +32,7 @@ codex plugin add repo-doctor@repo-doctor-marketplace
 | 安装入口 | 默认位置与作用范围 | 更新方式 |
 |---|---|---|
 | `npx skills@latest add` | 当前项目；加 `-g` 为用户级 | 同一作用范围下使用 `check` / `update` |
-| `npx repo-doctor-skills install` | 用户级；按下方规则选目录，或用 `--target-dir` 指定 | 重跑相同命令，替换选中的同名 Skill，包括本地修改和旧资源 |
+| `npx repo-doctor-skills install` | 用户级；按下方规则选目录，或用 `--target-dir` 指定 | 重跑相同命令更新已登记且未修改的技能，同名冲突会停止安装 |
 | Codex 插件 | 由宿主插件管理器控制 | 按第 7 节选择版本并刷新或重装 |
 
 同一 Agent 使用一种安装入口即可；安装成功后新建任务。
@@ -132,12 +132,12 @@ Fast 不代表跳过安全，Audit 也不会用于每一个小问题。只有任
 
 ## 7. 更新
 
-重新运行 `npx repo-doctor-skills install`（或 `install --preset full`）即可原地升级已安装的 Skill；附加 `--prune` 可安全清理已退役的旧 slug 且不会影响第三方 Skill。原有项目和任务状态保持可读，旧任务凭据在复用前仍需宿主重新核验。
+重新运行 `npx repo-doctor-skills install`（或 `install --preset full`）即可原地升级已安装的 Skill；附加 `--prune` 可安全清理登记后未修改的退役技能 且不会影响第三方 Skill。原有项目和任务状态保持可读，旧任务凭据在复用前仍需宿主重新核验。
 
 ### 先理解两个版本层级
 
-- **Project Release Version（项目发布版本）**标识一个经过测试的仓库发布快照，例如 GitHub Release `v0.14.0`。
-- **Plugin / Pack Component Version（插件 / Pack 组件版本）**标识单独分发的组件，例如 Repo Doctor `0.14.0` 或 Productivity Toolkit `0.2.0`。
+- **Project Release Version（项目发布版本）**标识一个经过测试的仓库发布快照，例如 GitHub Release `v0.15.0`。
+- **Plugin / Pack Component Version（插件 / Pack 组件版本）**标识单独分发的组件，例如 Repo Doctor `0.15.0` 或 Productivity Toolkit `0.2.0`。
 
 两者描述不同层级，因此不要求相同。一次项目发布可以包含自身契约没有变化的组件。
 
@@ -146,10 +146,10 @@ Fast 不代表跳过安全，Audit 也不会用于每一个小问题。只有任
 本项目不宣传或保证自动更新能力。
 
 1. 阅读发布说明，选择你信任的准确 release tag。
-2. 刷新或替换已配置的 marketplace source，使它指向该 tag。下面的命令选择公开稳定版 `v0.14.0`。
+2. 刷新或替换已配置的 marketplace source，使它指向该 tag。下面的命令选择公开稳定版 `v0.15.0`。
 
    ```bash
-   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.14.0
+   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.0
    ```
 
 3. 使用当前宿主提供的控件重新安装或刷新 **Repo Doctor**。

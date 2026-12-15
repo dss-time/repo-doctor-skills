@@ -2,7 +2,7 @@
 
 [English](release-asset-selection.md) · [当前 Skill 目录](../SKILL_CATALOG.zh-CN.md)
 
-本指南帮助你选择一个真实发布的 Repo Doctor Skills 资产，避免编造聚合包，也避免混用 ChatGPT 与 Codex 安装路径。请将 `<tag>` 替换为你信任的发布标签（例如 `v0.14.0`）。
+本指南帮助你选择一个真实发布的 Repo Doctor Skills 资产，避免编造聚合包，也避免混用 ChatGPT 与 Codex 安装路径。请将 `<tag>` 替换为你信任的发布标签（例如 `v0.15.0`）。
 
 ## Release 资产清单
 
@@ -67,10 +67,10 @@ Codex 使用仓库已验证的两条路径之一：
 1. 从固定 tag 的 marketplace source 安装完整插件；
 2. 使用 `npx repo-doctor-skills install --agent codex` 安装（或 checkout 可信 tag 后运行 `npm run build`，从 `dist/codex-en/skills/<slug>/` 使用生成的单 Skill 目录）。
 
-稳定版 marketplace source（以当前稳定版 `v0.14.0` 为例）：
+稳定版 marketplace source（以当前稳定版 `v0.15.0` 为例）：
 
 ```bash
-codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.14.0
+codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.0
 ```
 
 只用于测试最新 `main` 的开发版 source：
@@ -87,7 +87,7 @@ codex plugin marketplace add dss-time/repo-doctor-skills --ref main
 下载所选 ZIP 和正式元数据资产：
 
 ```bash
-TAG=v0.14.0
+TAG=v0.15.0
 gh release download "$TAG" \
   -R dss-time/repo-doctor-skills \
   -p "rd-debug-and-fix-$TAG.zip" \
@@ -113,7 +113,7 @@ npm run release:verify-remote -- --tag "$TAG"
 
 ## 固定版本、升级与避免冲突
 
-- 稳定使用固定到已发布的 release tag（例如 `v0.14.0`）；只有明确测试开发内容时使用 `main`。
+- 稳定使用固定到已发布的 release tag（例如 `v0.15.0`）；只有明确测试开发内容时使用 `main`。
 - 升级前记录已安装的插件或单 ZIP，并验证替换资产。
 - 通过宿主支持的界面替换同一 Skill 的旧版本，不要长期保留并行副本。
 - 除非宿主明确记录优先级且已经核验，否则不要同时安装插件和具有相同 canonical slug 的手工 Codex Skill。

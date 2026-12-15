@@ -1,6 +1,6 @@
 # Repo Doctor User Manual
 
-> Current source: 39 Skills / Repo Doctor 32. GitHub release v0.14.0 includes guarded repair workflows, host Hooks, PR Verification Receipts, offline `skills lint`, GitHub Action, programmatic JS API, and stdio MCP Server. [Examples](guides/delivery-examples.md).
+> Current source: 39 Skills / Repo Doctor 32. GitHub release v0.15.0 includes guarded repair workflows, host Hooks, PR Verification Receipts, offline `skills lint`, GitHub Action, programmatic JS API, and stdio MCP Server. [Examples](guides/delivery-examples.md).
 
 This manual starts with the shortest supported path for a new Repo Doctor user. Platform packaging and maintainer details are collected in [Advanced Usage](ADVANCED_USAGE.md).
 
@@ -32,7 +32,7 @@ Choose the plugin or copied Skills for the same agent to avoid duplicate discove
 | Install entry | Default location and scope | Update |
 |---|---|---|
 | `npx skills@latest add` | Current project; `-g` selects user-wide scope | Use `check` / `update` in the same scope |
-| `npx repo-doctor-skills install` | User-wide, selected by the rules below; override with `--target-dir` | Repeat the same command to replace selected same-name Skills, including local edits and old resources |
+| `npx repo-doctor-skills install` | User-wide, selected by the rules below; override with `--target-dir` | Repeat to update unchanged managed Skills. Unmanaged collisions stop installation |
 | Codex plugin | Managed by the host plugin manager | Select a version and refresh or reinstall as described in section 7 |
 
 Choose one install entry per agent and start a new task after installation.
@@ -132,12 +132,12 @@ Fast never means skipping safety. Audit is not imposed on every small problem. A
 
 ## 7. Update
 
-Re-run `npx repo-doctor-skills install` (or `install --preset full`) to upgrade installed Skills in place; add `--prune` to remove retired legacy slugs without touching third-party Skills. Existing project state stays readable, and prior task evidence still requires host revalidation before reuse.
+Re-run `npx repo-doctor-skills install` (or `install --preset full`) to upgrade installed Skills in place; add `--prune` to remove unmodified managed legacy Skills without touching third-party Skills. Existing project state stays readable, and prior task evidence still requires host revalidation before reuse.
 
 ### Understand the two version layers
 
-- **Project Release Version** identifies a tested repository snapshot, such as GitHub Release `v0.14.0`.
-- **Plugin / Pack Component Version** identifies the individual distributed component, such as Repo Doctor `0.14.0` or Productivity Toolkit `0.2.0`.
+- **Project Release Version** identifies a tested repository snapshot, such as GitHub Release `v0.15.0`.
+- **Plugin / Pack Component Version** identifies the individual distributed component, such as Repo Doctor `0.15.0` or Productivity Toolkit `0.2.0`.
 
 These versions describe different layers and do not have to match. A project release can include a component whose own contract did not change.
 
@@ -146,10 +146,10 @@ These versions describe different layers and do not have to match. A project rel
 There is no automatic-update capability promised by this project.
 
 1. Read the release notes and choose the exact release tag you trust.
-2. Refresh or replace the configured marketplace source so it points to that tag. The command below selects the published stable release `v0.14.0`.
+2. Refresh or replace the configured marketplace source so it points to that tag. The command below selects the published stable release `v0.15.0`.
 
    ```bash
-   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.14.0
+   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.0
    ```
 
 3. Reinstall or refresh **Repo Doctor** using the controls offered by your host.

@@ -1,15 +1,15 @@
 name: Repo Doctor Skills
-description: Lint AI coding Skills offline, inspect Change Guard status, or export PR Verification Receipts.
+description: Lint or security-audit AI coding Skills offline, inspect Change Guard status, or export PR Verification Receipts.
 branding:
   icon: shield
   color: blue
 inputs:
   mode:
-    description: Operation to run (skills-lint, change-check, or receipt-export).
+    description: Operation to run (skills-lint, skills-audit, change-check, or receipt-export).
     required: false
     default: skills-lint
   paths:
-    description: Whitespace-separated Skill paths or directories for skills-lint.
+    description: Whitespace-separated Skill paths or directories for skills-lint or skills-audit.
     required: false
     default: "."
   strict:

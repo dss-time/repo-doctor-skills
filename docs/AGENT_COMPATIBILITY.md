@@ -31,7 +31,7 @@ See [Testing and Evaluation](TESTING_AND_EVALUATION.md) for current verification
 
 ## Upgrade or test a local build
 
-Use `npx skills@latest check` and `npx skills@latest update` in the matching scope, adding `-g` for a personal installation. Re-run `add` to select more Skills. For the Repo Doctor npm installer, re-run the same install command to replace the selected copies (or add `--prune` to remove retired slugs). Review local edits before replacing them. See the [user manual](USER_MANUAL.md) for single, Recommended, Full and native plugin options.
+Use `npx skills@latest check` and `npx skills@latest update` in the matching scope, adding `-g` for a personal installation. Re-run `add` to select more Skills. For the Repo Doctor npm installer, repeat the install command to update unmodified managed Skills. Add `--prune` to remove unchanged managed retired Skills. Unmanaged collisions stop installation. Use `--force` only to back up and replace modified managed Skills. See the [user manual](USER_MANUAL.md) for single, Recommended, Full and native plugin options.
 
 For an isolated local test from a source checkout, supply the absolute path to the checkout's `skills` directory to `npx skills@latest add`, or pack and test a local tarball with `npm pack` followed by `npx --yes --package /absolute/path/repo-doctor-skills-<version>.tgz -- repo-doctor-skills install --target-dir /absolute/path/to/disposable-skills`.
 

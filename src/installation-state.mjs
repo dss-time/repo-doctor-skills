@@ -3,6 +3,7 @@ import { lstatSync, realpathSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { safePath, readJson, writeJson } from './local-state-files.mjs';
+import { renderClaudeSkill } from './claude-skill.mjs';
 
 const replacements = Object.freeze({
   'requirements-to-spec': 'requirements-clarification',
@@ -162,7 +163,7 @@ export function readInstallationState(target) {
   return validateLedger(value, installationTarget(target).basename);
 }
 
-export function treeDigest(directory) {
+export function treeDigest(directory, { claudeExplicit = false } = {}) {
   const root = path.resolve(directory);
   const stat = lstatSync(root);
   if (!stat.isDirectory() || stat.isSymbolicLink()) {
@@ -194,7 +195,9 @@ export function treeDigest(directory) {
       frame('file');
       frame(relative);
       frame(String(entry.mode & 0o111));
-      frame(readFileSync(full));
+      frame(claudeExplicit && relative === 'SKILL.md'
+        ? renderClaudeSkill(readFileSync(full, 'utf8'), false)
+        : readFileSync(full));
     } else {
       throw new Error('Digest refuses special files');
     }
@@ -205,7 +208,7 @@ export function treeDigest(directory) {
 
 // Caller holds installationStatePaths(target).lock across installation + record.
 export function recordInstallation(target, {
-  slugs, version, language, expectedRevision, pruneSlugs = [],
+  slugs, version, language, expectedRevision, pruneSlugs = [], expectedDigests = undefined,
 }) {
   const paths = installationStatePaths(target);
   if (!Array.isArray(slugs)
@@ -232,11 +235,13 @@ export function recordInstallation(target, {
   for (const slug of pruneSlugs) delete entries[slug];
   const installed_at = new Date().toISOString();
   for (const slug of slugs) {
+    const digest = treeDigest(safePath(directory, slug));
+    if (expectedDigests && expectedDigests.get(slug) !== digest) throw new Error("Skill changed during installation");
     entries[slug] = {
       source: 'repo-doctor-skills',
       version,
       language,
-      digest: treeDigest(safePath(directory, slug)),
+      digest,
       installed_at,
     };
   }
@@ -402,7 +407,14 @@ export function inspectInstallations({ targets, activeSlugs = [], sourceRoot }) 
         }
         if (sourceRoot && slugValid(slug)) {
           try {
-            const sourceDigest = treeDigest(safePath(sourceRoot, slug));
+            const source = safePath(sourceRoot, slug);
+            let sourceDigest = treeDigest(source);
+            // For custom targets too, recognize only the exact recorded Claude
+            // variant. Never normalize installed bytes or mask a local edit.
+            if (entry && entry.digest !== sourceDigest
+                && entry.digest === treeDigest(source, { claudeExplicit: true })) {
+              sourceDigest = entry.digest;
+            }
             record.source_content_state = digest === sourceDigest ? 'same' : 'different';
           } catch {
             record.source_content_state = 'UNVERIFIED';

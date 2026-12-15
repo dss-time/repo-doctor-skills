@@ -2,7 +2,7 @@
 
 [简体中文](release-asset-selection.zh-CN.md) · [Current Skill Catalog](../SKILL_CATALOG.md)
 
-Use this guide to choose one published Repo Doctor Skills asset without inventing an aggregate package or mixing ChatGPT and Codex installation paths. Replace `<tag>` with the release tag you trust (for example, `v0.14.0`).
+Use this guide to choose one published Repo Doctor Skills asset without inventing an aggregate package or mixing ChatGPT and Codex installation paths. Replace `<tag>` with the release tag you trust (for example, `v0.15.0`).
 
 ## Release inventory
 
@@ -67,10 +67,10 @@ For Codex, use one of the repository-supported paths:
 1. install a complete plugin from the tagged marketplace source; or
 2. install Skills with `npx repo-doctor-skills install --agent codex` (or build from a trusted tag with `npm run build` and use `dist/codex-en/skills/<slug>/`).
 
-Stable marketplace source (replace `<tag>` with the release tag, e.g. `v0.14.0`):
+Stable marketplace source (replace `<tag>` with the release tag, e.g. `v0.15.0`):
 
 ```bash
-codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.14.0
+codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.0
 ```
 
 Development source, only for testing the latest `main`:
@@ -87,7 +87,7 @@ The current Codex CLI supports `--ref` for Git marketplace sources.
 Download the selected ZIP together with the formal metadata assets:
 
 ```bash
-TAG=v0.14.0
+TAG=v0.15.0
 gh release download "$TAG" \
   -R dss-time/repo-doctor-skills \
   -p "rd-debug-and-fix-$TAG.zip" \
@@ -113,7 +113,7 @@ The verifier downloads the actual Release to an operating-system temporary direc
 
 ## Pin, upgrade, and avoid conflicts
 
-- Pin stable use to a published release tag (for example, `v0.14.0`); use `main` only for deliberate development testing.
+- Pin stable use to a published release tag (for example, `v0.15.0`); use `main` only for deliberate development testing.
 - Before upgrading, record which plugin or individual ZIPs are installed and verify the replacement assets.
 - Replace the existing version of the same Skill through the host's supported interface instead of retaining parallel copies.
 - Do not install both a plugin and manually copied Codex Skills with the same canonical slugs unless the host documents precedence and you have verified the result.

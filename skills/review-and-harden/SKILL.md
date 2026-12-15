@@ -21,7 +21,13 @@ Load the [guarded workflow](references/guarded-workflow.en.md). Follow Scan, Sco
 
 During Scan, review the requested diff and relevant trust boundaries read-only. Prioritize confirmed findings tied to changed lines and caller behavior. Load the language profile only for the touched components.
 
-Use the [workspace checklist](references/user-workspace-safety.en.md) and inspect only matching sections of the [language safety index](references/language-security-boundaries.en.md). Use the locked scope for the isolated fix. Run the independent verification stage and produce a PR receipt from observed results. Keep worktree paths, changed files and any remaining limitations explicit.
+Use the [workspace checklist](references/user-workspace-safety.en.md) and inspect only matching sections of the [language safety index](references/language-security-boundaries.en.md). Check matching `.repo-doctor/scars.json` invariants when present. Use the locked scope for the isolated fix. Run the independent verification stage and produce a PR receipt from observed results. Keep worktree paths, changed files and any remaining limitations explicit.
+
+## Anti-Patterns to Reject
+
+- **Co-mutated mock illusion**: trusting passing tests when the diff changed both a contract and its test mock while real callers remain broken.
+- **Speculative hardening**: rewriting unconfirmed P3 style items or expanding edits outside the approved findings.
+- **Post-verify edit**: tweaking code or comments after verification ran without re-running the verification command.
 
 ## Output Contract
 

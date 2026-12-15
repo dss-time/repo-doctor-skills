@@ -6,8 +6,10 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
+import { parse } from "yaml";
+import { discoverCanonicalSkillDirs } from "../../tools/build-skills.mjs";
 import { install, recommendedSkills, runInstallerCli } from "../../src/install.mjs";
-import { readInstallationState } from "../../src/installation-state.mjs";
+import { readInstallationState, recordInstallation } from "../../src/installation-state.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const releaseContract = JSON.parse(readFileSync(path.join(root, "tools", "release-contract.json"), "utf8"));
@@ -148,23 +150,24 @@ try {
   const unselectedFile = path.join(target, "feature-implementation/SKILL.md");
   writeFileSync(unselectedFile, "unselected local edit\n");
   const replace = cli(["--skill", "safe-code-review", "--target-dir", target]);
-  assert.equal(replace.status, 0, replace.stderr);
+  assert.notEqual(replace.status, 0);
+  assert.match(replace.stderr, /modified/);
+  assert.equal(readFileSync(changedFile, "utf8"), "user-owned edit\n");
+  assert.ok(existsSync(staleResource));
+  const forced = cli(["--skill", "safe-code-review", "--target-dir", target, "--force"]);
+  assert.equal(forced.status, 0, forced.stderr);
+  const backup = forced.stdout.match(/Backup: (.+)/)[1];
+  assert.equal(readFileSync(path.join(backup, "safe-code-review/SKILL.md"), "utf8"), "user-owned edit\n");
+  assert.ok(existsSync(path.join(backup, "safe-code-review/old-resource.md")));
   assert.equal(readFileSync(changedFile, "utf8"), originalContent);
-  assert.ok(!existsSync(staleResource), "replacement must remove stale resources");
+  assert.ok(!existsSync(staleResource));
   assert.equal(readFileSync(unselectedFile, "utf8"), "unselected local edit\n");
-  assert.equal(readdirSync(target).length, expectedFullCount, "replacement must reuse the same Skill directory");
-
-  writeFileSync(changedFile, "legacy force edit\n");
-  const legacyForce = cli(["--skill", "safe-code-review", "--target-dir", target, "--force"]);
-  assert.equal(legacyForce.status, 0, legacyForce.stderr);
-  assert.equal(readFileSync(changedFile, "utf8"), originalContent);
+  assert.equal(readdirSync(target).length, expectedFullCount);
 
   const linked = path.join(target, "safe-code-review/user-link");
   symlinkSync(changedFile, linked);
-  const linkReplacement = cli(["--skill", "safe-code-review", "--target-dir", target]);
-  assert.equal(linkReplacement.status, 0, linkReplacement.stderr);
-  assert.ok(!existsSync(linked));
-  assert.equal(readFileSync(changedFile, "utf8"), originalContent);
+  assert.notEqual(cli(["--skill", "safe-code-review", "--target-dir", target, "--force"]).status, 0);
+  assert.ok(fs.lstatSync(linked).isSymbolicLink());
 
   for (const args of [["--skill", "../escape"], ["--skill", "missing"], ["--language", "xx"], ["--force", "--force"], ["--skill"], ["--unknown"], ["--preset", "full", "--skill", "safe-code-review"]]) {
     const absent = path.join(tempRoot, "must-stay-absent");
@@ -190,6 +193,21 @@ try {
   ], { cwd: root, encoding: "utf8", env: { ...process.env, HOME: path.join(tempRoot, "isolated-home"), CLAUDE_CONFIG_DIR: claudeHome, CODEX_HOME: "", AGENTS_HOME: "" }, timeout: 15000 });
   assert.equal(explicitClaude.status, 0, explicitClaude.stderr || explicitClaude.stdout);
   assert.equal(readdirSync(path.join(claudeHome, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).length, 7);
+  const claudeTarget = path.join(claudeHome, "skills");
+  const claudeArgs = ["--agent", "claude", "--preset", "full", "--target-dir", claudeTarget];
+  const expandedClaude = cli(claudeArgs);
+  assert.equal(expandedClaude.status, 0, expandedClaude.stderr);
+  for (const directory of discoverCanonicalSkillDirs(path.join(root, "packs"))) {
+    const slug = path.basename(directory);
+    const { execution } = parse(readFileSync(path.join(directory, "skill.yaml"), "utf8"));
+    const header = dir => parse(readFileSync(path.join(dir, slug, "SKILL.md"), "utf8").split("\n---\n")[0]);
+    assert.equal(header(claudeTarget)["disable-model-invocation"],
+      execution.allow_implicit_invocation ? undefined : true, slug);
+    assert.equal(header(fullTarget)["disable-model-invocation"], undefined, slug);
+  }
+  const repeatClaude = cli(claudeArgs);
+  assert.equal(repeatClaude.status, 0, repeatClaude.stderr);
+  assert.match(repeatClaude.stdout, /Installed: 0 Skills/);
   const removedClaude = spawnSync(process.execPath, [
     path.join(root, "bin", "repo-doctor-skills.mjs"),
     "uninstall",
@@ -199,6 +217,27 @@ try {
   ], { cwd: root, encoding: "utf8", env: { ...process.env, HOME: path.join(tempRoot, "isolated-home"), CLAUDE_CONFIG_DIR: claudeHome, CODEX_HOME: "", AGENTS_HOME: "" }, timeout: 15000 });
   assert.equal(removedClaude.status, 0, removedClaude.stderr || removedClaude.stdout);
   assert.deepEqual(readdirSync(path.join(claudeHome, "skills")), []);
+
+  // Upgrade an unmodified pre-fix installation, then protect local edits.
+  const upgrade = path.join(tempRoot, "upgrade");
+  const one = ["--skill", "security-focused-review", "--target-dir", upgrade];
+  assert.equal(cli(one).status, 0);
+  const upgraded = cli([...one, "--agent", "claude"]);
+  assert.equal(upgraded.status, 0, upgraded.stderr);
+  assert.match(upgraded.stdout, /Installed: 1 Skills/);
+  const marker = path.join(upgrade, "security-focused-review", "SKILL.md");
+  const customized = readFileSync(marker, "utf8").replace("disable-model-invocation: true\n", "");
+  writeFileSync(marker, customized);
+  assert.notEqual(cli([...one, "--agent", "claude"]).status, 0);
+  assert.equal(readFileSync(marker, "utf8"), customized);
+
+  const projectClaude = path.join(tempRoot, "project", ".claude", "skills");
+  const router = "repo-doctor-router";
+  await install({ target: projectClaude, skill: router });
+  assert.match(readFileSync(path.join(projectClaude, router, "SKILL.md"), "utf8"), /^disable-model-invocation: true$/m);
+  const codexOnly = path.join(tempRoot, "codex-only");
+  await install({ target: codexOnly, skill: router, agent: "codex" });
+  assert.doesNotMatch(readFileSync(path.join(codexOnly, router, "SKILL.md"), "utf8"), /disable-model-invocation/);
 
   const ambiguous = spawnSync(process.execPath, [path.join(root, "src", "install.mjs")], {
     cwd: root,
@@ -228,10 +267,10 @@ try {
     const originalRename = fs.renameSync;
     let backup;
     fs.renameSync = (from, to) => {
-      if (to === path.join(rollbackTarget, failing) && !from.includes(`${path.sep}.backup${path.sep}`)) {
+      if (to === path.join(rollbackTarget, failing) && !from.includes(".repo-doctor-backup-")) {
         throw Object.assign(new Error("injected install EIO"), { code: "EIO" });
       }
-      if (failRestore && from.includes(`${path.sep}.backup${path.sep}`) && to === path.join(rollbackTarget, failing)) {
+      if (failRestore && from.includes(".repo-doctor-backup-") && to === path.join(rollbackTarget, failing)) {
         backup = from;
         throw Object.assign(new Error("injected restore EIO"), { code: "EIO" });
       }
@@ -239,7 +278,7 @@ try {
     };
     syncBuiltinESMExports();
     try {
-      await assert.rejects(install({ target: rollbackTarget }), failRestore ? /Recovery files preserved at/ : /previous Skills restored/);
+      await assert.rejects(install({ target: rollbackTarget, force: true }), failRestore ? /Recovery files preserved at/ : /previous Skills restored/);
     } finally {
       fs.renameSync = originalRename;
       syncBuiltinESMExports();
@@ -267,12 +306,15 @@ try {
   mkSkill(tempRoot, "symlinked-legacy");
   symlinkSync(symlinkSource, path.join(pruneTarget, "excel-data-quality-check-basic"));
 
+  recordInstallation(pruneTarget, { slugs: ["pdf-review-basic", "requirements-to-spec"], version: "0.1.0",
+    language: "en", expectedRevision: readInstallationState(pruneTarget).revision });
+  writeFileSync(path.join(pruneTarget, "requirements-to-spec/notes.md"), "custom");
   const pruned = cli(["--skill", "debug-and-fix", "--prune", "--target-dir", pruneTarget]);
   assert.equal(pruned.status, 0, pruned.stderr || pruned.stdout);
-  assert.match(pruned.stdout, /Pruned: 3 legacy Skills/);
+  assert.match(pruned.stdout, /Pruned: 1 legacy Skills/);
   assert.ok(!existsSync(path.join(pruneTarget, "pdf-review-basic")));
-  assert.ok(!existsSync(path.join(pruneTarget, "word-document-review-basic")));
-  assert.ok(!existsSync(path.join(pruneTarget, "requirements-to-spec")));
+  assert.ok(existsSync(path.join(pruneTarget, "word-document-review-basic")));
+  assert.ok(existsSync(path.join(pruneTarget, "requirements-to-spec")));
   assert.ok(existsSync(path.join(pruneTarget, "debug-and-fix", "SKILL.md")));
   assert.ok(existsSync(path.join(pruneTarget, "custom-third-party", "SKILL.md")), "third-party Skill must be preserved");
   assert.ok(fs.lstatSync(path.join(pruneTarget, "excel-data-quality-check-basic")).isSymbolicLink(), "symlinks must not be removed");
@@ -298,11 +340,20 @@ try {
   assert.equal(Object.hasOwn(readInstallationState(uninstallTarget).entries, "safe-code-review"), false);
   assert.equal(Object.hasOwn(readInstallationState(uninstallTarget).entries, "debug-and-fix"), true);
 
+  mkSkill(uninstallTarget, "report-writer", "my own skill");
+  writeFileSync(path.join(uninstallTarget, "debug-and-fix/notes.md"), "custom");
+  for (const extra of [[], ["--force"]]) {
+    const conflict = runBin(["install", "--preset", "full", "--target-dir", uninstallTarget, ...extra]);
+    assert.notEqual(conflict.status, 0);
+    assert.equal(readFileSync(path.join(uninstallTarget, "report-writer/SKILL.md"), "utf8"), "my own skill");
+    assert.ok(!existsSync(path.join(uninstallTarget, "safe-code-review")));
+  }
+  assert.match(runBin(["uninstall", "--skill", "report-writer", "--target-dir", uninstallTarget]).stdout, /Skipped/);
   const removedAll = runBin(["uninstall", "--all", "--target-dir", uninstallTarget]);
   assert.equal(removedAll.status, 0, removedAll.stderr || removedAll.stdout);
-  assert.match(removedAll.stdout, new RegExp(`Removed: ${expectedRecommendedCount} Skills`));
-  assert.deepEqual(readdirSync(uninstallTarget), ["third-party-skill"]);
-  assert.deepEqual(readInstallationState(uninstallTarget).entries, {});
+  assert.match(removedAll.stdout, new RegExp(`Removed: ${expectedRecommendedCount - 2} Skills`));
+  assert.deepEqual(readdirSync(uninstallTarget).sort(), ["debug-and-fix", "pdf-review-basic", "report-writer", "third-party-skill"]);
+  assert.deepEqual(Object.keys(readInstallationState(uninstallTarget).entries), ["debug-and-fix"]);
 
   const absentUninstall = path.join(tempRoot, "never-existed");
   const noopUninstall = runBin(["uninstall", "--all", "--target-dir", absentUninstall]);

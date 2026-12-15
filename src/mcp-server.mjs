@@ -4,8 +4,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runChangeGuard } from "./change-guard.mjs";
 import { isSafeReadOnlyShellCommand } from "./guard-hooks.mjs";
+import { applyIsolatedWorkflow } from "./guarded-workflow.mjs";
 import { targetFromAgent } from "./install.mjs";
 import { inspectInstallations } from "./installation-state.mjs";
+import { addRepoScar, listRepoScars, matchRepoScars, removeRepoScar } from "./repo-scars.mjs";
+import { auditSkills } from "./skill-audit.mjs";
 import { lintSkills } from "./skill-lint.mjs";
 import { buildVerificationReceipt, renderVerificationReceipt } from "./verification-receipt.mjs";
 import { bundledSkillsRoot, workspaceRuntime } from "./workspace-runtime.mjs";
@@ -88,6 +91,60 @@ export const mcpTools = Object.freeze([
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
+  {
+    name: "repo_doctor_skill_audit",
+    description: "Audit SKILL.md collections or installed agent Skill directories offline for supply-chain security risks, hidden prompt-injection Unicode, cross-library routing collisions, and per-turn context token tax.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        paths: { type: "array", items: { type: "string" }, description: "Directories or SKILL.md paths to audit." },
+        installed: { type: "boolean", description: "Audit auto-discovered installed agent Skill directories when true." },
+        cwd: { type: "string", description: "Working directory for resolving relative paths." },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "repo_doctor_scars",
+    description: "Query or manage path-scoped Repo Scars (.repo-doctor/scars.json) so historical traps and invariants wake up only when matching files are touched (zero global context bloat).",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["match", "list", "add", "remove"] },
+        root: { type: "string", description: "Target repository root (defaults to current working directory)." },
+        paths: { type: "array", items: { type: "string" }, description: "Repository-relative file or directory paths to match (required for match)." },
+        id: { type: "string", description: "Scar identifier (required for add and remove)." },
+        glob: { type: "string", description: "Repository-relative POSIX glob pattern (required for add)." },
+        trap: { type: "string", description: "Concise historical bug or failure trap (required for add)." },
+        invariant: { type: "string", description: "Invariant to preserve when editing matching paths (required for add)." },
+        verify: { type: "string", description: "Optional minimal verification command hint." },
+        severity: { type: "string", enum: ["critical", "high", "medium"] },
+        shared: { type: "boolean", description: "Unignore scars.json in .repo-doctor/.gitignore for team Git sharing." },
+        replace: { type: "boolean", description: "Replace an existing scar with the same id." },
+      },
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: "repo_doctor_workflow_apply",
+    description: "Preview or surgically backport a verified isolated worktree fix into the original (potentially dirty) worktree with hunk-level zero-overlap checks, preserving the Git index and unrelated uncommitted user edits.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id"],
+      properties: {
+        id: { type: "string", description: "Isolated workflow task identifier." },
+        root: { type: "string", description: "Original target repository root (defaults to current working directory)." },
+        worktree: { type: "string", description: "Optional explicit path to the isolated candidate worktree." },
+        apply: { type: "boolean", description: "Preview when false (default); apply clean hunks or save .patch fallback when true." },
+        allowUnverified: { type: "boolean", description: "Allow backporting without a fresh passed workflow verify record (defaults to false)." },
+      },
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
 ]);
 
 function requireObject(value, label) {
@@ -168,6 +225,63 @@ async function callTool(name, rawArgs, { cwd = process.cwd(), home = homedir(), 
     const allowed = isSafeReadOnlyShellCommand(args.command, root, toolCwd);
     const result = { command: args.command, policy: "verify-and-readonly", allowed };
     return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: result, isError: false };
+  }
+  if (name === "repo_doctor_skill_audit") {
+    const scanCwd = resolveDir(cwd, args.cwd);
+    const installed = args.installed === true;
+    const paths = args.paths === undefined ? (installed ? [] : ["."]) : args.paths;
+    if (!Array.isArray(paths) || paths.some(item => typeof item !== "string")) {
+      throw new Error("paths must be an array of strings");
+    }
+    if (installed && args.paths !== undefined && paths.length > 0) {
+      throw new Error("Pass either installed: true or paths, not both");
+    }
+    const report = auditSkills(paths, { cwd: scanCwd, home, env, installed });
+    return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }], structuredContent: report, isError: false };
+  }
+  if (name === "repo_doctor_scars") {
+    const root = resolveDir(cwd, args.root);
+    if (args.action === "list") {
+      const report = listRepoScars(root);
+      return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }], structuredContent: report, isError: false };
+    }
+    if (args.action === "match") {
+      if (!Array.isArray(args.paths) || !args.paths.length || args.paths.some(item => typeof item !== "string")) {
+        throw new Error("paths must be a non-empty array of repository-relative strings");
+      }
+      const report = matchRepoScars(root, args.paths);
+      return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }], structuredContent: report, isError: false };
+    }
+    if (args.action === "add") {
+      const report = addRepoScar(root, {
+        id: args.id,
+        glob: args.glob,
+        trap: args.trap,
+        invariant: args.invariant,
+        verify: args.verify ?? null,
+        severity: args.severity ?? "high",
+        shared: args.shared === true,
+        replace: args.replace === true,
+      });
+      return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }], structuredContent: report, isError: false };
+    }
+    if (args.action === "remove") {
+      const report = removeRepoScar(root, args.id);
+      return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }], structuredContent: report, isError: false };
+    }
+    throw new Error("action must be match, list, add, or remove");
+  }
+  if (name === "repo_doctor_workflow_apply") {
+    if (typeof args.id !== "string" || !args.id) throw new Error("id is required");
+    const root = resolveDir(cwd, args.root);
+    const worktree = typeof args.worktree === "string" && args.worktree.trim() ? resolveDir(cwd, args.worktree) : null;
+    const report = applyIsolatedWorkflow(root, {
+      id: args.id,
+      worktree,
+      apply: args.apply === true,
+      allowUnverified: args.allowUnverified === true,
+    });
+    return { content: [{ type: "text", text: JSON.stringify(report, null, 2) }], structuredContent: report, isError: false };
   }
   throw new Error(`Unknown tool: ${name}`);
 }

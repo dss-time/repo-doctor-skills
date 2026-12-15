@@ -8,7 +8,7 @@ const packageJson = JSON.parse(readFileSync(path.join(root, "package.json"), "ut
 const binPath = path.join(root, "bin", "repo-doctor-skills.mjs");
 
 assert.equal(packageJson.name, "repo-doctor-skills");
-assert.equal(packageJson.version, "0.14.0");
+assert.equal(packageJson.version, "0.15.0");
 assert.notEqual(packageJson.private, true, "public CLI package must not be private");
 assert.deepEqual(packageJson.bin, { "repo-doctor-skills": "bin/repo-doctor-skills.mjs" });
 assert.equal(packageJson.publishConfig?.access, "public");

@@ -2,7 +2,7 @@
 
 [English](RELEASE_NOTES_0.14.0.md)
 
-本版本为正式稳定版（non-prerelease），对应 Git 标签 `v0.14.0` 与 npm `latest`。根据维护者显式授权的 [v0.14.0 一次性发布豁免](releases/RELEASE_WAIVER_0.14.0.md)，全量 Live-model 验证状态记录为 **UNKNOWN**，独立协调验收记录为**未完成**；全部确定性单元测试、静态类型检查（`tsc --noEmit`）、Schema 校验、严格 `skills lint` 自检、确定性构建及跨平台 CI 均强制通过。
+本版本为正式稳定版（non-prerelease），对应 Git 标签 `v0.14.0` 与 npm `latest`。根据维护者显式授权的 [v0.14.0 一次性发布豁免](RELEASE_WAIVER_0.14.0.md)，全量 Live-model 验证状态记录为 **UNKNOWN**，独立协调验收记录为**未完成**；全部确定性单元测试、静态类型检查（`tsc --noEmit`）、Schema 校验、严格 `skills lint` 自检、确定性构建及跨平台 CI 均强制通过。
 
 ## 核心亮点
 
@@ -16,4 +16,4 @@
 
 - **状态类 CLI 默认输出格式变化**：`repo-doctor-skills installations check`、`hooks`、`workflow`、`project`、`task` 不再默认输出裸 JSON，改为输出可读文本摘要；依赖机器解析 `stdout` 的外部脚本请显式传入 `--json`（`workflow verify` 需放在 `--` 之前）。编程式 JS API（`src/index.mjs`）、MCP Server（`repo-doctor-skills mcp`）与 GitHub Action（`action.yml`）不受影响。
 
-见 [README](../README.zh-CN.md) · [Change Guard 示例](guides/change-guard-demo.zh-CN.md) · [CHANGELOG](../CHANGELOG.md)。
+见 [README](../../README.zh-CN.md) · [Change Guard 示例](../guides/change-guard-demo.zh-CN.md) · [CHANGELOG](../../CHANGELOG.md)。

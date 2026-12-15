@@ -4,6 +4,18 @@
 
 这些命令已内置于 `repo-doctor-skills` CLI，也可在源码检出目录中通过 `node bin/repo-doctor-skills.mjs` 运行。各 Skill 可继续单独使用，初始化为可选功能。项目、任务和安装诊断命令默认输出简洁摘要（需要机器可读 JSON 时传 `--json`），退出成功表示状态操作执行完成，证据是否有效以返回的 CURRENT、STALE、UNKNOWN 等状态为准。
 
+## 按目标文件识别开发习惯
+
+```sh
+node bin/repo-doctor-skills.mjs project conventions --root . --path src/install.mjs --json
+```
+
+无需初始化。省略 `--path` 时只查看根目录。指定仓库相对文件路径时，从近到远查找项目说明、格式化与类型配置，根据最近的 package.json 列出已知技术栈、目录与候选验证脚本。命令不加载配置模块、不执行脚本、不保存源码或个人偏好。
+
+每次实时抽样同目录最多 8 个同扩展名的源码文件，单文件上限 64 KiB。每项至少需要两个样本，写法不一致时显示 `mixed`。优先按适用配置和目标文件处理。独立安装的技能在没有 CLI 时可直接查看相邻实现和测试。
+
+`project init --apply` 和 `project refresh --revision N --apply` 会记录常用根目录配置的指纹。旧状态仍可读取，`conventions_tracked: false` 表示需要显式刷新才能跟踪这些配置。子项目和代码样本每次重新读取。
+
 ## 项目初始化与复用
 
 ```sh
@@ -80,7 +92,7 @@ node bin/repo-doctor-skills.mjs change status --root ../example --id export-fix
 
 ## 安装来源与升级诊断
 
-自带安装器将本次选中 Skill 的记录放在目标旁，例如名为 `skills` 的目标对应 `.repo-doctor-skills.json`，Skills 目录内部继续只包含 Skill 子目录。记录来源、包版本、语言和内容指纹，保留未选中条目。同名覆盖、相同跳过及整批失败回滚继续支持，清单提交失败也会触发该批回滚。
+自带安装器将本次选中 Skill 的记录放在目标旁，例如名为 `skills` 的目标对应 `.repo-doctor-skills.json`，Skills 目录内部继续只包含 Skill 子目录。记录来源、包版本、语言和内容指纹，保留未选中条目。安装器仅自动更新、清理或卸载有安装记录且内容摘要匹配的技能。未登记的同名目录会阻止整批安装，即使内容相同也不会自动认领。已登记的本地修改默认保留。确认要更新时，可对指定技能使用 `install --skill <slug> --force`，原目录会备份到安装目录旁，命令会显示备份位置。清理和卸载会跳过已修改、未登记及无法核验的目录。清单提交失败会尝试回滚整批变更。
 
 ```sh
 node bin/repo-doctor-skills.mjs installations check --target-dir .agents/skills

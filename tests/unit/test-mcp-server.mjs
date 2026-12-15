@@ -28,6 +28,9 @@ test("MCP protocol handles initialize, ping, notifications, tools/list, and unkn
     "repo_doctor_receipt_export",
     "repo_doctor_installations_check",
     "repo_doctor_shell_policy_check",
+    "repo_doctor_skill_audit",
+    "repo_doctor_scars",
+    "repo_doctor_workflow_apply",
   ]);
 
   const unknown = await handleMcpMessage({ jsonrpc: "2.0", id: 4, method: "resources/list" });
@@ -85,6 +88,41 @@ test("MCP tools execute skill_lint, shell_policy_check, installations_check, and
   }, { cwd: temp });
   assert.equal(badGuard.result.isError, true);
   assert.match(badGuard.result.content[0].text, /Repo Doctor MCP tool error/);
+
+  const auditResp = await handleMcpMessage({
+    jsonrpc: "2.0",
+    id: 15,
+    method: "tools/call",
+    params: { name: "repo_doctor_skill_audit", arguments: { paths: ["skills"] } },
+  }, { cwd: root });
+  assert.equal(auditResp.result.isError, false);
+  assert.equal(auditResp.result.structuredContent.summary.errors, 0);
+
+  const addScarResp = await handleMcpMessage({
+    jsonrpc: "2.0",
+    id: 16,
+    method: "tools/call",
+    params: {
+      name: "repo_doctor_scars",
+      arguments: {
+        action: "add",
+        root: temp,
+        id: "app-invariant",
+        glob: "src/**",
+        trap: "Exported x must not be null",
+        invariant: "Keep x numeric",
+      },
+    },
+  }, { cwd: temp });
+  assert.equal(addScarResp.result.isError, false);
+  const matchScarResp = await handleMcpMessage({
+    jsonrpc: "2.0",
+    id: 17,
+    method: "tools/call",
+    params: { name: "repo_doctor_scars", arguments: { action: "match", root: temp, paths: ["src/app.mjs"] } },
+  }, { cwd: temp });
+  assert.equal(matchScarResp.result.isError, false);
+  assert.equal(matchScarResp.result.structuredContent.matches.length, 1);
 });
 
 test("CLI `repo-doctor-skills mcp` speaks newline-delimited JSON-RPC over stdio", () => {
@@ -109,7 +147,7 @@ test("CLI `repo-doctor-skills mcp` speaks newline-delimited JSON-RPC over stdio"
   assert.equal(responses[0].id, 1);
   assert.equal(responses[0].result.serverInfo.name, "repo-doctor-skills");
   assert.equal(responses[1].id, 2);
-  assert.equal(responses[1].result.tools.length, 5);
+  assert.equal(responses[1].result.tools.length, 8);
   assert.equal(responses[2].id, 3);
   assert.equal(responses[2].result.structuredContent.summary.warnings, 0);
   assert.equal(responses[3].error.code, -32700);

@@ -20,10 +20,10 @@ function writeOutput(name, value) {
 function buildCliArgs(env = process.env) {
   const mode = (env.INPUT_MODE || "skills-lint").trim();
   const root = (env.INPUT_ROOT || ".").trim();
-  if (mode === "skills-lint") {
+  if (mode === "skills-lint" || mode === "skills-audit") {
     const rawPaths = (env.INPUT_PATHS || ".").trim();
     const paths = rawPaths.split(/\s+/).filter(Boolean);
-    const args = ["skills", "lint"];
+    const args = ["skills", mode === "skills-audit" ? "audit" : "lint"];
     if (parseBoolean(env.INPUT_JSON)) args.push("--json");
     if (parseBoolean(env.INPUT_STRICT)) args.push("--strict");
     args.push("--", ...paths);
@@ -41,7 +41,7 @@ function buildCliArgs(env = process.env) {
     if (out) args.push("--out", out);
     return { mode, args };
   }
-  throw new Error(`Unsupported mode ${JSON.stringify(mode)}. Choose skills-lint, change-check, or receipt-export.`);
+  throw new Error(`Unsupported mode ${JSON.stringify(mode)}. Choose skills-lint, skills-audit, change-check, or receipt-export.`);
 }
 
 export function runGitHubAction(env = process.env, cwd = process.cwd()) {
@@ -52,8 +52,11 @@ export function runGitHubAction(env = process.env, cwd = process.cwd()) {
   });
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);
-  if (mode === "change-check" || (mode === "skills-lint" && parseBoolean(env.INPUT_JSON))) {
+  if (mode === "change-check" || ((mode === "skills-lint" || mode === "skills-audit") && parseBoolean(env.INPUT_JSON))) {
     writeOutput("report-json", (result.stdout || "").trim());
+  }
+  if (mode === "skills-audit" && !parseBoolean(env.INPUT_JSON) && process.env.GITHUB_STEP_SUMMARY && result.stdout) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Repo Doctor Skills Audit\n\n\`\`\`text\n${result.stdout.trim()}\n\`\`\`\n`);
   }
   if (mode === "receipt-export" && !(env.INPUT_RECEIPT_OUT || "").trim() && process.env.GITHUB_STEP_SUMMARY && result.stdout) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${result.stdout}\n`);

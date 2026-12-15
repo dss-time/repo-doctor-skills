@@ -31,7 +31,7 @@
 
 ## 更新或本地隔离测试
 
-使用 `npx skills@latest check` 与 `npx skills@latest update` 检查和更新，个人范围附加 `-g`。新增选项时重新运行 `add`。Repo Doctor npm 安装器通过重跑同一命令替换所选副本（可附加 `--prune` 清理已退役的旧 slug），替换前先核对本地改动。单项、推荐、全量及原生插件选项见[使用手册](USER_MANUAL.zh-CN.md)。
+使用 `npx skills@latest check` 与 `npx skills@latest update` 检查和更新，个人范围附加 `-g`。新增选项时重新运行 `add`。Repo Doctor npm 安装器仅自动更新已登记且未修改的技能，附加 `--prune` 可清理已登记且未修改的退役技能。未登记的同名目录会阻止安装。使用 `--force` 可备份并替换已登记的本地修改。单项、推荐、全量及原生插件选项见[使用手册](USER_MANUAL.zh-CN.md)。
 
 从本地源码检出进行隔离测试时，可将检出目录的 `skills` 绝对路径传给 `npx skills@latest add`，或运行 `npm pack` 后用 `npx --yes --package /absolute/path/repo-doctor-skills-<version>.tgz -- repo-doctor-skills install --target-dir /absolute/path/to/disposable-skills` 验证隔离安装。
 

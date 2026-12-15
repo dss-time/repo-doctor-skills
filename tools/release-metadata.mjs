@@ -14,6 +14,7 @@ import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
 import { posixRelative, sameNames } from "./shared-utils.mjs";
 import { inspectCoordinationRelease } from './check-coordination-release.mjs';
 import { liveEvidenceBinding, assertLiveEvidenceBinding } from "../evals/runners/live-evidence-binding.mjs";
+import { recommendedSkills } from "../src/install.mjs";
 
 import { caseManifest, verifyLiveReport } from "../evals/runners/incremental-live-evidence.mjs";
 
@@ -580,21 +581,22 @@ export function promotionEvidenceVersion(root, contract, errors) {
 }
 
 function auditLiveModelEvidence(root, contract, errors, eligibleEvidenceVersion) {
-  if (contract.releaseChannel !== "stable" && contract.liveModelStatus !== "PASS") return;
-  // Explicit maintainer exception for this version only; future releases still require PASS.
+  const releaseEligibleLiveStatuses = new Set(["PASS", "CORE_VERIFIED"]);
+  if (contract.releaseChannel !== "stable" && !releaseEligibleLiveStatuses.has(contract.liveModelStatus)) return;
+  // Explicit maintainer exception for this version only; future releases require PASS or CORE_VERIFIED.
   if (contract.liveModelStatus === "UNKNOWN") {
     const waiverErrors = [];
     auditLiveModelWaiver(root, contract, waiverErrors);
     if (waiverErrors.length === 0) return;
   }
-  if (contract.liveModelStatus !== "PASS") {
+  if (!releaseEligibleLiveStatuses.has(contract.liveModelStatus)) {
     errors.push(
-      `release contract: Live-model status ${contract.liveModelStatus} is not release-eligible; expected PASS`,
+      `release contract: Live-model status ${contract.liveModelStatus} is not release-eligible; expected PASS or CORE_VERIFIED`,
     );
     return;
   }
   if (typeof contract.liveModelReport !== "string" || !contract.liveModelReport) {
-    errors.push("release contract: PASS Live-model status requires a machine-readable report");
+    errors.push(`release contract: ${contract.liveModelStatus} Live-model status requires a machine-readable report`);
     return;
   }
   const report = readJson(root, contract.liveModelReport, errors);
@@ -613,14 +615,26 @@ function auditLiveModelEvidence(root, contract, errors, eligibleEvidenceVersion)
       `${contract.liveModelReport}: evidence version must be ${evidenceVersion}, found ${report.project_version}`,
     );
   }
-  if (report.result !== "PASS") {
-    errors.push(`${contract.liveModelReport}: final result must be PASS, found ${report.result}`);
+  const expectedResult = contract.liveModelStatus === "CORE_VERIFIED"
+    ? new Set(["PASS", "CORE_VERIFIED"])
+    : new Set(["PASS"]);
+  if (!expectedResult.has(report.result)) {
+    errors.push(`${contract.liveModelReport}: final result must be ${[...expectedResult].join(" or ")}, found ${report.result}`);
+  }
+  if (contract.liveModelStatus === "CORE_VERIFIED" && !contract.liveModelPublicKey) {
+    errors.push("release contract: CORE_VERIFIED Live-model status requires a configured liveModelPublicKey");
+    return;
   }
   if (contract.liveModelPublicKey || report.case_evidence || report.signature) {
     try {
       if (!contract.liveModelPublicKey) throw new Error("No trusted Live-model public key configured");
+      const fullEntries = caseManifest(root);
+      const coreSet = new Set(recommendedSkills);
+      const requiredEntries = contract.liveModelStatus === "CORE_VERIFIED"
+        ? fullEntries.filter(entry => entry.skills.some(slug => coreSet.has(slug)))
+        : fullEntries;
       verifyLiveReport(report, readFileSync(path.join(root, contract.liveModelPublicKey)), {
-        entries: caseManifest(root),
+        entries: requiredEntries,
       });
     } catch (error) {
       errors.push(`${contract.liveModelReport}: ${error.message}`);
@@ -672,7 +686,7 @@ export function inspectReleaseMetadata(root = scriptRoot, contract = releaseCont
     const eligibleEvidenceVersion = promotionEvidenceVersion(resolvedRoot, contract, errors);
     auditLiveModelEvidence(resolvedRoot, contract, errors, eligibleEvidenceVersion);
     const waiver = contract.liveModelWaiver;
-    const coordinationWaived = (contract.projectVersion === "0.12.0" || contract.projectVersion === "0.13.0" || contract.projectVersion === "0.14.0")
+    const coordinationWaived = (contract.projectVersion === "0.12.0" || contract.projectVersion === "0.13.0" || contract.projectVersion === "0.14.0" || contract.projectVersion === "0.15.0")
       && contract.liveModelStatus === "UNKNOWN"
       && liveWaiverErrors.length === 0
       && waiver?.authorized === true

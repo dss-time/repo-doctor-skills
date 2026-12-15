@@ -4,6 +4,18 @@
 
 These commands are built into the `repo-doctor-skills` CLI and can also run from a source checkout via `node bin/repo-doctor-skills.mjs`. The Skills remain usable individually; setup is optional. Project, task, and installation commands print concise summaries by default (pass `--json` for machine-readable JSON). A successful command exit means the state operation completed, while the returned status describes whether evidence is current, stale, or unverified.
 
+## Discover conventions for a target file
+
+```sh
+node bin/repo-doctor-skills.mjs project conventions --root . --path src/install.mjs --json
+```
+
+No initialization is required. Omit `--path` for a root overview. A repository-relative filename selects ancestor guidance and tooling files, nearest package metadata, known directories and validation script names. Discovery never imports configuration, executes scripts or stores source text or personal preferences.
+
+Each run samples up to eight same-extension peers in the target directory, up to 64 KiB each. Each hint needs two observations. Disagreement yields `mixed`. Follow applicable configuration and the target file first. Standalone Skills can inspect analogous code and tests directly when the CLI is unavailable.
+
+`project init --apply` and `project refresh --revision N --apply` record fingerprints for common root configuration files. Older snapshots remain readable. A check showing `conventions_tracked: false` needs an explicit refresh for that coverage. Nested project guidance and peer samples are discovered live.
+
 ## Project setup and reuse
 
 ```sh
@@ -80,7 +92,7 @@ A snapshot records HEAD, branch, Git-visible dirty paths, selected Git metadata 
 
 ## Installation origin and upgrade diagnosis
 
-The bundled installer now records selected installed Skills in a sibling receipt file such as `.repo-doctor-skills.json` beside a target named `skills`. The target itself still contains only Skill directories. Receipts record source, package version, language and content fingerprints, while preserving unselected entries. Selected same-name replacement, identical-content skips and whole-batch rollback remain supported. Receipt commit failure rolls back that batch too.
+The bundled installer now records selected installed Skills in a sibling receipt file such as `.repo-doctor-skills.json` beside a target named `skills`. The target itself still contains only Skill directories. Receipts record source, package version, language and content fingerprints, while preserving unselected entries. The installer updates, prunes or removes only recorded Skills with matching content digests. An unmanaged name collision stops the batch, even for identical files. Local edits are preserved by default. To replace a modified managed Skill, use `install --skill <slug> --force`. The installer prints the backup location beside the installation directory. Prune and uninstall skip modified, unmanaged and unverifiable directories. A receipt commit failure triggers a batch rollback.
 
 ```sh
 node bin/repo-doctor-skills.mjs installations check --target-dir .agents/skills

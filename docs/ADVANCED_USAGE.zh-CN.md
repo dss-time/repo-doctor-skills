@@ -46,14 +46,14 @@ npx skills@latest add dss-time/repo-doctor-skills -a cursor
 
 添加稳定版 source：
 
-使用以下命令安装当前公开稳定版 v0.14.0。
+使用以下命令安装当前公开稳定版 v0.15.0。
 
 ```bash
-codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.14.0
+codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.0
 codex plugin add repo-doctor@repo-doctor-marketplace
 ```
 
-安装稳定版时，使用 `--ref v0.14.0` 安装当前稳定版。省略 `--ref` 可使用 marketplace 当前默认分支；安装后新建任务。本仓库分发三个插件：
+安装稳定版时，使用 `--ref v0.15.0` 安装当前稳定版。省略 `--ref` 可使用 marketplace 当前默认分支；安装后新建任务。本仓库分发三个插件：
 
 - **Repo Doctor**：仓库工程任务；
 - **Productivity Toolkit**：报告、研究、会议、演示和内容一致性检查；
@@ -162,7 +162,7 @@ node tools/build-skills.mjs --target kimi-en
 - 没有显式参数时，使用唯一已配置的 home；未配置时使用共享 `.agents/skills`；
 - 同时检测到多个 home 时，在写入前安全退出；绝不会只凭目录存在判断 Agent。
 
-安装器默认使用 Recommended，完成后核验安装集合。重复安装会替换选中的同名 Skill 目录，包括本地修改和旧资源；内容相同则跳过。公开 CLI 的对应命令包括：
+安装器默认使用 Recommended，完成后核验安装集合。重复安装仅自动更新已登记且未修改的技能。公开 CLI 的对应命令包括：
 
 ```bash
 npx repo-doctor-skills install --agent codex
@@ -227,6 +227,6 @@ npm run quality:check
 npx repo-doctor-skills install --skill safe-code-review
 ```
 
-`--skill` 与 `--preset` 互斥。安装器默认提供英文 Skill。`--language zh-CN` 离线安装同一份英文规则及中文触发摘要，无需 API Key。`bilingual` 选项已退役。重复安装会原位替换选中的同名 Skill 目录，包括本地修改和旧资源；相同内容跳过，其他 Skill 保留。`--force` 参数继续兼容。安装失败时会尝试恢复原目录，恢复不完整时会报告备份位置。
+`--skill` 与 `--preset` 互斥。安装器默认提供英文 Skill。`--language zh-CN` 离线安装同一份英文规则及中文触发摘要，无需 API Key。`bilingual` 选项已退役。安装器仅自动更新、清理或卸载有安装记录且内容摘要匹配的技能。未登记的同名目录会阻止整批安装，即使内容相同也不会自动认领。已登记的本地修改默认保留。确认要更新时，可对指定技能使用 `install --skill <slug> --force`，原目录会备份到安装目录旁，命令会显示备份位置。清理和卸载会跳过已修改、未登记及无法核验的目录。安装失败时会尝试恢复原目录，恢复不完整时会报告备份位置。
 
 Project Release Version（项目发布版本）与 Plugin / Pack Component Version（组件版本）独立管理，详见[版本策略](VERSIONING.zh-CN.md)。

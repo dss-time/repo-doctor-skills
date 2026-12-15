@@ -73,6 +73,7 @@ try {
   for (const required of [
     "package/bin/repo-doctor-skills.mjs",
     "package/src/install.mjs",
+    "package/src/project-conventions.mjs",
     "package/src/change-guard.mjs",
     "package/src/verification-receipt.mjs",
     "package/src/skill-lint.mjs",
@@ -126,6 +127,7 @@ try {
     assert.equal(result.status, 0, result.stderr || result.stdout);
     return JSON.parse(result.stdout);
   };
+  assert.equal(runState(["project", "conventions", "--root", projectTarget]).sample_count, 0);
   assert.equal(runState(["project", "init", "--root", projectTarget]).status, "PREVIEW");
   assert.equal(existsSync(path.join(projectTarget, ".repo-doctor")), false);
   assert.equal(runState(["project", "init", "--root", projectTarget, "--apply"]).applied, true);
@@ -164,6 +166,28 @@ try {
   assert.equal(installedState.targets[0].ledger_status, "valid");
   assert.equal(installedState.targets[0].records.length, expectedFullCount);
 
+  const claudeHome = path.join(tempRoot, "claude-config");
+  const claudeTarget = path.join(claudeHome, "skills");
+  const claude = runNpx(tarball, ["install", "--agent", "claude", "--preset", "full"], {
+    CLAUDE_CONFIG_DIR: claudeHome,
+  });
+  assert.equal(claude.status, 0, claude.stderr);
+  assert.equal(installedCount(claudeTarget), expectedFullCount);
+  const inventory = JSON.parse(readFileSync(path.join(extracted, "package-assets/project-runtime/inventory.json"), "utf8"));
+  for (const [slug, metadata] of inventory) {
+    const document = readFileSync(path.join(claudeTarget, slug, "SKILL.md"), "utf8");
+    const generic = readFileSync(path.join(fullTarget, slug, "SKILL.md"), "utf8");
+    assert.equal(document.split("\n---\n")[0].includes("\ndisable-model-invocation: true"),
+      !metadata.execution.allow_implicit_invocation, slug);
+    assert.equal(document.replace("\ndisable-model-invocation: true", ""), generic, slug);
+  }
+  const checkedClaude = runState(["installations", "check", "--target-dir", claudeTarget]);
+  assert.equal(checkedClaude.targets[0].records.length, expectedFullCount);
+  for (const record of checkedClaude.targets[0].records) {
+    assert.equal(record.content_state, "current", record.slug);
+    assert.equal(record.source_content_state, "same", record.slug);
+  }
+
   const collision = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
   assert.equal(collision.status, 0, collision.stderr);
   assert.match(collision.stdout, new RegExp(`unchanged: ${expectedRecommendedCount}`));
@@ -173,13 +197,15 @@ try {
   writeFileSync(modifiedSkill, "local edit\n");
   writeFileSync(staleResource, "obsolete resource\n");
   const replacement = runNpx(tarball, ["install", "--target-dir", recommendedTarget]);
-  assert.equal(replacement.status, 0, replacement.stderr || replacement.stdout);
+  assert.notEqual(replacement.status, 0);
+  assert.equal(readFileSync(modifiedSkill, "utf8"), "local edit\n");
+  assert.ok(existsSync(staleResource));
+  const forced = runNpx(tarball, ["install", "--target-dir", recommendedTarget, "--force"]);
+  assert.equal(forced.status, 0, forced.stderr || forced.stdout);
   assert.equal(readFileSync(modifiedSkill, "utf8"), originalSkill);
   assert.ok(!existsSync(staleResource));
   assert.equal(installedCount(recommendedTarget), expectedRecommendedCount);
-  assert.match(replacement.stdout, /Installed: 1 Skills; unchanged: 6/);
-  const forced = runNpx(tarball, ["install", "--target-dir", recommendedTarget, "--force"]);
-  assert.equal(forced.status, 0, forced.stderr || forced.stdout);
+  assert.match(forced.stdout, /Installed: 1 Skills; unchanged: 6/);
 
   const codexHome = path.join(tempRoot, "codex-home");
   const codex = runNpx(tarball, ["install", "--agent", "codex"], {

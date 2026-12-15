@@ -46,14 +46,14 @@ Use `--skill '*'` for all Skills, `--skill <slug>` for one Skill and `-g` for a 
 
 Add the stable source:
 
-Install the current public stable release v0.14.0 with the command below.
+Install the current public stable release v0.15.0 with the command below.
 
 ```bash
-codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.14.0
+codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.0
 codex plugin add repo-doctor@repo-doctor-marketplace
 ```
 
-For stable installs, use `--ref v0.14.0` to install the current stable release. Omit `--ref` to use the marketplace's current default branch. Start a new task after installation. This repository distributes three plugins:
+For stable installs, use `--ref v0.15.0` to install the current stable release. Omit `--ref` to use the marketplace's current default branch. Start a new task after installation. This repository distributes three plugins:
 
 - **Repo Doctor** for repository engineering;
 - **Productivity Toolkit** for reports, research, meetings, presentations, and content consistency;
@@ -162,7 +162,7 @@ Installer targeting is deliberately conservative:
 - without an explicit option, exactly one configured `CODEX_HOME` or `AGENTS_HOME` is required;
 - multiple detected homes cause a safe exit before any write; directory existence alone is never treated as Agent detection.
 
-The installer defaults to Recommended and verifies the installed set. Reinstalling replaces selected same-name Skill directories, including local edits and old resources. Identical content is skipped. Public CLI equivalents include:
+The installer defaults to Recommended and verifies the installed set. Reinstalling automatically updates only unmodified managed Skills. Public CLI equivalents include:
 
 ```bash
 npx repo-doctor-skills install --agent codex
@@ -227,6 +227,6 @@ npm run quality:check
 npx repo-doctor-skills install --skill safe-code-review
 ```
 
-`--skill` and `--preset` are mutually exclusive. The installer defaults to English. `--language zh-CN` installs the same English rules with Chinese activation metadata, offline and without an API key. The `bilingual` option is retired. Reinstalling replaces selected same-name Skill directories in place, including local edits and old resources. Identical content is skipped, and other Skills remain installed. `--force` is accepted for compatibility. Failed installations attempt to restore the previous directories and report the backup location if recovery is incomplete.
+`--skill` and `--preset` are mutually exclusive. The installer defaults to English. `--language zh-CN` installs the same English rules with Chinese activation metadata, offline and without an API key. The `bilingual` option is retired. The installer updates, prunes or removes only recorded Skills with matching content digests. An unmanaged name collision stops the batch, even for identical files. Local edits are preserved by default. To replace a modified managed Skill, use `install --skill <slug> --force`. The installer prints the backup location beside the installation directory. Prune and uninstall skip modified, unmanaged and unverifiable directories. Failed installations attempt to restore the previous directories and report the backup location if recovery is incomplete.
 
 Project Release Version and Plugin / Pack Component Version are independent; see [version policy](VERSIONING.md).

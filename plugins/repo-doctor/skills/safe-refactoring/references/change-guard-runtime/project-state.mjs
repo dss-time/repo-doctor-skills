@@ -7,12 +7,19 @@ import { workspaceRuntime } from './workspace-runtime.mjs';
 
 const CONFIG = '.repo-doctor/project.json';
 const DOCS = ['AGENTS.md', 'README.md', 'README.zh-CN.md', 'CONTRIBUTING.md', 'GLOSSARY.md', 'CLAUDE.md'];
-const SOURCES = [
+const ORIGINAL_SOURCES = [
   'package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml',
   'yarn.lock', 'bun.lock', 'bun.lockb', 'CMakeLists.txt', 'Makefile',
   'Cargo.toml', 'Cargo.lock', 'go.mod', 'go.sum', 'pyproject.toml', 'requirements.txt',
   ...DOCS,
 ];
+export const conventionFiles = Object.freeze([
+  '.editorconfig', '.gitattributes', 'tsconfig.json', 'jsconfig.json',
+  '.prettierrc', '.prettierrc.json', '.prettierrc.yaml', 'prettier.config.js', 'prettier.config.mjs',
+  '.eslintrc', '.eslintrc.json', '.eslintrc.js', 'eslint.config.js', 'eslint.config.mjs', 'eslint.config.ts',
+  'biome.json', 'biome.jsonc', 'ruff.toml', '.clang-format', 'rustfmt.toml', 'pnpm-workspace.yaml',
+]);
+const SOURCES = [...ORIGINAL_SOURCES, ...conventionFiles];
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HASH = /^[a-f0-9]{64}$/;
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -80,7 +87,9 @@ function validateConfig(root, config) {
     safePath(root, document);
   }
   validateBindings(root, config.sources);
-  assert(config.sources.length === SOURCES.length && SOURCES.every(source => config.sources.some(item => item.path === source)), 'Invalid project source coverage');
+  // Existing v1 projects remain readable until an explicit refresh.
+  const requiredSources = config.sources.length === ORIGINAL_SOURCES.length ? ORIGINAL_SOURCES : SOURCES;
+  assert(config.sources.length === requiredSources.length && requiredSources.every(source => config.sources.some(item => item.path === source)), 'Invalid project source coverage');
   return config;
 }
 
@@ -120,7 +129,9 @@ function discoverProject(root, runtime, identity) {
       'Invalid package script definitions');
   }
   let manager = 'npm';
-  if (exists(root, 'pnpm-lock.yaml')) manager = 'pnpm';
+  const declared = typeof packageInfo?.packageManager === 'string' && packageInfo.packageManager.match(/^(npm|pnpm|yarn|bun)@/);
+  if (declared) manager = declared[1];
+  else if (exists(root, 'pnpm-lock.yaml')) manager = 'pnpm';
   else if (exists(root, 'yarn.lock')) manager = 'yarn';
   else if (exists(root, 'bun.lock') || exists(root, 'bun.lockb')) manager = 'bun';
   const commands = Object.keys(packageInfo?.scripts ?? {})
@@ -207,7 +218,7 @@ export async function checkProject(root) {
   const runtime = await workspaceRuntime();
   const project = loadConfig(root);
   const changed_paths = drift(root, project.sources, runtime);
-  return { status: changed_paths.length ? 'STALE' : 'CURRENT', changed_paths, project, environment_safety: 'unverified' };
+  return { conventions_tracked: project.sources.length === SOURCES.length, status: changed_paths.length ? 'STALE' : 'CURRENT', changed_paths, project, environment_safety: 'unverified' };
 }
 
 const FORBIDDEN = new Set(['grants', 'conditions', 'capabilities', 'trustedEvidence', 'skillChecks', 'recoveryChecks', 'recoveredExecutionChecks', 'reconciled', 'failureRepairs', 'failureResolutions']);

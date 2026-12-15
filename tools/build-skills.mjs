@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderClaudeSkill } from "../src/claude-skill.mjs";
 import { copyDirectoryContents } from "./deterministic-files.mjs";
 import {
   discoverActivePackSkills,
@@ -72,10 +73,8 @@ function renderSkill(skillDir, target) {
   }
 
   if (target.startsWith("claude-code")) {
-    const disableImplicit = metadata.execution?.allow_implicit_invocation === false
-      ? "\ndisable-model-invocation: true"
-      : "";
-    return `---\nname: ${skillName}\ndescription: ${JSON.stringify(description)}${disableImplicit}\n---\n\n${instructions}\n\n${output}\n`;
+    const document = `---\nname: ${skillName}\ndescription: ${JSON.stringify(description)}\n---\n\n${instructions}\n\n${output}\n`;
+    return renderClaudeSkill(document, metadata.execution?.allow_implicit_invocation);
   }
 
   if (target.startsWith("codex")) {

@@ -2,7 +2,7 @@
 
 [简体中文](RELEASE_NOTES_0.14.0.zh-CN.md)
 
-This is a stable non-prerelease targeting Git tag `v0.14.0` and npm dist-tag `latest`. Full-corpus Live-model validation is **UNKNOWN** and independent coordination acceptance is **incomplete** under the explicitly authorized [one-time v0.14.0 maintainer waiver](releases/RELEASE_WAIVER_0.14.0.md). All deterministic unit tests, static typecheck (`tsc --noEmit`), schema validation, strict `skills lint`, build integrity, and cross-platform CI checks pass.
+This is a stable non-prerelease targeting Git tag `v0.14.0` and npm dist-tag `latest`. Full-corpus Live-model validation is **UNKNOWN** and independent coordination acceptance is **incomplete** under the explicitly authorized [one-time v0.14.0 maintainer waiver](RELEASE_WAIVER_0.14.0.md). All deterministic unit tests, static typecheck (`tsc --noEmit`), schema validation, strict `skills lint`, build integrity, and cross-platform CI checks pass.
 
 ## Highlights
 
@@ -16,4 +16,4 @@ This is a stable non-prerelease targeting Git tag `v0.14.0` and npm dist-tag `la
 
 - **CLI Default Output Format**: `repo-doctor-skills installations check`, `hooks`, `workflow`, `project`, and `task` now output human-readable summaries on stdout by default. Scripts or automation that parse JSON from stdout must pass `--json` (for `workflow verify`, place `--json` before `--`). The programmatic JS API (`src/index.mjs`), MCP Server (`repo-doctor-skills mcp`), and GitHub Action (`action.yml`) remain unchanged.
 
-See [README](../README.md) · [Change Guard Demo](guides/change-guard-demo.md) · [CHANGELOG](../CHANGELOG.md).
+See [README](../../README.md) · [Change Guard Demo](../guides/change-guard-demo.md) · [CHANGELOG](../../CHANGELOG.md).

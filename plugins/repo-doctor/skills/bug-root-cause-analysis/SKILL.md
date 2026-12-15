@@ -106,8 +106,14 @@ Record every executed diagnostic with its exact command, working directory, exit
 6. Form ranked falsifiable hypotheses. For each, state the prediction, supporting and contradicting evidence, confidence, and one safe discriminator.
 7. Apply command preflight, then use the narrowest available log, debugger observation, read-only probe, controlled comparison, or bisection. Change one explanatory variable at a time.
 8. Separate `trigger_condition`, `direct_cause`, and `systemic_root_cause`. Do not call the trigger or visible exception the root cause unless causal evidence supports that level.
-9. Recommend a regression test or repeatable regression check at the observable boundary, plus the smallest causal repair direction. Do not create the test or implement the fix.
+9. Recommend a regression test or repeatable regression check at the observable boundary, plus the smallest causal repair direction. Do not create the test or implement the fix during this diagnostic turn.
 10. Report `Observed`, `Reproduced`, `Inferred`, `Unverified`, and `Blocked` evidence honestly. State exactly what evidence would raise confidence.
+
+### Diagnostic anti-patterns & follow-up transition
+
+- **Crash-site tunnel vision**: blaming the line that threw instead of tracing where the upstream invariant or data contract was first violated.
+- **Unfalsified correlation**: promoting a log warning or recent commit to root cause without a discriminator that separates failing and working cases.
+- **Authorized follow-up transition**: keep the initial diagnosis strictly read-only. If the user explicitly authorizes fixing the confirmed cause in a follow-up turn within this session, lock the exact target scope, check preexisting edits (and `.repo-doctor/scars.json` if present), and execute the `debug-and-fix` / `safe-fix-implementation` guarded repair and regression check without forcing a new session.
 
 Read [execution boundaries](references/execution-boundaries.en.md). For code analysis, implementation or verification whose rules depend on the stack, consult [language and runtime selection](references/language-security-boundaries.en.md) and apply only relevant component profiles. Routing, handoff and ordinary documentation work do not require language profiles.
 

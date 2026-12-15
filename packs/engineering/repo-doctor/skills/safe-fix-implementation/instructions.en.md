@@ -22,11 +22,16 @@ A clear, exact, low-risk edit request that names the target and desired result i
 ## Workflow
 
 1. Restate the selected issue, priority, affected files, and validation target.
-2. Check impact, current file baselines and preexisting edits. Identify the intended change and authorization, business and error behavior to preserve. For existing-data updates, verify payload and omission/clear/replacement semantics.
+2. Check impact, current file baselines, preexisting edits, and any matching `.repo-doctor/scars.json` invariants for touched paths. Identify the intended change and authorization, business and error behavior to preserve. For existing-data updates, verify payload and omission/clear/replacement semantics.
 3. Identify the smallest test seam with applicable allowed/rejected cases. Preflight actual test/build targets and side effects; command names do not establish isolation.
 4. Recheck the target and edited region immediately before writing. Make the smallest fix on current contents, preserving permission/business checks and unrelated data. Pause conflicting writes instead of overwriting with stale snapshots.
-5. Preflight and run the minimum relevant validation when safe, authorized, and available. If blocked by permissions, missing tools or prerequisites, mark the fix unverified, state the reason and pending command; a suggestion is not a passed check.
+5. Preflight and run the minimum relevant validation when safe, authorized, and available (and re-run if any edit is made afterward). If blocked by permissions, missing tools or prerequisites, mark the fix unverified, state the reason and pending command; a suggestion is not a passed check.
 6. Summarize changed files, validation result, remaining risk, and next recommended step.
+
+## Anti-Patterns to Avoid
+
+- **Drive-by refactoring**: mixing style cleanups, variable renames, or extra abstractions into a bounded defect fix.
+- **Insensitive check**: running a broad or mocked check that would still pass if the target fix were reverted.
 
 Complete work already authorized within this Skill without asking again. In an authorized end-to-end workflow, hand other responsibilities to the appropriate Skill; this Skill's own permissions do not expand.
 

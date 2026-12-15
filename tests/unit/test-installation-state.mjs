@@ -303,7 +303,7 @@ test('receipt commit failure rolls back the whole install and preserves the prev
   };
   syncBuiltinESMExports();
   try {
-    await assert.rejects(install({ preset: 'full', target }), /previous Skills restored/);
+    await assert.rejects(install({ preset: 'full', target, force: true }), /previous Skills restored/);
   } finally {
     filesystem.default.renameSync = originalRename;
     syncBuiltinESMExports();
@@ -349,4 +349,31 @@ test('Unicode path aliases share the same receipt and lock when supported', t =>
   record(target, ['one']);
   assert.equal(record(alias, ['one'], 1).revision, 2);
   assert.equal(readInstallationState(target).revision, 2);
+});
+
+test('an identical unmanaged copy cannot be adopted or removed, even with force', async () => {
+  const { install, uninstall } = await import('../../src/install.mjs');
+  const source = fixture();
+  const { target } = fixture();
+  const slug = 'safe-code-review';
+  await install({ target: source.target, skill: slug });
+  renameSync(source.target, target);
+  const original = treeDigest(target);
+  await assert.rejects(install({ target, skill: slug, force: true }), /unmanaged/);
+  assert.equal(readInstallationState(target), null);
+  assert.deepEqual((await uninstall({ target, all: true })).skipped, [slug]);
+  assert.equal(treeDigest(target), original);
+});
+
+test('upgrading an unchanged recorded older Skill requires no force', async () => {
+  const { install } = await import('../../src/install.mjs');
+  const { target } = fixture();
+  const slug = 'debug-and-fix';
+  skill(target, slug, 'older release');
+  record(target, [slug]);
+  const update = await install({ target, skill: slug });
+  assert.equal(update.installed, 1);
+  assert.equal(update.backup, null);
+  assert.equal(readInstallationState(target).entries[slug].digest, treeDigest(path.join(target, slug)));
+  assert.equal((await install({ target, skill: slug })).unchanged, 1);
 });

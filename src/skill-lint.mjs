@@ -317,12 +317,17 @@ function formatTerminalReport({ summary, diagnostics }) {
   return lines.join('\n') + '\n';
 }
 
+import { runSkillAuditCli } from './skill-audit.mjs';
+
 export function lintSkills(paths = ['.'], cwd = process.cwd()) {
   return lint(paths, cwd);
 }
 
-export function runSkillLintCli(args, { cwd = process.cwd(), stdout = process.stdout, stderr = process.stderr } = {}) {
+export function runSkillLintCli(args, { cwd = process.cwd(), home = undefined, env = process.env, stdout = process.stdout, stderr = process.stderr } = {}) {
   const [action, ...options] = args;
+  if (action === 'audit') {
+    return runSkillAuditCli(options, { cwd, home, env, stdout, stderr });
+  }
   let json = false;
   let strict = false;
   let positionalOnly = false;

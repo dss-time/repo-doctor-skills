@@ -8,6 +8,7 @@ import {
   lstatSync,
   renameSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -18,8 +19,10 @@ import {
   readInstallationState,
   recordInstallation,
   removeInstallationEntries,
+  treeDigest,
 } from "./installation-state.mjs";
 import { withLock } from "./local-state-files.mjs";
+import { renderClaudeSkill } from "./claude-skill.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const legacySkillSet = new Set(legacySkillSlugs);
@@ -44,12 +47,13 @@ export function installerUsage(command = "repo-doctor-skills install") {
     `Usage: ${command} [--preset recommended|full | --skill SLUG] [--language en|zh-CN] [--agent codex|claude|shared] [--target-dir PATH] [--prune] [--force]`,
     "",
     "Defaults to the Recommended preset. Use --target-dir for an explicit isolated destination.",
+    "Use --agent claude to apply Claude Code invocation policies, including with a custom --target-dir.",
     "Default installation already includes English rules with Chinese trigger summaries and reply-in-user-language instructions.",
     "--language zh-CN installs identical files offline and only switches installer messages and installation metadata.",
     "The installer works completely offline and never calls an external translation service.",
     "--prune removes retired or renamed legacy Repo Doctor Skills in the target without touching unrelated third-party Skills.",
-    "Reinstalling replaces selected same-name Skills, including local edits. Identical content is skipped.",
-    "--force is accepted for compatibility. Replacement is already the default.",
+    "Only recorded, unmodified Skills can be updated or pruned by default. Unmanaged collisions stop installation.",
+    "--force backs up and replaces modified managed Skills only. It never overrides ownership or link checks.",
     "Without a reliable Agent signal, the target defaults to the shared ~/.agents/skills directory.",
   ].join("\n");
 }
@@ -59,7 +63,7 @@ export function uninstallerUsage(command = "repo-doctor-skills uninstall") {
     `Usage: ${command} (--skill SLUG | --all) [--agent codex|claude|shared] [--target-dir PATH]`,
     "",
     "Removes one Repo Doctor Skill (--skill) or all Repo Doctor Skills (--all) from the target directory.",
-    "Unrelated third-party Skills and symlinks are never removed.",
+    "Only recorded Skills with matching content are removed. Modified, unmanaged and linked directories are skipped.",
   ].join("\n");
 }
 
@@ -96,16 +100,6 @@ function validateUninstallArguments(args) {
   if (seen.has("--skill") === seen.has("--all")) {
     throw new InstallerUsageError("Choose either --skill SLUG or --all.");
   }
-}
-
-function sameTree(left, right) {
-  const a = lstatSync(left), b = lstatSync(right);
-  if (a.isSymbolicLink() || b.isSymbolicLink()) return false;
-  if (a.isFile() && b.isFile()) return readFileSync(left).equals(readFileSync(right)) && (a.mode & 0o111) === (b.mode & 0o111);
-  if (!a.isDirectory() || !b.isDirectory()) return false;
-  const names = readdirSync(left).sort();
-  return JSON.stringify(names) === JSON.stringify(readdirSync(right).sort())
-    && names.every((name) => sameTree(path.join(left, name), path.join(right, name)));
 }
 
 export function targetFromAgent(agent, env, home) {
@@ -147,20 +141,29 @@ function verifyInstalled(directory, slugs) {
   }
 }
 
-async function skillSources() {
+async function skillSources(claude = false) {
   const packagedRoot = path.join(root, "package-assets", "skills");
   const canonicalRoot = path.join(root, "packs");
   if (!existsSync(canonicalRoot)) {
     const directories = readdirSync(packagedRoot, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && existsSync(path.join(packagedRoot, entry.name, "SKILL.md")))
       .map((entry) => path.join(packagedRoot, entry.name));
-    return { directories, write: (source, destination) => cpSync(source, destination, { recursive: true }) };
+    const inventory = claude
+      ? new Map(JSON.parse(readFileSync(path.join(root, "package-assets/project-runtime/inventory.json"), "utf8")))
+      : null;
+    return {
+      directories,
+      write: (source, destination) => cpSync(source, destination, { recursive: true }),
+      metadata: source => inventory?.get(path.basename(source)),
+    };
   }
 
   const { discoverCanonicalSkillDirs, writeInstallableCodexSkill } = await import("../tools/build-skills.mjs");
+  const { readSkillMetadata } = await import("../tools/sync-pack-plugin.mjs");
   return {
     directories: discoverCanonicalSkillDirs(canonicalRoot),
     write: writeInstallableCodexSkill,
+    metadata: readSkillMetadata,
   };
 }
 
@@ -173,8 +176,33 @@ function isRealSkillDirectory(directory) {
   return marker.isFile() && !marker.isSymbolicLink();
 }
 
-export async function install({ preset = "recommended", skill = null, language = "en", target = undefined, prune = false } = {}) {
+// A name (even a byte-identical copy) is not evidence of ownership.
+function inspectDestination(target, slug, ledger) {
+  const directory = path.join(target, slug);
+  try { lstatSync(directory); } catch (error) {
+    if (error.code === "ENOENT") return { status: "missing" };
+    throw error;
+  }
+  const entry = ledger && Object.hasOwn(ledger.entries, slug) ? ledger.entries[slug] : null;
+  if (!entry) return { status: "unmanaged" };
+  try {
+    if (isRealSkillDirectory(directory)) {
+      const digest = treeDigest(directory);
+      return { status: digest === entry.digest ? "current" : "modified", digest };
+    }
+  } catch { /* Preserve unreadable, linked or special files. */ }
+  return { status: "unverified" };
+}
+
+function moveToBackup(change, expectedDigest) {
+  renameSync(change.destination, change.backup);
+  change.backedUp = true;
+  if (treeDigest(change.backup) !== expectedDigest) throw new Error("Skill changed during operation");
+}
+
+export async function install({ preset = "recommended", skill = null, language = "en", target = undefined, agent = undefined, prune = false, force = false } = {}) {
   if (!target) throw new Error("target is required");
+  if (agent !== undefined && !["codex", "claude", "shared"].includes(agent)) throw new InstallerUsageError("Unsupported agent.");
   if (!new Set(["recommended", "full"]).has(preset)) throw new Error(`unsupported preset ${JSON.stringify(preset)}`);
   if (language !== "en" && language !== "zh-CN") {
     throw new InstallerUsageError(`Unsupported language ${JSON.stringify(language)}. Choose en or zh-CN.`);
@@ -185,7 +213,9 @@ export async function install({ preset = "recommended", skill = null, language =
     throw new Error("refusing to install into a filesystem root or home directory");
   }
 
-  const sources = await skillSources();
+  const claude = agent === "claude" || (agent === undefined && path.basename(resolvedTarget) === "skills"
+    && path.basename(path.dirname(resolvedTarget)) === ".claude");
+  const sources = await skillSources(claude);
   const bySlug = new Map(sources.directories.map((directory) => [path.basename(directory), directory]));
   const slugs = skill ? [skill] : preset === "recommended" ? [...recommendedSkills] : [...bySlug.keys()].sort();
   const missing = slugs.filter((slug) => !bySlug.has(slug));
@@ -198,49 +228,64 @@ export async function install({ preset = "recommended", skill = null, language =
   let preserveStaging = false;
   try {
     for (const slug of slugs) {
-      sources.write(bySlug.get(slug), path.join(staging, slug));
+      const directory = path.join(staging, slug);
+      const source = bySlug.get(slug);
+      sources.write(source, directory);
+      if (claude) {
+        const marker = path.join(directory, "SKILL.md");
+        if (!isRealSkillDirectory(directory)) throw new Error(`Invalid staged Skill: ${slug}`);
+        const document = readFileSync(marker, "utf8");
+        const rendered = renderClaudeSkill(document, sources.metadata(source)?.execution?.allow_implicit_invocation);
+        if (rendered !== document) writeFileSync(marker, rendered);
+      }
     }
     verifyInstalled(staging, slugs);
     return withLock(statePaths.root, statePaths.lock, () => {
       const previousState = readInstallationState(resolvedTarget);
-      const unchanged = slugs.filter((slug) => {
-        const destination = path.join(resolvedTarget, slug);
-        return existsSync(destination) && sameTree(path.join(staging, slug), destination);
-      });
-      const pending = slugs.filter((slug) => !unchanged.includes(slug));
-      const conflicts = pending.filter((slug) => {
-        try { lstatSync(path.join(resolvedTarget, slug)); return true; } catch (error) { if (error.code === "ENOENT") return false; throw error; }
-      });
-      const prunable = [];
-      const staleLedgerSlugs = [];
-      if (prune) {
-        const managedEntries = previousState?.entries ?? {};
-        if (existsSync(resolvedTarget)) {
-          for (const entry of readdirSync(resolvedTarget, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-            const name = entry.name;
-            if (bySlug.has(name) || entry.isSymbolicLink() || !entry.isDirectory()) continue;
-            if (!legacySkillSet.has(name) && !Object.hasOwn(managedEntries, name)) continue;
-            if (!isRealSkillDirectory(path.join(resolvedTarget, name))) continue;
-            prunable.push(name);
-          }
+      const unchanged = [], pending = [], prunable = [], staleLedgerSlugs = [], skipped = [];
+      const originals = new Map(), incoming = new Map();
+      const modified = new Set();
+      for (const slug of slugs) {
+        const current = inspectDestination(resolvedTarget, slug, previousState);
+        if (current.status === "modified" && force === true) modified.add(slug);
+        else if (!["current", "missing"].includes(current.status)) {
+          const hint = current.status === "modified" ? "Use --force to back up and replace this managed Skill." : "Choose a different --target-dir or move the conflict manually.";
+          throw new Error(`${slug} is ${current.status}. No Skills changed. ${hint}`);
         }
-        for (const slug of Object.keys(managedEntries)) {
-          if (!bySlug.has(slug)) staleLedgerSlugs.push(slug);
+        const digest = treeDigest(path.join(staging, slug));
+        incoming.set(slug, digest);
+        if (current.digest) originals.set(slug, current.digest);
+        if (current.digest === digest) unchanged.push(slug);
+        else pending.push(slug);
+      }
+      if (prune) {
+        const candidates = new Set([...legacySkillSet, ...Object.keys(previousState?.entries ?? {})]);
+        for (const slug of candidates) {
+          if (bySlug.has(slug)) continue;
+          const current = inspectDestination(resolvedTarget, slug, previousState);
+          if (current.status === "missing") {
+            if (previousState?.entries[slug]) staleLedgerSlugs.push(slug);
+          } else if (current.status === "current") {
+            originals.set(slug, current.digest);
+            prunable.push(slug);
+          } else skipped.push(slug);
         }
       }
       mkdirSync(resolvedTarget, { recursive: true });
       const changes = [];
       const backupRoot = path.join(staging, ".backup");
       mkdirSync(backupRoot);
+      const backup = pending.some(slug => modified.has(slug))
+        ? mkdtempSync(path.join(parent, ".repo-doctor-backup-")) : null;
       const prunedBackupRoot = path.join(backupRoot, ".pruned");
       if (prunable.length) mkdirSync(prunedBackupRoot);
       try {
         for (const slug of pending) {
-          const change = { destination: path.join(resolvedTarget, slug), backup: path.join(backupRoot, slug), backedUp: false, installed: false };
+          const change = { destination: path.join(resolvedTarget, slug), backup: path.join(modified.has(slug) ? backup : backupRoot, slug), backedUp: false, installed: false };
           changes.push(change);
-          if (conflicts.includes(slug)) {
-            renameSync(change.destination, change.backup);
-            change.backedUp = true;
+          if (originals.has(slug)) moveToBackup(change, originals.get(slug));
+          else if (inspectDestination(resolvedTarget, slug, previousState).status !== "missing") {
+            throw new Error(`${slug} appeared during installation`);
           }
           renameSync(path.join(staging, slug), change.destination);
           change.installed = true;
@@ -248,12 +293,11 @@ export async function install({ preset = "recommended", skill = null, language =
         for (const slug of prunable) {
           const change = { destination: path.join(resolvedTarget, slug), backup: path.join(prunedBackupRoot, slug), backedUp: false, installed: false };
           changes.push(change);
-          renameSync(change.destination, change.backup);
-          change.backedUp = true;
+          moveToBackup(change, originals.get(slug));
         }
         verifyInstalled(resolvedTarget, slugs);
         recordInstallation(resolvedTarget, {
-          slugs, language,
+          slugs, language, expectedDigests: incoming,
           version: JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).version,
           expectedRevision: previousState?.revision ?? 0,
           pruneSlugs: [...new Set([...prunable, ...staleLedgerSlugs])],
@@ -262,7 +306,11 @@ export async function install({ preset = "recommended", skill = null, language =
         const rollbackErrors = [];
         for (const change of changes.reverse()) {
           try {
-            if (change.installed) rmSync(change.destination, { recursive: true, force: true });
+            if (change.installed) {
+              const slug = path.basename(change.destination);
+              if (treeDigest(change.destination) !== incoming.get(slug)) throw new Error("Concurrent edit preserved");
+              renameSync(change.destination, path.join(staging, slug));
+            }
             if (change.backedUp) renameSync(change.backup, change.destination);
           } catch (rollbackError) {
             rollbackErrors.push(`${change.destination}: ${rollbackError.message}`);
@@ -270,11 +318,11 @@ export async function install({ preset = "recommended", skill = null, language =
         }
         if (rollbackErrors.length) {
           preserveStaging = true;
-          throw new Error(`${error.message}; rollback incomplete: ${rollbackErrors.join("; ")}. Recovery files preserved at ${backupRoot}`, { cause: error });
+          throw new Error(`${error.message}; rollback incomplete: ${rollbackErrors.join("; ")}. Recovery files preserved at ${backupRoot}${backup ? " and " + backup : ""}`, { cause: error });
         }
         throw new Error(`${error.message}; installation rolled back; previous Skills restored`, { cause: error });
       }
-      return { preset: skill ? "individual" : preset, target: resolvedTarget, skills: slugs, installed: pending.length, unchanged: unchanged.length, pruned: prunable, language };
+      return { preset: skill ? "individual" : preset, target: resolvedTarget, skills: slugs, installed: pending.length, unchanged: unchanged.length, pruned: prunable, skipped, backup, language };
     });
   } finally {
     if (!preserveStaging) rmSync(staging, { recursive: true, force: true });
@@ -328,16 +376,15 @@ export async function uninstall({ skill = null, all = false, target = undefined 
       try {
         for (const slug of candidates) {
           const destination = path.join(resolvedTarget, slug);
-          let stat;
-          try { stat = lstatSync(destination); } catch (error) { if (error.code === "ENOENT") continue; throw error; }
-          if (stat.isSymbolicLink() || !stat.isDirectory() || !isRealSkillDirectory(destination)) {
+          const current = inspectDestination(resolvedTarget, slug, previousState);
+          if (current.status === "missing") continue;
+          if (current.status !== "current") {
             skipped.push(slug);
             continue;
           }
           const change = { destination, backup: path.join(backupRoot, slug), backedUp: false };
           changes.push(change);
-          renameSync(change.destination, change.backup);
-          change.backedUp = true;
+          moveToBackup(change, current.digest);
           removed.push(slug);
         }
         if (previousState) {
@@ -375,17 +422,22 @@ export async function runInstallerCli(args = process.argv.slice(2), { env = proc
     validateArguments(args);
     const preset = option(args, "--preset") ?? "recommended";
     const target = resolveTarget(args, env, home);
+    const claudeTarget = targetFromAgent("claude", env, home);
     const result = await install({
       preset,
+      agent: option(args, "--agent") ?? (target === claudeTarget ? "claude" : undefined),
       skill: option(args, "--skill"),
       language: option(args, "--language") ?? "en",
       target,
       prune: args.includes("--prune"),
+      force: args.includes("--force"),
     });
     const label = { recommended: "Recommended", full: "Full", individual: "Individual" }[result.preset];
     stdout.write([
       "Repo Doctor Skills installed.",
       `Installed: ${result.installed} Skills; unchanged: ${result.unchanged}`,
+      ...(result.backup ? [`Backup: ${result.backup}`] : []),
+      ...(result.skipped.length ? [`Skipped pruning unmanaged, modified or unverified Skills: ${result.skipped.join(", ")}`] : []),
       ...(result.pruned.length ? [`Pruned: ${result.pruned.length} legacy Skills (${result.pruned.join(", ")})`] : []),
       `Preset: ${label}`,
       `Target: ${result.target}`,

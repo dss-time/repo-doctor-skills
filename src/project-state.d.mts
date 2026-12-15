@@ -1,3 +1,4 @@
+export declare const conventionFiles: readonly string[];
 export declare function projectGuardPolicy(root: string): any;
 export declare function validateGuardPaths(paths: string[]): string[];
 export declare function initProject(root: string, options?: { apply?: boolean }): Promise<any>;

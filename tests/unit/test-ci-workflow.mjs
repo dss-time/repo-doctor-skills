@@ -72,4 +72,12 @@ const actionSmoke = spawnSync(process.execPath, ["tools/github-action.mjs"], {
 assert.equal(actionSmoke.status, 0, actionSmoke.stderr || actionSmoke.stdout);
 assert.equal(JSON.parse(actionSmoke.stdout).summary.warnings, 0);
 
+const actionAuditSmoke = spawnSync(process.execPath, ["tools/github-action.mjs"], {
+  cwd: process.cwd(),
+  encoding: "utf8",
+  env: { ...process.env, INPUT_MODE: "skills-audit", INPUT_PATHS: "skills", INPUT_STRICT: "true", INPUT_JSON: "true" },
+});
+assert.equal(actionAuditSmoke.status, 0, actionAuditSmoke.stderr || actionAuditSmoke.stdout);
+assert.equal(JSON.parse(actionAuditSmoke.stdout).summary.errors, 0);
+
 console.log("CI contract test passed for complete ordered, read-only quality gates and GitHub Action.");

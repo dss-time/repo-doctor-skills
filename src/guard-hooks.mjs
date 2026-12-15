@@ -6,6 +6,7 @@ import { assertPrivateGuardState, inspectGuardBaseline, inspectGuardScope, runCh
 import { ensureDirectory, ensurePrivateIgnore, maxStateBytes, readJson, safePath, withLock, writeJson } from './local-state-files.mjs';
 import { protectedPath, readWorkflowVerification, withinScope } from './guarded-workflow.mjs';
 import { parseOptions, required } from './state-cli-options.mjs';
+import { formatScarContextAlert, matchRepoScars } from './repo-scars.mjs';
 import { buildVerificationReceipt, renderVerificationReceipt } from './verification-receipt.mjs';
 
 const hostFiles = { codex: '.codex/hooks.json', claude: '.claude/settings.local.json', cursor: '.cursor/hooks.json' };
@@ -111,7 +112,7 @@ const forbiddenGitFlags = new Set(['-c', '-C', '--git-dir', '--work-tree', '--ex
 const readOnlyFsCommands = new Set(['ls', 'cat', 'head', 'tail', 'wc', 'stat', 'file', 'tree', 'pwd']);
 const readOnlySearchCommands = new Set(['rg', 'grep']);
 const readOnlyCliPairs = new Set([
-  'change:check', 'change:status', 'skills:lint', 'project:check', 'task:list', 'installations:check',
+  'change:check', 'change:status', 'skills:lint', 'skills:audit', 'project:check', 'task:list', 'installations:check', 'scars:list', 'scars:match',
 ]);
 
 export function isSafeReadOnlyShellCommand(command, root, toolCwd = root) {
@@ -550,7 +551,25 @@ export async function handleGuardHook(host, stage, root, id, scope, event) {
     }
     const report = runChangeGuard(root, 'check', { id });
     const unsafe = blockedFinding(report);
-    if (stage === 'post') return unsafe ? deny(`Change Guard ${report.status}. Stop and inspect the scope before continuing.`) : {};
+    if (stage === 'post') {
+      if (unsafe) return deny(`Change Guard ${report.status}. Stop and inspect the scope before continuing.`);
+      try {
+        const tool = event.tool_name;
+        if (structuredTools.has(tool)) {
+          const toolCwd = realpathSync.native(path.resolve(cwd, event.tool_input?.workdir ?? event.tool_input?.working_directory ?? '.'));
+          const editedPaths = structuredPaths(tool, event.tool_input).map(file => hookPath(root, toolCwd, file));
+          if (editedPaths.length) {
+            const scarReport = matchRepoScars(root, editedPaths);
+            if (scarReport.matches.length) {
+              return displayEvent(host, stage, 'report', formatScarContextAlert(scarReport.matches));
+            }
+          }
+        }
+      } catch {
+        /* Advisory scar lookup never blocks an allowed post-tool check. */
+      }
+      return {};
+    }
     if (stage === 'stop') {
       const receipt = renderVerificationReceipt(await buildVerificationReceipt(root, id), 'markdown');
       const heading = '\n## Local verification command\n\n';

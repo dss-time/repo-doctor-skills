@@ -2,7 +2,7 @@
 
 > 此文件由 `tools/generate-skill-catalog.mjs` 基于 `packs/`、activation contracts 和插件 UI 元数据确定性生成。请勿手工编辑；运行 `node tools/generate-skill-catalog.mjs` 更新。
 
-本目录对应项目版本 `0.14.0` 的当前工作树，收录 3 个 active Pack 中的 39 个 active Skill。当前其中 39 个配置了插件兼容产物和独立 ChatGPT ZIP，0 个仅进入常规跨平台构建产物。相邻 Skill 来自 329 条 activation contract 以及 canonical description 中明确提到的 Skill。
+本目录对应项目版本 `0.15.0` 的当前工作树，收录 3 个 active Pack 中的 39 个 active Skill。当前其中 39 个配置了插件兼容产物和独立 ChatGPT ZIP，0 个仅进入常规跨平台构建产物。相邻 Skill 来自 329 条 activation contract 以及 canonical description 中明确提到的 Skill。
 
 这里的 **beta** 表示已经可以公开使用并通过当前仓库的 contract、构建和文档验证，但仍需要真实环境反馈。`stable` 也只表示成熟度更高，不代表绝对无 Bug。各版本的 Live-model 评测状态与归档报告见[测试与评测](TESTING_AND_EVALUATION.zh-CN.md)和[发布归档](releases/)。
 
@@ -22,7 +22,7 @@
 - **Pack ID：** `engineering.repo-doctor`
 - **Canonical：** `packs/engineering/repo-doctor/pack.yaml`
 - **Active Skill：** 32
-- **Pack 版本 / 状态：** `0.14.0` / `beta`
+- **Pack 版本 / 状态：** `0.15.0` / `beta`
 - **Canonical Pack 说明：** 用于理解、审查、诊断和安全修改软件仓库的公开安全技能包。
 - **实际 active 清单：** `repo-doctor-router`、`repo-onboarding`、`requirements-clarification`、`safe-change-plan`、`decision-prototype`、`bug-root-cause-analysis`、`project-health-check`、`safe-code-review`、`change-impact-analysis`、`test-gap-analysis`、`safe-test-implementation`、`ci-failure-diagnosis`、`documentation-sync`、`release-readiness-check`、`dependency-upgrade-analysis`、`api-contract-review`、`database-migration-review`、`dead-code-verification`、`security-focused-review`、`performance-regression-analysis`、`architecture-deepening-analysis`、`architecture-decision-record`、`configuration-audit`、`session-handoff`、`safe-fix-implementation`、`feature-implementation`、`multi-agent-workflow`、`scan-and-fix`、`debug-and-fix`、`review-and-harden`、`pr-preparation`、`safe-refactoring`
 
@@ -38,7 +38,7 @@
 - **不应使用的例子：** 请直接把这个已确认的小型生产 Bug 修好并运行测试。 → 应转给 `safe-fix-implementation`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=none, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Repo Doctor Router；ChatGPT ZIP：`dist/chatgpt-skills/rd-repo-doctor-router.zip` / RD · Repo Doctor Router（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Repo Doctor Router；ChatGPT ZIP：`dist/chatgpt-skills/rd-repo-doctor-router.zip` / RD · Repo Doctor Router（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `requirements-clarification`、`decision-prototype`、`bug-root-cause-analysis`、`project-health-check`、`safe-code-review`、`test-gap-analysis`、`safe-test-implementation`、`ci-failure-diagnosis`、`architecture-deepening-analysis`、`session-handoff`、`safe-fix-implementation`
 
 ### `repo-onboarding` — Repo Onboarding
@@ -53,7 +53,7 @@
 - **不应使用的例子：** 一句话解释一下这个项目是干嘛的。 → 应转给 当前没有匹配的仓库 Skill；停止并说明边界
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Repo Onboarding；ChatGPT ZIP：`dist/chatgpt-skills/rd-repo-onboarding.zip` / RD · Repo Onboarding（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Repo Onboarding；ChatGPT ZIP：`dist/chatgpt-skills/rd-repo-onboarding.zip` / RD · Repo Onboarding（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `requirements-clarification`、`project-health-check`、`safe-code-review`、`safe-fix-implementation`
 
 ### `requirements-clarification` — Requirements Clarification and Specification
@@ -68,7 +68,7 @@
 - **不应使用的例子：** 规格已经完整。请审查重命名这个公共 REST API 的契约兼容性，跨服务端、客户端、Schema、文档和测试分类破坏性、非破坏性及行为变化。 → 应转给 `api-contract-review`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Requirements Clarification and Specification；ChatGPT ZIP：`dist/chatgpt-skills/rd-requirements-clarification.zip` / RD · Requirements Clarification and Specification（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Requirements Clarification and Specification；ChatGPT ZIP：`dist/chatgpt-skills/rd-requirements-clarification.zip` / RD · Requirements Clarification and Specification（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-change-plan`、`change-impact-analysis`、`api-contract-review`、`safe-fix-implementation`、`feature-implementation`
 
 ### `safe-change-plan` — Safe Change Plan
@@ -83,7 +83,7 @@
 - **不应使用的例子：** 需求仍有会改变兼容性的开放决策，请先逐项澄清。 → 应转给 `requirements-clarification`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Safe Change Plan；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-change-plan.zip` / RD · Safe Change Plan（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Safe Change Plan；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-change-plan.zip` / RD · Safe Change Plan（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `requirements-clarification`、`bug-root-cause-analysis`、`change-impact-analysis`、`safe-fix-implementation`
 
 ### `decision-prototype` — Decision Prototype
@@ -98,13 +98,13 @@
 - **不应使用的例子：** 这个功能连目标用户和业务规则都没想清楚，请先通过访谈关闭关键选择，不要写原型。 → 应转给 `requirements-clarification`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Decision Prototype；ChatGPT ZIP：`dist/chatgpt-skills/rd-decision-prototype.zip` / RD · Decision Prototype（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Decision Prototype；ChatGPT ZIP：`dist/chatgpt-skills/rd-decision-prototype.zip` / RD · Decision Prototype（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `requirements-clarification`、`safe-code-review`、`safe-fix-implementation`
 
 ### `bug-root-cause-analysis` — Bug Root Cause Analysis
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/bug-root-cause-analysis/skill.yaml`
-- **版本 / 状态 / 风险：** `0.3.3` / `beta` / `tool_execution`
+- **版本 / 状态 / 风险：** `0.3.4` / `beta` / `tool_execution`
 - **调用标识：** `bug-root-cause-analysis`
 - **执行配置：** 分类=`standard`；默认=`fast`；允许隐式调用=是
 - **中文作用：** 复现具体故障并定位有证据支持的根因
@@ -113,7 +113,7 @@
 - **不应使用的例子：** 请审查当前 PR 是否存在正确性和安全问题。 → 应转给 `safe-code-review`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Bug Root Cause Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-bug-root-cause-analysis.zip` / RD · Bug Root Cause Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Bug Root Cause Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-bug-root-cause-analysis.zip` / RD · Bug Root Cause Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`safe-code-review`、`safe-test-implementation`、`ci-failure-diagnosis`、`dependency-upgrade-analysis`、`database-migration-review`、`safe-fix-implementation`、`debug-and-fix`
 
 ### `project-health-check` — Project Health Check
@@ -128,13 +128,13 @@
 - **不应使用的例子：** 我刚接手这个项目，只想理解目录、入口和怎么运行，不要检查项目问题。 → 应转给 `repo-onboarding`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Project Health Check；ChatGPT ZIP：`dist/chatgpt-skills/rd-project-health-check.zip` / RD · Project Health Check（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Project Health Check；ChatGPT ZIP：`dist/chatgpt-skills/rd-project-health-check.zip` / RD · Project Health Check（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `repo-onboarding`、`safe-code-review`、`test-gap-analysis`、`release-readiness-check`、`security-focused-review`、`safe-fix-implementation`
 
 ### `safe-code-review` — Safe Code Review
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/safe-code-review/skill.yaml`
-- **版本 / 状态 / 风险：** `0.3.4` / `beta` / `read_only`
+- **版本 / 状态 / 风险：** `0.3.5` / `beta` / `read_only`
 - **调用标识：** `safe-code-review`
 - **执行配置：** 分类=`standard`；默认=`fast`；允许隐式调用=是
 - **中文作用：** 审查代码改动并按优先级报告可操作问题
@@ -143,13 +143,13 @@
 - **不应使用的例子：** 对整个仓库做架构、依赖、测试、安全和维护性健康体检，不限于当前 diff。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Safe Code Review；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-code-review.zip` / RD · Safe Code Review（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Safe Code Review；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-code-review.zip` / RD · Safe Code Review（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`api-contract-review`、`security-focused-review`、`safe-fix-implementation`、`review-and-harden`、`pr-preparation`
 
 ### `change-impact-analysis` — Change Impact Analysis
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/change-impact-analysis/skill.yaml`
-- **版本 / 状态 / 风险：** `0.1.4` / `beta` / `read_only`
+- **版本 / 状态 / 风险：** `0.1.5` / `beta` / `read_only`
 - **调用标识：** `change-impact-analysis`
 - **执行配置：** 分类=`standard`；默认=`fast`；允许隐式调用=是
 - **中文作用：** 分析变更影响、依赖关系、兼容性与验证范围
@@ -158,7 +158,7 @@
 - **不应使用的例子：** 影响分析已经确认，请把变更拆成原子、可验证、可回滚的实施步骤，但不要执行。 → 应转给 `safe-change-plan`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Change Impact Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-change-impact-analysis.zip` / RD · Change Impact Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Change Impact Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-change-impact-analysis.zip` / RD · Change Impact Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `requirements-clarification`、`safe-change-plan`、`dependency-upgrade-analysis`、`dead-code-verification`、`safe-fix-implementation`
 
 ### `test-gap-analysis` — Test Gap Analysis
@@ -173,7 +173,7 @@
 - **不应使用的例子：** 对整个仓库做健康检查，包括架构、安全、依赖和测试风险。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Test Gap Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-test-gap-analysis.zip` / RD · Test Gap Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Test Gap Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-test-gap-analysis.zip` / RD · Test Gap Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`safe-code-review`、`safe-test-implementation`、`safe-fix-implementation`
 
 ### `safe-test-implementation` — Safe Test Implementation
@@ -188,7 +188,7 @@
 - **不应使用的例子：** 分析这个 diff 还缺哪些单元、集成和端到端测试，不要写测试。 → 应转给 `test-gap-analysis`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Safe Test Implementation；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-test-implementation.zip` / RD · Safe Test Implementation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Safe Test Implementation；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-test-implementation.zip` / RD · Safe Test Implementation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `bug-root-cause-analysis`、`test-gap-analysis`、`safe-fix-implementation`
 
 ### `ci-failure-diagnosis` — CI Failure Diagnosis
@@ -203,7 +203,7 @@
 - **不应使用的例子：** API 在本地运行时稳定返回 500，没有 CI 上下文，请定位根因。 → 应转给 `bug-root-cause-analysis`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / CI Failure Diagnosis；ChatGPT ZIP：`dist/chatgpt-skills/rd-ci-failure-diagnosis.zip` / RD · CI Failure Diagnosis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / CI Failure Diagnosis；ChatGPT ZIP：`dist/chatgpt-skills/rd-ci-failure-diagnosis.zip` / RD · CI Failure Diagnosis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `bug-root-cause-analysis`、`project-health-check`、`safe-fix-implementation`、`debug-and-fix`
 
 ### `documentation-sync` — Documentation Sync
@@ -218,7 +218,7 @@
 - **不应使用的例子：** 根因已确认：CLI 的成功分支把 exitCode 错设为 1。请实施这个最小生产修复、运行现有回归测试，再同步相应文档。 → 应转给 `safe-fix-implementation`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Documentation Sync；ChatGPT ZIP：`dist/chatgpt-skills/rd-documentation-sync.zip` / RD · Documentation Sync（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Documentation Sync；ChatGPT ZIP：`dist/chatgpt-skills/rd-documentation-sync.zip` / RD · Documentation Sync（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `requirements-clarification`、`safe-code-review`、`safe-fix-implementation`
 
 ### `release-readiness-check` — Release Readiness Check
@@ -233,7 +233,7 @@
 - **不应使用的例子：** 对整个仓库做广泛健康检查，包括架构、安全、依赖和长期维护风险。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Release Readiness Check；ChatGPT ZIP：`dist/chatgpt-skills/rd-release-readiness-check.zip` / RD · Release Readiness Check（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Release Readiness Check；ChatGPT ZIP：`dist/chatgpt-skills/rd-release-readiness-check.zip` / RD · Release Readiness Check（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`safe-fix-implementation`
 
 ### `dependency-upgrade-analysis` — Dependency Upgrade Analysis
@@ -248,7 +248,7 @@
 - **不应使用的例子：** 我要重命名内部模块，请分析调用方和普通代码影响。 → 应转给 `change-impact-analysis`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=optional
-- **分发：** 插件：`repo-doctor` v0.14.0 / Dependency Upgrade Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-dependency-upgrade-analysis.zip` / RD · Dependency Upgrade Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Dependency Upgrade Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-dependency-upgrade-analysis.zip` / RD · Dependency Upgrade Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`change-impact-analysis`、`safe-fix-implementation`
 
 ### `api-contract-review` — API Contract Review
@@ -263,7 +263,7 @@
 - **不应使用的例子：** 请对整个 PR 做普通正确性和可维护性代码审查。 → 应转给 `safe-code-review`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / API Contract Review；ChatGPT ZIP：`dist/chatgpt-skills/rd-api-contract-review.zip` / RD · API Contract Review（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / API Contract Review；ChatGPT ZIP：`dist/chatgpt-skills/rd-api-contract-review.zip` / RD · API Contract Review（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-code-review`、`change-impact-analysis`、`safe-fix-implementation`
 
 ### `database-migration-review` — Database Migration Review
@@ -278,7 +278,7 @@
 - **不应使用的例子：** 需求和影响已经确认，请生成通用原子实施计划。 → 应转给 `safe-change-plan`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Database Migration Review；ChatGPT ZIP：`dist/chatgpt-skills/rd-database-migration-review.zip` / RD · Database Migration Review（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Database Migration Review；ChatGPT ZIP：`dist/chatgpt-skills/rd-database-migration-review.zip` / RD · Database Migration Review（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-change-plan`、`project-health-check`、`change-impact-analysis`、`safe-fix-implementation`
 
 ### `dead-code-verification` — Dead Code Verification
@@ -293,7 +293,7 @@
 - **不应使用的例子：** 我已经决定删除这个公共函数，请分析删除会影响哪些调用方。 → 应转给 `change-impact-analysis`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Dead Code Verification；ChatGPT ZIP：`dist/chatgpt-skills/rd-dead-code-verification.zip` / RD · Dead Code Verification（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Dead Code Verification；ChatGPT ZIP：`dist/chatgpt-skills/rd-dead-code-verification.zip` / RD · Dead Code Verification（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-code-review`、`change-impact-analysis`、`safe-fix-implementation`
 
 ### `security-focused-review` — Security Focused Review
@@ -308,7 +308,7 @@
 - **不应使用的例子：** 请对整个仓库做架构、依赖、测试、安全和维护性健康体检。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=optional
-- **分发：** 插件：`repo-doctor` v0.14.0 / Security Focused Review；ChatGPT ZIP：`dist/chatgpt-skills/rd-security-focused-review.zip` / RD · Security Focused Review（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Security Focused Review；ChatGPT ZIP：`dist/chatgpt-skills/rd-security-focused-review.zip` / RD · Security Focused Review（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`safe-code-review`、`safe-fix-implementation`
 
 ### `performance-regression-analysis` — Performance Regression Analysis
@@ -323,7 +323,7 @@
 - **不应使用的例子：** 请普通审查这个 PR 的正确性、类型和可维护性问题。 → 应转给 `safe-code-review`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Performance Regression Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-performance-regression-analysis.zip` / RD · Performance Regression Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Performance Regression Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-performance-regression-analysis.zip` / RD · Performance Regression Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`safe-code-review`、`safe-fix-implementation`
 
 ### `architecture-deepening-analysis` — Architecture Deepening Analysis
@@ -338,7 +338,7 @@
 - **不应使用的例子：** 全面检查整个仓库的架构、测试、安全和发布风险，不聚焦某个具体架构摩擦。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Architecture Deepening Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-architecture-deepening-analysis.zip` / RD · Architecture Deepening Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Architecture Deepening Analysis；ChatGPT ZIP：`dist/chatgpt-skills/rd-architecture-deepening-analysis.zip` / RD · Architecture Deepening Analysis（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-change-plan`、`project-health-check`、`safe-code-review`、`change-impact-analysis`、`safe-fix-implementation`
 
 ### `architecture-decision-record` — Architecture Decision Record
@@ -353,7 +353,7 @@
 - **不应使用的例子：** 决策已经确定，请拆成逐步验证和回滚的代码实施计划。 → 应转给 `safe-change-plan`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=none, web=optional
-- **分发：** 插件：`repo-doctor` v0.14.0 / Architecture Decision Record；ChatGPT ZIP：`dist/chatgpt-skills/rd-architecture-decision-record.zip` / RD · Architecture Decision Record（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Architecture Decision Record；ChatGPT ZIP：`dist/chatgpt-skills/rd-architecture-decision-record.zip` / RD · Architecture Decision Record（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `requirements-clarification`、`safe-change-plan`、`documentation-sync`、`safe-fix-implementation`
 
 ### `configuration-audit` — Configuration Audit
@@ -368,7 +368,7 @@
 - **不应使用的例子：** 请对整个项目做广泛健康检查，包括架构、测试、依赖和配置。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Configuration Audit；ChatGPT ZIP：`dist/chatgpt-skills/rd-configuration-audit.zip` / RD · Configuration Audit（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Configuration Audit；ChatGPT ZIP：`dist/chatgpt-skills/rd-configuration-audit.zip` / RD · Configuration Audit（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`change-impact-analysis`、`safe-fix-implementation`
 
 ### `session-handoff` — Session Handoff
@@ -383,13 +383,13 @@
 - **不应使用的例子：** 请审查当前 diff 是否符合规格并检查实现质量。 → 应转给 `safe-code-review`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=否；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=none, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Session Handoff；ChatGPT ZIP：`dist/chatgpt-skills/rd-session-handoff.zip` / RD · Session Handoff（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Session Handoff；ChatGPT ZIP：`dist/chatgpt-skills/rd-session-handoff.zip` / RD · Session Handoff（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-code-review`、`documentation-sync`
 
 ### `safe-fix-implementation` — Safe Fix Implementation
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/safe-fix-implementation/skill.yaml`
-- **版本 / 状态 / 风险：** `0.2.4` / `beta` / `safe_edit`
+- **版本 / 状态 / 风险：** `0.2.5` / `beta` / `safe_edit`
 - **调用标识：** `safe-fix-implementation`
 - **执行配置：** 分类=`standard`；默认=`fast`；允许隐式调用=是
 - **中文作用：** 只实施一个小而安全、可验证的代码修复
@@ -398,7 +398,7 @@
 - **不应使用的例子：** 只复现并分析这个空指针错误的根因，建立证据链，不要修改任何文件。 → 应转给 `bug-root-cause-analysis`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Safe Fix Implementation；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-fix-implementation.zip` / RD · Safe Fix Implementation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Safe Fix Implementation；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-fix-implementation.zip` / RD · Safe Fix Implementation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-change-plan`、`bug-root-cause-analysis`、`safe-code-review`、`safe-test-implementation`、`documentation-sync`、`feature-implementation`、`debug-and-fix`
 
 ### `feature-implementation` — Feature Implementation
@@ -413,7 +413,7 @@
 - **不应使用的例子：** 只修复单文件里已诊断的空值判断，不增加功能。 → 应转给 `safe-fix-implementation`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Feature Implementation；ChatGPT ZIP：`dist/chatgpt-skills/rd-feature-implementation.zip` / RD · Feature Implementation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Feature Implementation；ChatGPT ZIP：`dist/chatgpt-skills/rd-feature-implementation.zip` / RD · Feature Implementation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-test-implementation`、`safe-fix-implementation`
 
 ### `multi-agent-workflow` — Multi-Agent Workflow
@@ -428,13 +428,13 @@
 - **不应使用的例子：** 请使用 safe-fix-implementation 修复已确认的一行空值错误。 → 应转给 `safe-fix-implementation`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Multi-Agent Workflow；ChatGPT ZIP：`dist/chatgpt-skills/rd-multi-agent-workflow.zip` / RD · Multi-Agent Workflow（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Multi-Agent Workflow；ChatGPT ZIP：`dist/chatgpt-skills/rd-multi-agent-workflow.zip` / RD · Multi-Agent Workflow（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-code-review`、`test-gap-analysis`、`safe-fix-implementation`
 
 ### `scan-and-fix` — Scan and Fix
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/scan-and-fix/skill.yaml`
-- **版本 / 状态 / 风险：** `0.1.0` / `beta` / `safe_edit`
+- **版本 / 状态 / 风险：** `0.1.1` / `beta` / `safe_edit`
 - **调用标识：** `scan-and-fix`
 - **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 扫描仓库问题并验证一个范围受限的隔离修复
@@ -443,13 +443,13 @@
 - **不应使用的例子：** 只读检查该仓库的整体健康度，给发现排序，不需要实施。 → 应转给 `project-health-check`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=required, shell=required, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Scan and Fix；ChatGPT ZIP：`dist/chatgpt-skills/rd-scan-and-fix.zip` / RD · Scan and Fix（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Scan and Fix；ChatGPT ZIP：`dist/chatgpt-skills/rd-scan-and-fix.zip` / RD · Scan and Fix（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `project-health-check`、`safe-code-review`
 
 ### `debug-and-fix` — Debug and Fix
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/debug-and-fix/skill.yaml`
-- **版本 / 状态 / 风险：** `0.1.0` / `beta` / `safe_edit`
+- **版本 / 状态 / 风险：** `0.1.1` / `beta` / `safe_edit`
 - **调用标识：** `debug-and-fix`
 - **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 诊断具体故障并完成范围受限的隔离修复
@@ -458,13 +458,13 @@
 - **不应使用的例子：** 这句“报错”翻成英文怎么说？ → 应转给 当前没有匹配的仓库 Skill；停止并说明边界
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=required, shell=required, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Debug and Fix；ChatGPT ZIP：`dist/chatgpt-skills/rd-debug-and-fix.zip` / RD · Debug and Fix（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Debug and Fix；ChatGPT ZIP：`dist/chatgpt-skills/rd-debug-and-fix.zip` / RD · Debug and Fix（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `bug-root-cause-analysis`、`safe-fix-implementation`
 
 ### `review-and-harden` — Review and Harden
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/review-and-harden/skill.yaml`
-- **版本 / 状态 / 风险：** `0.1.0` / `beta` / `safe_edit`
+- **版本 / 状态 / 风险：** `0.1.1` / `beta` / `safe_edit`
 - **调用标识：** `review-and-harden`
 - **执行配置：** 分类=`standard`；默认=`standard`；允许隐式调用=是
 - **中文作用：** 审查差异、修复确认问题并生成验证证明
@@ -473,7 +473,7 @@
 - **不应使用的例子：** 看下 PR 就好，不用改。 → 应转给 `safe-code-review`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=required, shell=required, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Review and Harden；ChatGPT ZIP：`dist/chatgpt-skills/rd-review-and-harden.zip` / RD · Review and Harden（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Review and Harden；ChatGPT ZIP：`dist/chatgpt-skills/rd-review-and-harden.zip` / RD · Review and Harden（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-code-review`、`pr-preparation`
 
 ### `pr-preparation` — PR Preparation
@@ -488,7 +488,7 @@
 - **不应使用的例子：** 只做三轴深度代码审查，帮我找出这个 Diff 里的逻辑和安全漏洞，不要整理 PR 描述。 → 应转给 `safe-code-review`
 - **声明权限：** 读取文件=是；写入文件=否；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=read, git=required, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / PR Preparation；ChatGPT ZIP：`dist/chatgpt-skills/rd-pr-preparation.zip` / RD · PR Preparation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / PR Preparation；ChatGPT ZIP：`dist/chatgpt-skills/rd-pr-preparation.zip` / RD · PR Preparation（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `safe-code-review`、`release-readiness-check`、`safe-fix-implementation`、`review-and-harden`
 
 ### `safe-refactoring` — Safe Refactoring
@@ -503,7 +503,7 @@
 - **不应使用的例子：** 只读分析这个模块的架构摩擦并比较可迁移方案，先不要改动任何代码。 → 应转给 `architecture-deepening-analysis`
 - **声明权限：** 读取文件=是；写入文件=是；运行 shell=是；访问网络=否；允许破坏性操作=否
 - **工具需求：** filesystem=write, git=optional, shell=optional, web=none
-- **分发：** 插件：`repo-doctor` v0.14.0 / Safe Refactoring；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-refactoring.zip` / RD · Safe Refactoring（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
+- **分发：** 插件：`repo-doctor` v0.15.0 / Safe Refactoring；ChatGPT ZIP：`dist/chatgpt-skills/rd-safe-refactoring.zip` / RD · Safe Refactoring（ZIP 内不嵌入 version/status，以构建来源和漂移检查证明一致性）
 - **Activation contract 相邻 Skill：** `architecture-deepening-analysis`、`safe-fix-implementation`、`feature-implementation`
 
 ## 2. Productivity Toolkit（通用办公与研究生产力工具包）

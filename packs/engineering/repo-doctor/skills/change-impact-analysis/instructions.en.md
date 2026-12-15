@@ -15,8 +15,13 @@ Use this skill before modifying, moving, renaming, deleting, or redesigning shar
 2. Search imports, calls, re-exports, dynamic references, route references, config usage, tests, documentation, package exports, and CI usage.
 3. Determine whether the target is a public interface.
 4. Classify blast radius and compatibility requirements. Distinguish verified callers, path-based candidates and unresolved references. Choose relevant API, data or permission checks from actual call paths and configuration. Static evidence identifies what to verify at runtime.
-5. Identify behavior that must be preserved.
+5. Identify behavior that must be preserved (including any matching path invariants in `.repo-doctor/scars.json` when present).
 6. Recommend the smallest safe change plan.
+
+## Anti-Patterns to Avoid
+
+- **Literal-grep blind spot**: assuming zero callers from one symbol search while missing re-exports, dynamic string/config lookups, serialized payloads, or CI scripts.
+- **Flat blast-radius scoring**: treating an internal private helper and an exported SDK/HTTP/database contract as equal compatibility risk.
 
 Read [execution boundaries](../../references/execution-boundaries.en.md). For code analysis, implementation or verification whose rules depend on the stack, consult [language and runtime selection](../../references/language-security-boundaries.en.md) and apply only relevant component profiles. Routing, handoff and ordinary documentation work do not require language profiles.
 

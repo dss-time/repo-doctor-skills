@@ -11,6 +11,8 @@
 
 ## 当前稳定版 / 当前源码预览版
 
+> **已有自定义技能？** 更新前请先看[同名技能保护与恢复](#同名技能保护与恢复)。当前源码还支持[识别项目开发习惯](#识别项目开发习惯)。这两项改动尚未发布到 npm。
+
 ```bash
 npx repo-doctor-skills install
 ```
@@ -67,8 +69,12 @@ npx repo-doctor-skills hooks install --host codex --id scoped-fix --scope src/pa
 # 或者一步创建隔离 Git 工作树并同时安装 Hook
 npx repo-doctor-skills workflow isolate --host codex --id scoped-fix --scope src/parser.ts
 
-# 运行并记录真实回归命令的退出码
+# 运行并记录真实回归命令退出码（自动绑定工作区文件树 SHA-256 摘要，防测后偷改）
 npx repo-doctor-skills workflow verify --id scoped-fix -- npm test
+
+# 预览并将已验证补丁无损手术级回填至原脏工作区（Hunk 级零冲突校验，不碰暂存区与无关脏代码）
+npx repo-doctor-skills workflow apply --id scoped-fix
+npx repo-doctor-skills workflow apply --id scoped-fix --apply
 
 # 在不重置基线的前提下更新允许的验证命令或 Shell 策略
 npx repo-doctor-skills hooks update --host codex --id scoped-fix --verify-command "npm test" --shell-policy verify-and-readonly
@@ -104,19 +110,34 @@ npx repo-doctor-skills receipt export --id scoped-fix --format json --out receip
 
 验证证明绝不输出代码正文、环境变量值或疑似凭据信息，且 `--out` 拒绝覆盖已有文件。
 
-## 离线 Skill 质量检查（Linter）
+## 离线 Skill 质量检查与生态供应链防火墙（Linter & Audit）
 
-无需联网即可对任意独立 `SKILL.md` 或目录做 Frontmatter 校验、Token 预算检查、触发路由重叠检测与无界副作用告警：
+无需联网即可对任意 `SKILL.md` 做校验，或用 `skills audit` 扫描混装的第三方技能目录（如 `~/.claude/skills`、`~/.agents/skills`），排查隐藏 Unicode 提示词注入、`curl | sh` 远程执行脚本、跨库路由抢占与每轮固定上下文 Token 税：
 
 ```bash
-# 扫描当前目录或指定 Skill 目录
-npx repo-doctor-skills skills lint ./skills
-
-# CI 严格模式（警告也视为失败）并输出 JSON
+# 扫描当前目录或指定 Skill 目录（支持 CI --strict 与 --json）
 npx repo-doctor-skills skills lint ./skills --strict --json
+
+# 对本机已安装的混装第三方 Skills 目录做供应链安全、路由冲突与 Token 税全面审计
+npx repo-doctor-skills skills audit --installed
+npx repo-doctor-skills skills audit ~/.claude/skills --strict
 ```
 
 退出码：`0` 无错误（非 `--strict` 模式下仅含警告也返回 `0`），`1` 存在错误（`--strict` 下含警告即返回 `1`），`2` 命令参数或运行异常。
+
+## 一键初始化与按路径唤醒的“仓库免疫病历本”（Repo Scars）
+
+一键初始化目标仓库的 MCP 配置与 `.repo-doctor/scars.json` 路径绑定病历本——平时对话**零全局上下文开销**，仅在编辑或校验匹配路径时精准唤醒历史踩坑不变量：
+
+```bash
+# 预览或一键写入目标仓库的 MCP + Scars + 原生只读验证子 Agent（自动保留用户已有配置）
+npx repo-doctor-skills init
+npx repo-doctor-skills init --shared-scars --subagents --apply
+
+# 记录并按路径查询历史故障陷阱与必守不变量
+npx repo-doctor-skills scars add --id auth-lock --glob "src/auth/**" --trap "并发刷新会导致兄弟会话失效" --invariant "轮换 Token 前必须获取会话级幂等锁" --shared
+npx repo-doctor-skills scars match --path src/auth/refresh.ts
+```
 
 ## MCP Server 接入（Claude Desktop / Cursor / Codex）
 
@@ -133,15 +154,18 @@ npx repo-doctor-skills skills lint ./skills --strict --json
 }
 ```
 
-提供的 5 个 MCP 工具：
+提供的 8 个 MCP 工具：
 
 | 工具名 | 作用 |
 | --- | --- |
 | `repo_doctor_skill_lint` | 离线校验 `SKILL.md` 的 Frontmatter、预算、触发重叠与权限边界。 |
 | `repo_doctor_change_guard` | 执行只读/建议型 Change Guard（`begin` / `check` / `status`），不改写业务文件或暂存区。 |
-| `repo_doctor_receipt_export` | 渲染 `markdown` 或 `json` 格式的 PR 验证证明（不写文件）。 |
+| `repo_doctor_receipt_export` | 渲染 `markdown` 或 `json` 格式的防伪 PR 验证证明（含验证后修改检测）。 |
 | `repo_doctor_installations_check` | 巡检已安装 Skill 目录，发现本地漂移、重复或已退役 Skill。 |
 | `repo_doctor_shell_policy_check` | 检测某条 Shell 命令是否符合 `verify-and-readonly` 只读白名单。 |
+| `repo_doctor_skill_audit` | 离线审计第三方/本机已安装 Skills 的供应链安全风险、跨库路由冲突与每轮上下文 Token 税。 |
+| `repo_doctor_scars` | 按路径精准匹配（`match`）或管理（`list` / `add` / `remove`）仓库免疫病历本（零全局上下文膨胀）。 |
+| `repo_doctor_workflow_apply` | 预览或将隔离工作树中已验证的修复以 Hunk 级零重叠方式无损回填至原脏工作区。 |
 
 ## GitHub Action 集成
 
@@ -156,9 +180,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: dss-time/repo-doctor-skills@v0.14.0
+      - uses: dss-time/repo-doctor-skills@v0.15.0
         with:
-          mode: skills-lint   # skills-lint | change-check | receipt-export
+          mode: skills-lint   # skills-lint | skills-audit | change-check | receipt-export
           paths: skills
           strict: "true"
           json: "true"
@@ -173,14 +197,21 @@ jobs:
 ```js
 import {
   runChangeGuard,
+  applyIsolatedWorkflow,
   buildVerificationReceipt,
   renderVerificationReceipt,
   lintSkills,
+  auditSkills,
+  addRepoScar,
+  matchRepoScars,
+  initRepository,
   isSafeReadOnlyShellCommand,
   startMcpServer,
 } from "repo-doctor-skills";
 
 const lint = lintSkills(["./skills"], process.cwd());
+const audit = auditSkills([], { installed: true });
+const scars = matchRepoScars(process.cwd(), ["src/guard-hooks.mjs"]);
 const guard = runChangeGuard(process.cwd(), "check", { id: "scoped-fix" });
 const receipt = await buildVerificationReceipt(process.cwd(), "scoped-fix");
 const markdown = renderVerificationReceipt(receipt, "markdown");
@@ -208,35 +239,170 @@ codex plugin add repo-doctor@repo-doctor-marketplace
 npx repo-doctor-skills install --language zh-CN
 ```
 
-日常巡检、清理历史 Skill 与卸载（绝不触碰无关的第三方 Skill）：
+安装过程始终离线、确定性、无运行时翻译依赖，安装用户不需要 API Key；激活测试验证路由约定，不保证所有模型的实际命中率。
+
+## 同名技能保护与恢复
+
+**更新前先确认安装位置。** 这套保护适用于当前源码自带的安装器。下方命令从 Repo Doctor 源码根目录执行，需先安装项目开发依赖。已发布的 npm 版本可能早于这些改动。通过外部 Skills CLI 或宿主插件管理器安装的技能，请使用原安装工具维护。
+
+### 查看哪些技能可以安全更新
 
 ```bash
-# 巡检已安装 Skill 的漂移、重复与旧版残留
-npx repo-doctor-skills installations check
+# 只读巡检默认安装位置
+node bin/repo-doctor-skills.mjs installations check
 
-# 安装同时自动清理已下线/改名的历史 Repo Doctor Skill
-npx repo-doctor-skills install --prune
-
-# 卸载单个或全部 Repo Doctor Skill
-npx repo-doctor-skills uninstall --skill debug-and-fix
-npx repo-doctor-skills uninstall --all
+# 指定自定义安装目录，查看逐项记录
+node bin/repo-doctor-skills.mjs installations check --target-dir ./demo/skills --json
 ```
 
-安装过程始终离线、确定性、无运行时翻译依赖，安装用户不需要 API Key；激活测试验证路由约定，不保证所有模型的实际命中率。
+`--target-dir` 指向容纳多个技能的父目录，例如 `./demo/skills`，不要指向 `./demo/skills/debug-and-fix`。后续命令都以这个示例目录为目标，请按实际安装时输出的 `Target` 替换。巡检不会登记、更新或删除技能。
+
+安装器在目标目录旁保存本地安装记录。例如，`./demo/skills` 对应 `./demo/.repo-doctor-skills.json`。记录包含安装来源、版本、语言、时间和目录内容摘要。检查会覆盖整个技能目录，修改 `SKILL.md`、添加笔记或更改配套文件都可能影响结果。
+
+| 发现的情况 | 安装或更新时 | 清理或卸载时 |
+| --- | --- | --- |
+| 目标目录中没有这个技能 | 正常安装 | 没有对应目录可删除 |
+| 有安装记录，当前内容与记录一致 | 新版本有变化才替换，否则计入 `unchanged` | 可卸载。`--prune` 仅清理已退役的受管技能 |
+| 有安装记录，本地内容已修改 | 默认停止整批安装，提示 `modified` | 跳过并保留修改 |
+| 同名目录没有安装记录 | 提示 `unmanaged` 并停止整批安装。即使内容完全相同也不自动认领 | 保留该目录 |
+| 已登记目录含符号链接、缺少有效的 `SKILL.md` 或内容无法核验 | 提示 `unverified` 并停止安装 | 跳过该目录 |
+
+例如，你自己写了一个 `report-writer`，随后要安装完整技能包。发现同名冲突后，安装器会在替换任何技能之前停止。可为完整包选择另一个 `--target-dir`，或只安装所需且没有冲突的技能。`--force` 无法接管未登记目录，也无法绕过链接检查。
+
+### 更新与恢复本地修改
+
+先尝试普通更新。若提示 `modified`，先检查本地改动。确认需要换成当前源码版本后，再对单个技能执行第二条命令。
+
+```bash
+node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix
+
+# 仅在确认需要备份并替换时运行
+node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix --force
+```
+
+实际替换有修改的技能时，终端会输出 `Backup:` 和备份目录路径。假设输出目录为 `./demo/.repo-doctor-backup-Ab12Cd`，原文件位于其下的 `debug-and-fix/`。备份目录名每次生成，以实际输出为准。
+
+1. **恢复部分修改**时，对比备份与新目录，把仍需要的内容合并到新版本。
+2. **恢复整个旧版本**时，先将新目录移到安装目录之外保留，再把备份中的 `debug-and-fix/` 复制回原位置，避免混入新版独有的文件。
+3. 再运行 `installations check`。恢复后若内容与安装记录不同，会显示 `modified`，后续自动更新和卸载仍会保护这些修改。不要手工改写安装记录来消除提示。
+
+安装失败时，安装器会尝试回滚整批更改。若看到 `Recovery files preserved at`，请保留提示中的目录，先核对原文件和恢复副本再重试。
+
+### 清理退役技能与卸载
+
+以下是三种独立操作。`install --prune` 同时安装或更新所选技能，省略 `--skill` 和 `--preset` 会采用默认推荐组合。`uninstall --all` 仅作用于指定目标。
+
+```bash
+# 更新一个技能，同时清理该目标中已退役且未修改的受管技能
+node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix --prune
+
+# 卸载一个技能
+node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --skill debug-and-fix
+
+# 卸载该目标内所有符合条件的技能
+node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --all
+```
+
+检查输出中的 `Removed`、`Pruned` 和 `Skipped`。命令成功后，受保护的目录仍可能存在。`--force` 只适用于安装，不能强制清理或卸载。
+
+## 识别项目开发习惯
+
+### 让 Agent 沿用现有写法
+
+直接描述任务即可。对于不熟悉的模块，开发类 Skill 会先核对目标文件适用的项目说明和配置，再参考相似实现与测试。已掌握足够上下文时可以复用现有证据。没有本地 CLI 或宿主不允许执行命令时，Agent 可在读取权限内直接查看相关文件。
+
+```text
+给订单列表增加按客户名称筛选的功能。先看看同模块已有的筛选项，
+沿用现有请求封装、权限检查、空值处理和测试写法。
+只改相关文件，说明运行了哪些验证。
+```
+
+在这个例子中，Agent 应从相邻筛选项追踪到请求参数和测试，确认清空筛选时应省略字段还是发送空值。配置文件和代码样本能帮助确定写法，业务行为仍需结合接口约定和需求判断。若两个页面做法不同，优先核对目标模块，不顺手统一整个项目的风格。
+
+### 手动查看识别结果
+
+```bash
+# 查看仓库根目录的配置、技术栈和候选脚本
+node bin/repo-doctor-skills.mjs project conventions
+
+# 查看本仓库某个文件附近的写法
+node bin/repo-doctor-skills.mjs project conventions --path src/install.mjs --json
+
+# 从 Repo Doctor 源码目录检查另一个项目，按实际路径替换示例参数
+node bin/repo-doctor-skills.mjs project conventions --root ../my-app --path src/pages/Orders.tsx
+```
+
+`--path` 相对于 `--root`，使用斜杠分隔，可以是准备新建的文件。省略 `--path` 时只查看根目录信息，不抽样源码。命令只读，无需执行 `project init`。
+
+以本仓库 `src/install.mjs` 的一次实际输出为例，以下摘录保留了与代码风格有关的字段。
+
+```json
+{
+  "manifest": "package.json",
+  "manager": "npm",
+  "stack": ["typescript"],
+  "sample_count": 8,
+  "style": {
+    "indentation": "2 spaces",
+    "line_endings": "LF",
+    "file_naming": "kebab-case",
+    "import_quotes": "mixed",
+    "import_semicolons": "yes"
+  },
+  "environment_safety": "unverified"
+}
+```
+
+| 字段 | 如何解读 |
+| --- | --- |
+| `manifest`、`manager`、`stack` | 从目标目录向上定位最近的 `package.json`，识别常见依赖。包管理器参考 `packageManager` 声明和锁文件。无法确定时可能为 `null` |
+| `guidance` | 从近到远列出项目说明和配置路径，例如 `AGENTS.md`、`.editorconfig`、`tsconfig.json`。需继续核对配置的适用范围和继承关系 |
+| `layout` | 列出实际存在的常见目录，例如 `src/services`、`src/components`、`tests`，便于寻找可复用的实现 |
+| `validation_scripts` | 列出候选脚本名，例如 `test:unit` 和 `typecheck`。命令不会执行脚本，运行前仍须检查定义和副作用 |
+| `sample_count`、`style` | 展示有效样本数和观察到的习惯。示例中的 `mixed` 表示导入引号不统一，应参考目标文件，不能据此批量改写 |
+
+**抽样范围。** 对支持的源码类型，命令在同目录按文件名排序，最多选取 8 个同扩展名候选文件，单文件不超过 64 KiB。目标文件本身不参与抽样，`.test.` 和 `.spec.` 文件与普通源码分开。每项习惯至少需要两个有效观察值，证据不足时省略该字段。`style: {}` 表示没有足够的局部证据。
+
+### 跨会话跟踪配置变化
+
+日常识别会重新读取相邻样本。若希望检测根目录配置变化，可选择保存项目状态。下面以当前仓库为例。
+
+```bash
+# 先预览，确认后再写入本地项目状态
+node bin/repo-doctor-skills.mjs project init
+node bin/repo-doctor-skills.mjs project init --apply
+
+# 后续会话检查变化和当前修订号
+node bin/repo-doctor-skills.mjs project check --json
+
+# 示例假设当前 revision 为 1。请替换为上一步 project.revision 的实际值
+node bin/repo-doctor-skills.mjs project refresh --revision 1
+node bin/repo-doctor-skills.mjs project refresh --revision 1 --apply
+```
+
+- `CURRENT` 表示已跟踪的来源指纹一致。`STALE` 时先查看 `changed_paths` 并核对变更，再决定是否刷新。
+- 旧状态若显示 `conventions_tracked: false`，可通过显式刷新纳入常见根目录格式化、类型和检查工具配置。子项目配置与相邻代码仍按目标实时识别。
+- `.repo-doctor/project.json` 保存来源指纹、文档路径和脚本引用等信息。不会保存抽样源码、脚本正文或个人偏好，也不会训练模型。`environment_safety: "unverified"` 表示尚未验证执行环境。
+
+详见[项目状态与任务续接](docs/PROJECT_STATE.zh-CN.md)。
 
 ## CLI 命令速查
 
 | 命令 | 说明 |
 | --- | --- |
-| `repo-doctor-skills install [options]` | 离线安装推荐（7 个）或完整（39 个）Skill（支持 `--preset`、`--skill`、`--agent`、`--target-dir`、`--prune`）。 |
-| `repo-doctor-skills uninstall (--skill SLUG \| --all)` | 安全卸载已安装的 Repo Doctor Skill，不触碰第三方 Skill。 |
+| `repo-doctor-skills init [options]` | 一键初始化目标仓库 MCP 配置、Repo Scars 病历本及可选只读验证子 Agent（`--shared-scars`、`--subagents`、`--apply`）。 |
+| `repo-doctor-skills scars add \| list \| match \| remove` | 管理并按路径查询 `.repo-doctor/scars.json` 历史故障不变量（零全局上下文膨胀）。 |
+| `repo-doctor-skills install [options]` | 离线安装推荐（7 个）或完整（39 个）Skill（支持 `--preset`、`--skill`、`--agent`、`--target-dir`、`--prune`、`--force`）。 |
+| `repo-doctor-skills uninstall (--skill SLUG \| --all)` | 卸载内容与安装记录一致的技能，保留本地修改及未登记目录。 |
 | `repo-doctor-skills installations check` | 巡检安装目录中的漂移、重复与已退役旧 Skill。 |
-| `repo-doctor-skills workflow isolate \| verify` | 创建隔离工作树并安装 Hook，或记录真实回归命令的退出码。 |
+| `repo-doctor-skills workflow isolate \| verify \| apply` | 创建隔离工作树、绑定文件树摘要验证结果，或将已验证补丁无损回填至原脏工作区。 |
 | `repo-doctor-skills hooks install \| update \| uninstall` | 管理 Codex / Claude Code / Cursor 安全 Hook 与 Shell 策略。 |
 | `repo-doctor-skills change begin \| check \| status` | 建立与核对 Git Change Guard 基线，不修改仓库文件。 |
-| `repo-doctor-skills receipt export` | 导出脱敏 PR 验证证明（Markdown / JSON）。 |
+| `repo-doctor-skills receipt export` | 导出脱敏、防篡改的 PR 验证证明（Markdown / JSON）。 |
 | `repo-doctor-skills skills lint [PATH ...] [--strict] [--json]` | 离线校验 `SKILL.md` 的格式、预算、路由重叠与边界告警。 |
+| `repo-doctor-skills skills audit [PATH ... \| --installed]` | 离线扫描第三方/已安装 Skills 的供应链安全风险、跨库路由抢占与每轮上下文 Token 税。 |
 | `repo-doctor-skills mcp` | 启动零依赖 stdio MCP Server。 |
+| `repo-doctor-skills project conventions [--root PATH] [--path FILE] [--json]` | 只读查看项目规范、候选验证脚本及同目录代码风格。 |
 | `repo-doctor-skills project / task ...` | 管理 `.repo-doctor/` 下的项目配置与可续接任务检查点。 |
 
 <!-- SKILL_CATALOG_ZH_START -->
@@ -295,4 +461,4 @@ npx repo-doctor-skills uninstall --all
 
 ## 完整文档
 
-[用户手册](docs/USER_MANUAL.zh-CN.md) · [快速上手](docs/QUICK_START.zh-CN.md) · [Skill 目录](docs/SKILL_CATALOG.zh-CN.md) · [高级用法](docs/ADVANCED_USAGE.zh-CN.md) · [工作流手册](docs/WORKFLOW_COOKBOOK.zh-CN.md) · [按问题选择](docs/guides/problem-to-skill.zh-CN.md) · [安全模型](docs/SECURITY_MODEL.md) · [发布说明](docs/RELEASE_NOTES_0.14.0.zh-CN.md) · [参与贡献](CONTRIBUTING.md)
+[用户手册](docs/USER_MANUAL.zh-CN.md) · [快速上手](docs/QUICK_START.zh-CN.md) · [Skill 目录](docs/SKILL_CATALOG.zh-CN.md) · [高级用法](docs/ADVANCED_USAGE.zh-CN.md) · [工作流手册](docs/WORKFLOW_COOKBOOK.zh-CN.md) · [按问题选择](docs/guides/problem-to-skill.zh-CN.md) · [安全模型](docs/SECURITY_MODEL.md) · [发布说明](docs/RELEASE_NOTES_0.15.0.zh-CN.md) · [参与贡献](CONTRIBUTING.md)

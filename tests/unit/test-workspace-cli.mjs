@@ -142,3 +142,56 @@ test('default installation discovery honors the same custom Agent homes as insta
     assert.equal(existsSync(homes.CLAUDE_CONFIG_DIR), false);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test("project conventions use local peers and manifests, stay read-only and detect disagreement", () => {
+  const root = fixture();
+  try {
+    const app = path.join(root, "packages/ui");
+    mkdirSync(path.join(app, "src/services"), { recursive: true });
+    writeFileSync(path.join(root, "AGENTS.md"), "root rules");
+    writeFileSync(path.join(app, "package.json"), JSON.stringify({
+      packageManager: "pnpm@10.0.0", dependencies: { react: "19", antd: "5" },
+      scripts: { "test:unit": "private-script-body", deploy: "never-run" },
+    }));
+    writeFileSync(path.join(app, "eslint.config.js"), 'throw Error("never execute")');
+    const sample = "import api from '@/services/client';\nexport function read() {\n  return api;\n}\n";
+    for (const name of ["read-list.ts", "read-item.ts"]) writeFileSync(path.join(app, "src", name), sample);
+    const args = ["project", "conventions", "--path", "packages/ui/src/read-next.ts"];
+    const report = json(root, args);
+    assert.equal(report.manifest, "packages/ui/package.json");
+    assert.equal(report.manager, "pnpm");
+    assert.deepEqual(report.validation_scripts, ["test:unit"]);
+    assert.deepEqual(report.stack, ["antd", "react"]);
+    assert.deepEqual(report.guidance, ["packages/ui/eslint.config.js", "AGENTS.md"]);
+    assert.ok(report.layout.includes("packages/ui/src/services"));
+    assert.equal(report.style.indentation, "2 spaces");
+    assert.equal(report.style.import_quotes, "single");
+    assert.equal(report.style.file_naming, "kebab-case");
+    assert.equal(report.style.import_semicolons, "yes");
+    assert.equal(report.sample_count, 2);
+    assert.doesNotMatch(JSON.stringify(report), /private-script|never-run|services\/client|root rules/);
+    assert.match(run(root, args).stdout, /2 spaces/);
+    writeFileSync(path.join(app, "src/read-list.ts"), sample.replace("  return", "    return"));
+    assert.equal(json(root, args).style.indentation, "mixed");
+    assert.deepEqual(json(root, ["project", "conventions", "--path", "new/file.ts"]).style, {});
+    for (const name of ["../outside.ts", ".git/config", ".env"]) run(root, ["project", "conventions", "--path", name], 1);
+    assert.equal(existsSync(path.join(root, ".repo-doctor")), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("project state tracks convention changes and upgrades old source coverage on refresh", () => {
+  const root = fixture();
+  try {
+    const { project } = json(root, ["project", "init", "--apply"]);
+    writeFileSync(path.join(root, ".editorconfig"), "root = true\n");
+    assert.deepEqual(json(root, ["project", "check"]).changed_paths, [".editorconfig"]);
+    const state = path.join(root, ".repo-doctor/project.json");
+    project.sources = project.sources.slice(0, project.sources.findIndex(item => item.path === "CLAUDE.md") + 1);
+    writeFileSync(state, JSON.stringify(project));
+    assert.equal(json(root, ["project", "check"]).conventions_tracked, false);
+    json(root, ["project", "refresh", "--revision", "1", "--apply"]);
+    assert.equal(json(root, ["project", "check"]).conventions_tracked, true);
+    writeFileSync(path.join(root, ".editorconfig"), "root = false\n");
+    assert.equal(json(root, ["project", "check"]).status, "STALE");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

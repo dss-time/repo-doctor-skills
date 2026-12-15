@@ -33,7 +33,10 @@ for (const directory of canonicalDirs.filter(directory => directory.includes(`${
     const resource = `user-workspace-safety.${locale}.md`;
     assert.ok(readFileSync(path.join(directory, `instructions.${locale}.md`), "utf8").includes(`references/${resource}`),
       `${metadata.id}: direct invocation cannot reach convention guidance`);
-    assert.ok(readFileSync(path.join(compatibilityRoot, path.basename(directory), "references", resource), "utf8").includes(heading),
+    const checklist = readFileSync(path.join(compatibilityRoot, path.basename(directory), "references", resource), "utf8");
+    assert.match(checklist, /project conventions --path/);
+    assert.match(checklist, /without the CLI/i);
+    assert.ok(checklist.includes(heading),
       `${metadata.id}: isolated installation lacks convention guidance`);
   }
 }

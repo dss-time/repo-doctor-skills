@@ -3,7 +3,7 @@ name:
   en: "Safe Fix Implementation"
 category: engineering
 visibility: public
-version: 0.2.4
+version: 0.2.5
 status: beta
 default_locale: en
 supported_locales:
