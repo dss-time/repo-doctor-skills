@@ -51,6 +51,22 @@ Diagnostics
   [WARNING security.sensitive-host-path] skills/handy-helper/SKILL.md: References a sensitive host credential store or key path without a nearby prohibition.
 ```
 
+## 适合谁用？按场景分级
+
+按痛点匹配度与投入产出比，你可以快速判断自己适合怎么用 Repo Doctor：
+
+| 契合等级 | 典型人群与场景 | 推荐启用能力 |
+| --- | --- | --- |
+| **S 级（最契合）** | **维护存量业务/老项目的开发者**：本地有未提交的半成品（脏工作区），想让 AI 查 Bug 做小范围热修，最怕顺手改乱无关文件。 | `debug-and-fix` + **Scope Gate** + 隔离 Git 工作树 + `workflow apply` 手术级回填 |
+| **S 级（最契合）** | **高合规/严审查团队与开源维护者**：AI 提的 PR 需要可审计的验证证据，防止“跑完测试又偷改一行”。 | **Change Guard** + Stop Hook + 绑定文件树 SHA-256 的防篡改 PR 验证证明（改动后自动 `STALE`） |
+| **S 级（最契合）** | **混装多个第三方 Skill 的重度玩家 / 安全敏感团队**：担心隐藏提示词注入、`curl \| sh` 投毒、凭据路径探测或每轮 Token 税过高。 | `skills audit --installed`（离线零改动体检）+ GitHub Action `mode: skills-audit` |
+| **A 级（高价值）** | **多人协作的中大型仓库团队**：仓库有很多“老人才懂的暗坑”，不想把全局规则文件写到几千行拖垮上下文。 | **Repo Scars（路径唤醒病历本）** + `--shared` Git 共享 + `PostToolUse` 按路径自动提醒 |
+| **A 级（高价值）** | **接手陌生仓库 / 跨多宿主切换的工程师**：想先只读摸清入口、代码习惯和改动影响面；或同时使用 Claude Code、Codex、Cursor、Qwen、Kimi。 | `repo-onboarding`、`change-impact-analysis`、`project conventions`、`init --host` 与 MCP Server |
+| **B 级（按需选用）** | **常规业务开发者 / Skill 作者**：日常做 PR 审查、分支体检、小范围重构，或为内部编写 Skill 并接入 CI 门禁。 | 仅装默认 7 个核心 Skill，或单独使用 `safe-code-review`、`pr-preparation`、`skills lint --strict` |
+| **C 级（弱契合）** | **从 0 到 1 写 Demo / 黑客松 / 纯网页端粘贴代码用户**：空仓库快速试错或无本地 Git 环境，防护流程收益较低。 | 仅在需要代码审查或体检第三方 Skill 时按需使用 |
+
+> **不适用场景**：如果你追求“一句话全自动生成整个大项目”，或只需纯非代码的办公写作工具，Repo Doctor 刻意强调的“只读优先、范围锁定、可验证回滚”机制会显得偏重，不建议强行套用。
+
 ## 守护修复流程
 
 | 工作流 | 一句话作用 | 典型中文问法 |
