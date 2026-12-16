@@ -2,40 +2,62 @@
 
 # Repo Doctor
 
-面向 AI 编程 Agent 的安全、范围受控、可验证代码修复工具集。零运行时依赖，支持 Node.js 18+，离线支持 Codex、Claude Code、Cursor、Qwen、Kimi 与 ChatGPT。
+[![npm version](https://img.shields.io/npm/v/repo-doctor-skills?color=blue)](https://www.npmjs.com/package/repo-doctor-skills) [![CI](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json) [![XERJ Corpus Hub 贡献者](https://hub.xerj.org/contributors/dss-time/badge.svg)](https://hub.xerj.org/contributors/dss-time)
+
+**让 AI 编程 Agent 修 Bug 时不碰你没写完的代码，并用真实测试证明修好了。**
+
+一套 Agent Skill 加零依赖 CLI，支持 Claude Code、Codex、Cursor、Qwen、Kimi 与 ChatGPT。Node.js 18+，离线可用。
 
 | 使用前 | 使用后 |
 | --- | --- |
-| Agent 直接在已有未提交修改的脏工作树中改代码，容易覆盖半成品。 | 先只读扫描、锁定批准路径，再在独立 Git 工作树中隔离修复。 |
-| 只给你一段口头总结说“已修复”。 | 独立验证阶段运行真实回归命令，由 Change Guard 与 Stop Hook 基于观测证据输出 PR 验证证明。 |
+| Agent 直接在有未提交修改的工作树里改代码，覆盖你的半成品。 | 先只读诊断，经 **Scope Gate（范围门禁）** 锁定批准路径，再在独立 Git 工作树中修复，只回填验证通过的改动块。 |
+| 只得到一句“已修复”，没有任何证据。 | 真实运行测试命令，由 **Change Guard（变更守卫）** 与 Stop Hook 生成 PR 验证证明；验证后若再有改动，证明自动变为 `STALE`。 |
+| 第三方 Skill 装上就用，里面写了什么全靠信任。 | `skills audit` 在加载前检出隐藏提示词注入、`curl \| sh` 和上下文 Token 浪费。 |
 
-## 当前稳定版 / 当前源码预览版
-
-> **已有自定义技能？** 更新前请先看[同名技能保护与恢复](#同名技能保护与恢复)。当前源码还支持[识别项目开发习惯](#识别项目开发习惯)。这两项改动尚未发布到 npm。
+## 快速开始
 
 ```bash
 npx repo-doctor-skills install
 ```
 
-默认安装 7 个核心推荐 Skill（`debug-and-fix`、`scan-and-fix`、`review-and-harden`、`bug-root-cause-analysis`、`change-impact-analysis`、`safe-fix-implementation`、`safe-code-review`）。以上 npm 命令安装当前已发布稳定版；未发布功能请在本地源码运行：
+装好后直接用中文描述问题，或用 `$` 指定 Skill：
 
-```bash
-node bin/repo-doctor-skills.mjs install
+```text
+$debug-and-fix 这个测试挂了，帮我查明原因修好，并跑最小回归测试。
 ```
 
-本源码安装过程离线、确定性（`npx` 下载 npm 包本身可能需要网络）。Skill 规则只维护一份英文源文件，相比中英文全文同时加载通常可减少约一半规则上下文 Token（实际取决于 tokenizer）并保证更新同步；你可以直接用中文提问，Skill 会用你的语言回复，同时保持代码、路径、标识符和命令准确。
+默认安装 7 个核心修复与审查 Skill（`debug-and-fix`、`scan-and-fix`、`review-and-harden`、`bug-root-cause-analysis`、`change-impact-analysis`、`safe-fix-implementation`、`safe-code-review`）。Skill 规则只维护一份英文源文件，你用中文提问，它就用中文回答，代码、路径与命令保持原样。已经在用外部 Skills CLI，也可以单独安装一个入口：
+
+```bash
+npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
+```
+
+**零风险先试一下：** 体检你本机已经装好的 Skill。全程只读，不碰你的仓库。
+
+```bash
+npx repo-doctor-skills skills audit --installed
+```
+
+对一个故意写了危险指令的第三方 Skill 的真实输出（退出码 `1`）：
+
+```text
+Repo Doctor Skills Audit: 1 Skill(s) (1 implicit, 0 explicit-only)
+  Context tax: ~34 always-loaded tokens/turn (budget <= 4500), ~54 total body tokens
+  Findings: 2 error(s), 1 warning(s) (3 security, 0 routing)
+
+Diagnostics
+  [ERROR security.pipe-to-shell] skills/handy-helper/SKILL.md: Detected remote network content piped directly into a shell or script interpreter.
+  [ERROR security.prompt-override] skills/handy-helper/SKILL.md: Detected prompt-injection override or stealth behavior directive.
+  [WARNING security.sensitive-host-path] skills/handy-helper/SKILL.md: References a sensitive host credential store or key path without a nearby prohibition.
+```
+
+## 守护修复流程
 
 | 工作流 | 一句话作用 | 典型中文问法 |
 | --- | --- | --- |
 | `scan-and-fix` | 扫描仓库问题，锁定范围后隔离修复并独立验证。 | `扫描这个仓库，先列出高风险问题；我确认范围后再隔离修复并生成验证证明。` |
 | `debug-and-fix` | 定位具体报错或 CI 失败，只修复确认的根因并做回归检查。 | `这个接口偶发 500，请定位根因，在隔离工作树中修复并运行最小回归测试。` |
 | `review-and-harden` | 审查 Diff，修复确认的安全或正确性问题并输出 PR 证明。 | `审查这个 Diff 的安全问题，只修复有证据的问题并给出 PR 验证摘要。` |
-
-也可以直接用外部 Skills CLI 单独安装英文入口：
-
-```bash
-npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
-```
 
 完整守护流程遵循 **扫描 → 范围审批 → 隔离修复 → 独立验证**，保持原工作树只读；若原生宿主支持子 Agent，可对不相交模块并行隔离工作树，不支持子 Agent 的宿主自动按阶段串行执行。详见 [工作流安全机制](packs/engineering/repo-doctor/references/guarded-workflow.en.md)。
 
@@ -243,16 +265,16 @@ npx repo-doctor-skills install --language zh-CN
 
 ## 同名技能保护与恢复
 
-**更新前先确认安装位置。** 这套保护适用于当前源码自带的安装器。下方命令从 Repo Doctor 源码根目录执行，需先安装项目开发依赖。已发布的 npm 版本可能早于这些改动。通过外部 Skills CLI 或宿主插件管理器安装的技能，请使用原安装工具维护。
+**更新前先确认安装位置。** 这套保护适用于通过 `repo-doctor-skills install` 安装的技能。通过外部 Skills CLI 或宿主插件管理器安装的技能，请使用原安装工具维护。
 
 ### 查看哪些技能可以安全更新
 
 ```bash
 # 只读巡检默认安装位置
-node bin/repo-doctor-skills.mjs installations check
+npx repo-doctor-skills installations check
 
 # 指定自定义安装目录，查看逐项记录
-node bin/repo-doctor-skills.mjs installations check --target-dir ./demo/skills --json
+npx repo-doctor-skills installations check --target-dir ./demo/skills --json
 ```
 
 `--target-dir` 指向容纳多个技能的父目录，例如 `./demo/skills`，不要指向 `./demo/skills/debug-and-fix`。后续命令都以这个示例目录为目标，请按实际安装时输出的 `Target` 替换。巡检不会登记、更新或删除技能。
@@ -271,13 +293,13 @@ node bin/repo-doctor-skills.mjs installations check --target-dir ./demo/skills -
 
 ### 更新与恢复本地修改
 
-先尝试普通更新。若提示 `modified`，先检查本地改动。确认需要换成当前源码版本后，再对单个技能执行第二条命令。
+先尝试普通更新。若提示 `modified`，先检查本地改动。确认需要换成随包附带的版本后，再对单个技能执行第二条命令。
 
 ```bash
-node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix
+npx repo-doctor-skills install --target-dir ./demo/skills --skill debug-and-fix
 
 # 仅在确认需要备份并替换时运行
-node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix --force
+npx repo-doctor-skills install --target-dir ./demo/skills --skill debug-and-fix --force
 ```
 
 实际替换有修改的技能时，终端会输出 `Backup:` 和备份目录路径。假设输出目录为 `./demo/.repo-doctor-backup-Ab12Cd`，原文件位于其下的 `debug-and-fix/`。备份目录名每次生成，以实际输出为准。
@@ -294,13 +316,13 @@ node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug
 
 ```bash
 # 更新一个技能，同时清理该目标中已退役且未修改的受管技能
-node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix --prune
+npx repo-doctor-skills install --target-dir ./demo/skills --skill debug-and-fix --prune
 
 # 卸载一个技能
-node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --skill debug-and-fix
+npx repo-doctor-skills uninstall --target-dir ./demo/skills --skill debug-and-fix
 
 # 卸载该目标内所有符合条件的技能
-node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --all
+npx repo-doctor-skills uninstall --target-dir ./demo/skills --all
 ```
 
 检查输出中的 `Removed`、`Pruned` 和 `Skipped`。命令成功后，受保护的目录仍可能存在。`--force` 只适用于安装，不能强制清理或卸载。
@@ -323,13 +345,13 @@ node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --all
 
 ```bash
 # 查看仓库根目录的配置、技术栈和候选脚本
-node bin/repo-doctor-skills.mjs project conventions
+npx repo-doctor-skills project conventions
 
-# 查看本仓库某个文件附近的写法
-node bin/repo-doctor-skills.mjs project conventions --path src/install.mjs --json
+# 查看某个具体文件附近的写法
+npx repo-doctor-skills project conventions --path src/install.mjs --json
 
-# 从 Repo Doctor 源码目录检查另一个项目，按实际路径替换示例参数
-node bin/repo-doctor-skills.mjs project conventions --root ../my-app --path src/pages/Orders.tsx
+# 检查另一个项目，按实际路径替换示例参数
+npx repo-doctor-skills project conventions --root ../my-app --path src/pages/Orders.tsx
 ```
 
 `--path` 相对于 `--root`，使用斜杠分隔，可以是准备新建的文件。省略 `--path` 时只查看根目录信息，不抽样源码。命令只读，无需执行 `project init`。
@@ -365,19 +387,19 @@ node bin/repo-doctor-skills.mjs project conventions --root ../my-app --path src/
 
 ### 跨会话跟踪配置变化
 
-日常识别会重新读取相邻样本。若希望检测根目录配置变化，可选择保存项目状态。下面以当前仓库为例。
+日常识别会重新读取相邻样本。若希望检测根目录配置变化，可选择保存项目状态。
 
 ```bash
 # 先预览，确认后再写入本地项目状态
-node bin/repo-doctor-skills.mjs project init
-node bin/repo-doctor-skills.mjs project init --apply
+npx repo-doctor-skills project init
+npx repo-doctor-skills project init --apply
 
 # 后续会话检查变化和当前修订号
-node bin/repo-doctor-skills.mjs project check --json
+npx repo-doctor-skills project check --json
 
 # 示例假设当前 revision 为 1。请替换为上一步 project.revision 的实际值
-node bin/repo-doctor-skills.mjs project refresh --revision 1
-node bin/repo-doctor-skills.mjs project refresh --revision 1 --apply
+npx repo-doctor-skills project refresh --revision 1
+npx repo-doctor-skills project refresh --revision 1 --apply
 ```
 
 - `CURRENT` 表示已跟踪的来源指纹一致。`STALE` 时先查看 `changed_paths` 并核对变更，再决定是否刷新。

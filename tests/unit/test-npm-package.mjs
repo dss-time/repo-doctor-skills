@@ -62,4 +62,4 @@ if (process.platform !== "win32") {
   assert.ok((statSync(binPath).mode & 0o111) !== 0, "CLI bin must be executable on POSIX systems");
 }
 
-console.log("Public npm package contract test passed for repo-doctor-skills@0.14.0.");
+console.log(`Public npm package contract test passed for repo-doctor-skills@${packageJson.version}.`);

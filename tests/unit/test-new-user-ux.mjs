@@ -50,9 +50,9 @@ for (const relative of ["README.md", "README.zh-CN.md"]) {
 
 const readme = read("README.md");
 const readmeZh = read("README.zh-CN.md");
-assert.match(readme, /## Recommended/);
+assert.match(readme, /^## Quick start$/m);
 assert.match(readme, /## Full/);
-assert.match(readmeZh, /当前稳定版 \/ 当前源码预览版/);
+assert.match(readmeZh, /^## 快速开始$/m);
 assert.match(readmeZh, /<details>/);
 assert.equal(recommendedSkills[0], "debug-and-fix");
 assert.ok(readme.includes("`$debug-and-fix`"));

@@ -2,39 +2,53 @@
 
 # Repo Doctor
 
-Safe, scoped repairs for AI coding agents in existing repositories and dirty worktrees. Zero runtime dependencies, Node.js 18+, works offline across Codex, Claude Code, Cursor, Qwen, Kimi, and ChatGPT.
+[![npm version](https://img.shields.io/npm/v/repo-doctor-skills?color=blue)](https://www.npmjs.com/package/repo-doctor-skills) [![CI](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json) [![XERJ Corpus Hub Contributor](https://hub.xerj.org/contributors/dss-time/badge.svg)](https://hub.xerj.org/contributors/dss-time)
+
+**Let AI coding agents fix bugs without clobbering your unfinished work, and prove every fix with a real test run.**
+
+Agent Skills plus a zero-dependency CLI for Claude Code, Codex, Cursor, Qwen, Kimi, and ChatGPT. Node.js 18+, works offline.
 
 | Before | After |
 | --- | --- |
-| The agent edits in your dirty worktree and can overwrite an unfinished change. | It scans read-only, locks approved paths, and fixes in a separate Git worktree. |
-| You get a summary saying the fix works. | A separate verification stage runs a relevant check. Change Guard and the Stop Hook produce a PR receipt from observed evidence. |
+| The agent edits your dirty worktree and overwrites half-finished changes. | It diagnoses read-only first, locks approved paths via **Scope Gate**, fixes in an isolated Git worktree, and backports only verified hunks. |
+| You get "Fixed it!" with no proof. | A real test command runs. **Change Guard** and the Stop Hook emit a PR receipt that turns `STALE` if anything changes after verification. |
+| You install third-party Skills blind. | `skills audit` flags hidden prompt injection, `curl \| sh`, and context-token bloat before they load. |
 
-## Recommended
-
-> **Already have custom Skills?** Read [Protect and recover installed Skills](#protect-and-recover-installed-skills) before upgrading. You can also [discover project conventions](#discover-project-conventions). Both changes are available in this checkout and have yet to ship on npm.
+## Quick start
 
 ```bash
 npx repo-doctor-skills install
 ```
 
-The command above installs the published npm version. To use the changes in this checkout, run the local installer from the repository root instead.
-
-```bash
-node bin/repo-doctor-skills.mjs install
-```
-
-Start `$debug-and-fix` with one request after installing the Skills.
+Then describe the problem in plain language, or pin the Skill with `$debug-and-fix`:
 
 ```text
-$debug-and-fix Diagnose this error, fix the confirmed cause, and run the smallest regression check.
+$debug-and-fix This test is failing. Find the cause, fix it, and run the smallest regression check.
 ```
 
-The recommended install adds the 7 core repair and review Skills (`debug-and-fix`, `scan-and-fix`, `review-and-harden`, `bug-root-cause-analysis`, `change-impact-analysis`, `safe-fix-implementation`, `safe-code-review`).
-
-If you already use the external Skills CLI, install an entry directly:
+The default install adds 7 core repair and review Skills (`debug-and-fix`, `scan-and-fix`, `review-and-harden`, `bug-root-cause-analysis`, `change-impact-analysis`, `safe-fix-implementation`, `safe-code-review`). Already use the external Skills CLI? Install a single entry instead:
 
 ```bash
 npx skills@latest add dss-time/repo-doctor-skills --skill debug-and-fix
+```
+
+**Zero-risk first try:** audit the Skills already on your machine. It is read-only and never touches your repository.
+
+```bash
+npx repo-doctor-skills skills audit --installed
+```
+
+Real output for a deliberately unsafe third-party Skill (exit code `1`):
+
+```text
+Repo Doctor Skills Audit: 1 Skill(s) (1 implicit, 0 explicit-only)
+  Context tax: ~34 always-loaded tokens/turn (budget <= 4500), ~54 total body tokens
+  Findings: 2 error(s), 1 warning(s) (3 security, 0 routing)
+
+Diagnostics
+  [ERROR security.pipe-to-shell] skills/handy-helper/SKILL.md: Detected remote network content piped directly into a shell or script interpreter.
+  [ERROR security.prompt-override] skills/handy-helper/SKILL.md: Detected prompt-injection override or stealth behavior directive.
+  [WARNING security.sensitive-host-path] skills/handy-helper/SKILL.md: References a sensitive host credential store or key path without a nearby prohibition.
 ```
 
 ## Run a guarded repair
@@ -257,16 +271,16 @@ For a local source checkout, replace `npx repo-doctor-skills` with `node bin/rep
 
 ## Protect and recover installed Skills
 
-**Check the installation location before updating.** This section describes the installer in the current source checkout. Run these commands from the Repo Doctor repository root with development dependencies available. The published npm package may predate these changes. For Skills installed through an external Skills CLI or a host plugin manager, use the original tool to manage them.
+**Check the installation location before updating.** This protection applies to Skills installed with `repo-doctor-skills install`. For Skills installed through an external Skills CLI or a host plugin manager, use the original tool to manage them.
 
 ### Check which Skills can be updated
 
 ```bash
 # Inspect default locations without changing them
-node bin/repo-doctor-skills.mjs installations check
+npx repo-doctor-skills installations check
 
 # Inspect a custom installation directory and its individual records
-node bin/repo-doctor-skills.mjs installations check --target-dir ./demo/skills --json
+npx repo-doctor-skills installations check --target-dir ./demo/skills --json
 ```
 
 Point `--target-dir` at the parent of the Skill directories, such as `./demo/skills`. Use the original installer's `Target` value in place of that example throughout this section. Inspection never adopts, updates or deletes Skills.
@@ -285,13 +299,13 @@ For example, if you wrote your own `report-writer` and then select the full pres
 
 ### Update and recover local edits
 
-Try a normal update first. If it reports `modified`, inspect the changes. Run the second command only if you want to replace that particular Skill with the version from this checkout.
+Try a normal update first. If it reports `modified`, inspect the changes. Run the second command only if you want to replace that particular Skill with the bundled version.
 
 ```bash
-node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix
+npx repo-doctor-skills install --target-dir ./demo/skills --skill debug-and-fix
 
 # Only when you want to back up and replace the local edits
-node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix --force
+npx repo-doctor-skills install --target-dir ./demo/skills --skill debug-and-fix --force
 ```
 
 When replacing a modified directory, the installer prints a `Backup:` path. For example, if the path is `./demo/.repo-doctor-backup-Ab12Cd`, the original files are under `debug-and-fix/` inside it. The suffix varies, so use the path from your own run.
@@ -308,13 +322,13 @@ Choose one operation below. `install --prune` also installs or updates the selec
 
 ```bash
 # Update one Skill and prune unchanged managed retired Skills from this target
-node bin/repo-doctor-skills.mjs install --target-dir ./demo/skills --skill debug-and-fix --prune
+npx repo-doctor-skills install --target-dir ./demo/skills --skill debug-and-fix --prune
 
 # Uninstall one Skill
-node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --skill debug-and-fix
+npx repo-doctor-skills uninstall --target-dir ./demo/skills --skill debug-and-fix
 
 # Remove every eligible Skill from this target
-node bin/repo-doctor-skills.mjs uninstall --target-dir ./demo/skills --all
+npx repo-doctor-skills uninstall --target-dir ./demo/skills --all
 ```
 
 Check the `Removed`, `Pruned` and `Skipped` lines. Protected directories can remain after a successful command. `--force` applies only to installation and cannot force pruning or removal.
@@ -338,13 +352,13 @@ Here the agent should trace a neighboring filter through the request parameters 
 
 ```bash
 # See root-level configuration, tooling and candidate scripts
-node bin/repo-doctor-skills.mjs project conventions
+npx repo-doctor-skills project conventions
 
-# Inspect the neighborhood of a file in this checkout
-node bin/repo-doctor-skills.mjs project conventions --path src/install.mjs --json
+# Inspect the neighborhood of a specific file
+npx repo-doctor-skills project conventions --path src/install.mjs --json
 
-# Inspect another project from this checkout, substituting your own paths
-node bin/repo-doctor-skills.mjs project conventions --root ../my-app --path src/pages/Orders.tsx
+# Inspect another project, substituting your own paths
+npx repo-doctor-skills project conventions --root ../my-app --path src/pages/Orders.tsx
 ```
 
 Use a slash-separated `--path` relative to `--root`. The file may be one you plan to create. Omitting `--path` gives a root overview without sampling source files. Discovery is read-only and works without `project init`.
@@ -380,19 +394,19 @@ This excerpt from a run against `src/install.mjs` in this repository shows the l
 
 ### Track configuration changes across sessions
 
-Discovery reads neighboring files afresh. To detect changes in root configuration across sessions, optionally save project state. The following example uses this checkout.
+Discovery reads neighboring files afresh. To detect changes in root configuration across sessions, optionally save project state.
 
 ```bash
 # Preview first. Add --apply only to save local project state
-node bin/repo-doctor-skills.mjs project init
-node bin/repo-doctor-skills.mjs project init --apply
+npx repo-doctor-skills project init
+npx repo-doctor-skills project init --apply
 
 # Check for changes and read the current revision in a later session
-node bin/repo-doctor-skills.mjs project check --json
+npx repo-doctor-skills project check --json
 
 # Replace 1 with the actual project.revision from the previous command
-node bin/repo-doctor-skills.mjs project refresh --revision 1
-node bin/repo-doctor-skills.mjs project refresh --revision 1 --apply
+npx repo-doctor-skills project refresh --revision 1
+npx repo-doctor-skills project refresh --revision 1 --apply
 ```
 
 - `CURRENT` means the tracked fingerprints match. For `STALE`, review `changed_paths` and inspect the changes before deciding whether to refresh.
