@@ -2,7 +2,7 @@
 
 # Repo Doctor
 
-[![npm version](https://img.shields.io/npm/v/repo-doctor-skills?color=blue)](https://www.npmjs.com/package/repo-doctor-skills) [![CI](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json) [![XERJ Corpus Hub Contributor](https://hub.xerj.org/contributors/dss-time/badge.svg)](https://hub.xerj.org/contributors/dss-time)
+[![npm version](https://img.shields.io/npm/v/repo-doctor-skills?color=blue)](https://www.npmjs.com/package/repo-doctor-skills) [![CI](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dss-time/repo-doctor-skills/badge)](https://scorecard.dev/viewer/?uri=github.com/dss-time/repo-doctor-skills) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json) [![XERJ Corpus Hub Contributor](https://hub.xerj.org/contributors/dss-time/badge.svg)](https://hub.xerj.org/contributors/dss-time)
 
 **Let AI coding agents fix bugs without clobbering your unfinished work, and prove every fix with a real test run.**
 
@@ -50,6 +50,16 @@ Diagnostics
   [ERROR security.prompt-override] skills/handy-helper/SKILL.md: Detected prompt-injection override or stealth behavior directive.
   [WARNING security.sensitive-host-path] skills/handy-helper/SKILL.md: References a sensitive host credential store or key path without a nearby prohibition.
 ```
+
+## Security & Privacy Guarantees
+
+- **Zero network calls & zero telemetry**: `bin/` and `src/` make no outbound HTTP/network requests and ship with zero runtime npm dependencies (`package.json` `dependencies: {}`). Only `npx` itself downloads the package from npm.
+- **Strict filesystem boundaries**:
+  - `skills audit --installed`, `skills lint`, `project conventions`, and `change check` are strictly read-only.
+  - `npx repo-doctor-skills install` writes only to the selected Skill directory (`~/.agents/skills` by default, or `~/.claude/skills` / `~/.codex/skills` when detected or specified) plus a sibling `.repo-doctor-skills.json` manifest; it stops rather than overwriting modified or unmanaged Skills.
+  - `hooks install` and `init --apply` write only to `.repo-doctor/` and merge into host Hook/MCP config files without overwriting existing user entries.
+- **Clean, reversible uninstall**: run `npx repo-doctor-skills uninstall --all` (preserves third-party Skills and symlinks) and `npx repo-doctor-skills hooks uninstall --host <codex|claude|cursor>` (preserves user hooks and PR receipts).
+- **Verifiable releases & disclosure**: every GitHub Release includes `SHA256SUMS-<tag>.txt` and `RELEASE_MANIFEST.txt` verified by `npm run release:verify-remote`, and tagged releases publish via `.github/workflows/release.yml` with npm OIDC provenance (`--provenance`). See [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
 ## Run a guarded repair
 

@@ -2,7 +2,7 @@
 
 # Repo Doctor
 
-[![npm version](https://img.shields.io/npm/v/repo-doctor-skills?color=blue)](https://www.npmjs.com/package/repo-doctor-skills) [![CI](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json) [![XERJ Corpus Hub 贡献者](https://hub.xerj.org/contributors/dss-time/badge.svg)](https://hub.xerj.org/contributors/dss-time)
+[![npm version](https://img.shields.io/npm/v/repo-doctor-skills?color=blue)](https://www.npmjs.com/package/repo-doctor-skills) [![CI](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/dss-time/repo-doctor-skills/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dss-time/repo-doctor-skills/badge)](https://scorecard.dev/viewer/?uri=github.com/dss-time/repo-doctor-skills) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json) [![XERJ Corpus Hub 贡献者](https://hub.xerj.org/contributors/dss-time/badge.svg)](https://hub.xerj.org/contributors/dss-time)
 
 **让 AI 编程 Agent 修 Bug 时不碰你没写完的代码，并用真实测试证明修好了。**
 
@@ -66,6 +66,16 @@ Diagnostics
 | **C 级（弱契合）** | **从 0 到 1 写 Demo / 黑客松 / 纯网页端粘贴代码用户**：空仓库快速试错或无本地 Git 环境，防护流程收益较低。 | 仅在需要代码审查或体检第三方 Skill 时按需使用 |
 
 > **不适用场景**：如果你追求“一句话全自动生成整个大项目”，或只需纯非代码的办公写作工具，Repo Doctor 刻意强调的“只读优先、范围锁定、可验证回滚”机制会显得偏重，不建议强行套用。
+
+## 安全与隐私承诺
+
+- **零联网、零遥测、零运行时依赖**：`bin/` 与 `src/` 不发起任何外网 HTTP 请求，无任何遥测上报，`package.json` 的 `dependencies` 为空（仅 `npx` 拉包本身会访问 npm 源）。
+- **明确的文件写入边界**：
+  - `skills audit --installed`、`skills lint`、`project conventions`、`change check` 全程只读，不修改仓库或宿主目录。
+  - `npx repo-doctor-skills install` 仅写入目标 Skill 目录（默认 `~/.agents/skills`，或检测/指定的 `~/.claude/skills`、`~/.codex/skills`）及同级清单 `.repo-doctor-skills.json`，遇到本地已修改或未纳管的第三方 Skill 会立即停止，绝不静默覆盖。
+  - `hooks install` 与 `init --apply` 仅写入仓库内 `.repo-doctor/` 并在不覆盖原有用户配置的前提下合并宿主 Hook/MCP 配置。
+- **可完整无损卸载**：运行 `npx repo-doctor-skills uninstall --all`（保留所有第三方 Skill 与符号链接）及 `npx repo-doctor-skills hooks uninstall --host <codex|claude|cursor>`（保留用户原有 Hook 与 PR 验证证明）。
+- **可核验的发布与漏洞披露**：每个 GitHub Release 均附带 `SHA256SUMS-<tag>.txt` 与 `RELEASE_MANIFEST.txt`（可通过 `npm run release:verify-remote` 校对），后续标签发布通过 `.github/workflows/release.yml` 启用 npm OIDC 来源证明（`--provenance`）。安全漏洞私密报告入口见 [SECURITY.md](SECURITY.md)。
 
 ## 守护修复流程
 
