@@ -2,7 +2,7 @@
 
 [简体中文](RELEASE_NOTES_0.15.0.zh-CN.md)
 
-This is a stable non-prerelease targeting Git tag `v0.15.0` and npm dist-tag `latest`. Full-corpus Live-model validation is **UNKNOWN** and independent coordination acceptance is **incomplete** under the explicitly authorized [one-time v0.15.0 maintainer waiver](releases/RELEASE_WAIVER_0.15.0.md). All deterministic unit tests, static typecheck (`tsc --noEmit`), schema validation, strict `skills lint`, strict `skills audit`, build integrity, and cross-platform CI checks pass.
+This is a stable non-prerelease targeting Git tag `v0.15.0` and npm dist-tag `latest`. Full-corpus Live-model validation is **UNKNOWN** and independent coordination acceptance is **incomplete** under the explicitly authorized [one-time v0.15.0 maintainer waiver](RELEASE_WAIVER_0.15.0.md). All deterministic unit tests, static typecheck (`tsc --noEmit`), schema validation, strict `skills lint`, strict `skills audit`, build integrity, and cross-platform CI checks pass.
 
 ## Highlights
 
@@ -12,4 +12,4 @@ This is a stable non-prerelease targeting Git tag `v0.15.0` and npm dist-tag `la
 - **Surgical Dirty-Worktree Backport & Anti-Tamper Receipts**: Added `repo-doctor-skills workflow apply --id <id> [--apply]` (`applyIsolatedWorkflow`, MCP `repo_doctor_workflow_apply`) to backport verified isolated fixes into dirty main worktrees with hunk-level non-overlap checks and `.repo-doctor/patches/<id>.patch` conflict fallback; bound `workflow verify` and `receipt export` to a post-change worktree SHA-256 `treeDigest` so any post-verify edit automatically downgrades receipts to `STALE` (`edited_after_verify`).
 - **Core 7 Skill Refinements & Tiered Release Gate**: Upgraded the 7 Recommended core Skills with concrete engineering anti-pattern anchors, session reference deduplication, Repo Scars checks, and same-session authorized repair transitions; added `CORE_VERIFIED` tiered Live-model release gate support in `tools/release-metadata.mjs`.
 
-See [README](../README.md) · [Change Guard Demo](guides/change-guard-demo.md) · [CHANGELOG](../CHANGELOG.md).
+See [README](../../README.md) · [Change Guard Demo](../guides/change-guard-demo.md) · [CHANGELOG](../../CHANGELOG.md).

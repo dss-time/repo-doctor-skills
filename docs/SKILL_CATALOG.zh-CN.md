@@ -2,7 +2,7 @@
 
 > 此文件由 `tools/generate-skill-catalog.mjs` 基于 `packs/`、activation contracts 和插件 UI 元数据确定性生成。请勿手工编辑；运行 `node tools/generate-skill-catalog.mjs` 更新。
 
-本目录对应项目版本 `0.15.0` 的当前工作树，收录 3 个 active Pack 中的 39 个 active Skill。当前其中 39 个配置了插件兼容产物和独立 ChatGPT ZIP，0 个仅进入常规跨平台构建产物。相邻 Skill 来自 329 条 activation contract 以及 canonical description 中明确提到的 Skill。
+本目录对应项目版本 `0.15.1` 的当前工作树，收录 3 个 active Pack 中的 39 个 active Skill。当前其中 39 个配置了插件兼容产物和独立 ChatGPT ZIP，0 个仅进入常规跨平台构建产物。相邻 Skill 来自 329 条 activation contract 以及 canonical description 中明确提到的 Skill。
 
 这里的 **beta** 表示已经可以公开使用并通过当前仓库的 contract、构建和文档验证，但仍需要真实环境反馈。`stable` 也只表示成熟度更高，不代表绝对无 Bug。各版本的 Live-model 评测状态与归档报告见[测试与评测](TESTING_AND_EVALUATION.zh-CN.md)和[发布归档](releases/)。
 

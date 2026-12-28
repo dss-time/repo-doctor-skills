@@ -8,6 +8,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-28
+
+Patch release targeting Git tag `v0.15.1` and npm `latest`. Full-corpus Live-model validation remains UNKNOWN under the explicit [one-time v0.15.1 maintainer waiver](docs/releases/RELEASE_WAIVER_0.15.1.md) (no Skill instructions changed since v0.15.0). All deterministic tests, static typecheck, schema validation, strict `skills lint` and `skills audit` checks, build integrity, and cross-platform CI gates remain mandatory.
+
+### Added
+
+- Add `.github/workflows/release.yml` and `tools/prepare-release-assets.mjs` for automated GitHub Release asset preparation/verification and npm OIDC Trusted Publishing (`npm publish --provenance`).
+- Add `.github/workflows/scorecard.yml` for automated OpenSSF Scorecard analysis and GitHub Code Scanning SARIF upload.
+- Add anonymized 552-Skill public ecosystem audit reports (`docs/reports/2026-12-skills-ecosystem-audit.md`, `docs/reports/2026-12-skills-ecosystem-audit.zh-CN.md`) and VHS demo tape (`docs/assets/demo/skills-audit.tape`).
+
+### Changed
+
+- Refresh `README.md` and `README.zh-CN.md` first screens with Scope Gate / Change Guard / `skills audit` quickstart, OpenSSF Scorecard and XERJ badges, verified Security & Privacy Guarantees, and suitability tiers.
+
+### Fixed
+
+- Stabilize packed CLI tarball tests on Windows (`tests/unit/test-npm-tarball.mjs`) by installing the local tarball once into an isolated consumer workspace instead of repeated `npx` invocations.
+
+### Documentation
+
+- Add bilingual v0.15.1 release notes (`docs/RELEASE_NOTES_0.15.1.md`, `docs/RELEASE_NOTES_0.15.1.zh-CN.md`), one-time waiver record (`docs/releases/RELEASE_WAIVER_0.15.1.md`), and update `SECURITY.md` with GitHub Private Vulnerability Reporting and response SLAs.
+
+### Security
+
+- Pin all GitHub Actions across `ci.yml`, `action.yml`, `release.yml`, and `scorecard.yml` to 40-character commit SHAs and enforce SHA pinning in `tests/unit/test-ci-workflow.mjs`.
+
 ## [0.15.0] - 2026-12-15
 
 Stable non-prerelease targeting Git tag `v0.15.0` and npm `latest`. Full-corpus Live-model validation is UNKNOWN and independent coordination acceptance is incomplete under the explicit [one-time v0.15.0 maintainer waiver](docs/releases/RELEASE_WAIVER_0.15.0.md). All deterministic tests, static typecheck, schema validation, strict `skills lint` and `skills audit` checks, build integrity, and cross-platform CI gates remain mandatory.
@@ -902,3 +928,4 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 [0.13.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.13.0-beta.1...v0.13.0
 [0.14.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.13.0...v0.14.0
 [0.15.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.14.0...v0.15.0
+[0.15.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.15.0...v0.15.1
