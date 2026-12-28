@@ -509,4 +509,4 @@ npx repo-doctor-skills project refresh --revision 1 --apply
 
 ## 完整文档
 
-[用户手册](docs/USER_MANUAL.zh-CN.md) · [快速上手](docs/QUICK_START.zh-CN.md) · [Skill 目录](docs/SKILL_CATALOG.zh-CN.md) · [高级用法](docs/ADVANCED_USAGE.zh-CN.md) · [工作流手册](docs/WORKFLOW_COOKBOOK.zh-CN.md) · [按问题选择](docs/guides/problem-to-skill.zh-CN.md) · [安全模型](docs/SECURITY_MODEL.md) · [发布说明](docs/RELEASE_NOTES_0.15.0.zh-CN.md) · [参与贡献](CONTRIBUTING.md)
+[用户手册](docs/USER_MANUAL.zh-CN.md) · [快速上手](docs/QUICK_START.zh-CN.md) · [Skill 目录](docs/SKILL_CATALOG.zh-CN.md) · [高级用法](docs/ADVANCED_USAGE.zh-CN.md) · [工作流手册](docs/WORKFLOW_COOKBOOK.zh-CN.md) · [按问题选择](docs/guides/problem-to-skill.zh-CN.md) · [安全模型](docs/SECURITY_MODEL.md) · [发布说明](docs/RELEASE_NOTES_0.15.1.zh-CN.md) · [参与贡献](CONTRIBUTING.md)
