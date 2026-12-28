@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build, verify, and publish release
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run release validation gates
+        run: |
+          npm run typecheck
+          npm run validate
+          npm run test:core
+          npm run test:ux
+          npm run build
+          npm run docs:check
+          npm run quality:check
+          node bin/repo-doctor-skills.mjs skills lint skills --strict
+          node bin/repo-doctor-skills.mjs skills audit skills --strict
+          npm run release:check
+
+      - name: Prepare GitHub Release assets
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node tools/prepare-release-assets.mjs --tag "$RELEASE_TAG"
+
+      - name: Publish or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          NOTES_FILE="docs/RELEASE_NOTES_${VERSION}.md"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/release-assets/* --clobber
+          else
+            gh release create "$RELEASE_TAG" dist/release-assets/* \
+              --title "Repo Doctor ${RELEASE_TAG}" \
+              --notes-file "$NOTES_FILE"
+          fi
+
+      - name: Verify uploaded GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node tools/verify-release-assets.mjs --tag "$RELEASE_TAG"
+
+      - name: Publish npm package with OIDC provenance
+        run: npm publish --provenance --access public

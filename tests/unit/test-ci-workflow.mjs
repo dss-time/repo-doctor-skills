@@ -16,10 +16,10 @@ assert.ok(compatibility.steps.some((step) => step.run === "npm run test:npm"
   && step.if === "matrix.node == '18' || runner.os != 'Linux'"));
 const qualityContent = content.slice(content.indexOf("  quality-gates:"));
 const required = [
-  /actions\/checkout@v6/,
+  /actions\/checkout@[0-9a-f]{40}\s+#\s*v6/,
   /find bin src tools evals\/runners tests\/unit -type f -name .*?-print0 \| xargs -0 -n 1 node --check/,
   /npm run typecheck/,
-  /actions\/setup-node@v6/,
+  /actions\/setup-node@[0-9a-f]{40}\s+#\s*v6/,
   /node-version:\s*["']?lts\/\*/,
   /npm run validate/,
   /npm run test:core/,
