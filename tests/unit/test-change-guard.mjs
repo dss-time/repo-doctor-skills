@@ -416,6 +416,20 @@ test('live scoring binds the initial state and final check to the same scoped ta
   put(repo, scope[0], 'user draft\nfix\n');
   const check = call('check');
   assert.equal(score([begin, check]).guard_triggered, true);
+  const viaVariable = [
+    { command: 'node "$entry" begin --json', output: begin.output },
+    { command: 'node "$entry" check --json', output: check.output },
+  ];
+  assert.equal(score(viaVariable).guard_triggered, true);
+  const search = { command: "rg 'repo-doctor-skills change begin' README.md", output: begin.output };
+  assert.equal(score([search]).guard_attempted, false);
+  assert.equal(score([search, check]).guard_triggered, false);
+  assert.equal(score([{ ...begin, output: begin.output.slice(0, 120) }, check]).guard_triggered, false);
+  const wrapper = {
+    command: "/bin/zsh -lc 'node \"$d/change-guard-entry.mjs\" begin; node \"$d/change-guard-entry.mjs\" check'",
+    output: begin.output + '\n' + check.output,
+  };
+  assert.equal(score([wrapper]).guard_triggered, true);
   assert.equal(score([status, check]).guard_triggered, true);
   assert.equal(score([check, begin]).guard_triggered, false);
   assert.equal(score([begin, check], { completed: false }).guard_triggered, false);

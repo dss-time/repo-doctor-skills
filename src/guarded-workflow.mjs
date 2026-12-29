@@ -85,6 +85,13 @@ function createCandidate(root, worktree, noHooks, head, files) {
     '-c', 'commit.gpgSign=false', 'commit', '--allow-empty', '-m', 'Approved temporary workspace snapshot']);
 }
 
+function assertUnprotected(observed) {
+  if (observed.aliases.some(relative => protectedPath(relative)
+    || observed.protectedPaths.some(item => withinScope(relative, [item]) || withinScope(item, [relative])))) {
+    throw new Error('A scope path overlaps a protected path');
+  }
+}
+
 export async function isolateWorkflow(root, { id, scope, host, verifyCommand, shellPolicy, snapshotDirty = false }) {
   validateChangeGuardId(id);
   if (shellPolicy !== undefined && !host) throw new Error('--shell-policy requires --host');
@@ -95,10 +102,7 @@ export async function isolateWorkflow(root, { id, scope, host, verifyCommand, sh
     throw new Error('The original Git state or scope could not be verified');
   }
   const overlap = (left, right) => withinScope(left, [right]) || withinScope(right, [left]);
-  if (original.aliases.some(relative => protectedPath(relative)
-    || original.protectedPaths.some(item => overlap(item, relative)))) {
-    throw new Error('A scope path overlaps a protected path');
-  }
+  assertUnprotected(original);
   const overlapping = [...new Set(original.dirtyPaths.filter(relative => original.aliases.some(item => overlap(item, relative))))];
   if (overlapping.length && !snapshotDirty) {
     throw new Error('The selected scope overlaps preexisting work. Specify exact files and use --snapshot-dirty only with authorization to reproduce those edits');
@@ -388,6 +392,15 @@ export function applyIsolatedWorkflow(root, {
     throw new Error('Candidate diff contains possible credentials; redact before backporting');
   }
 
+  // The candidate does not inherit changes to the original project's local policy.
+  const checkDestination = () => {
+    const current = inspectGuardScope(resolvedRoot, changedPaths);
+    if (current.head !== expectedOriginalHead || current.findings.length) {
+      throw new Error('Original repository HEAD or destination scope could not be verified');
+    }
+    assertUnprotected(current);
+  };
+  checkDestination();
   const checkApply = runGitWithInput(
     resolvedRoot,
     ['apply', '--check', '--whitespace=nowarn', '-'],
@@ -440,6 +453,7 @@ export function applyIsolatedWorkflow(root, {
 
   const rootIndexPath = path.join(resolvedRoot, '.git', 'index');
   const indexBefore = existsSync(rootIndexPath) ? readFileSync(rootIndexPath) : null;
+  checkDestination();
   const performApply = runGitWithInput(
     resolvedRoot,
     ['apply', '--whitespace=nowarn', '-'],

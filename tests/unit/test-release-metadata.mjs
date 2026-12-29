@@ -16,6 +16,7 @@ import {
   inspectReleaseMetadata,
   releaseContract,
   promotionEvidenceVersion,
+  waiverContentDigest,
 } from "../../tools/release-metadata.mjs";
 import { liveEvidenceBinding, assertLiveEvidenceBinding } from "../../evals/runners/live-evidence-binding.mjs";
 
@@ -262,7 +263,32 @@ assert.equal(releaseContract.liveModelPublicKey, "tools/live-evidence-public.pem
 assert.equal(releaseContract.liveModelEvidenceVersion, "0.15.1");
 
 const coordinationMissing = `${releaseContract.coordinationReport}: missing`;
-assert.deepEqual(inspectReleaseMetadata(repositoryRoot, releaseContract).errors, []);
+const currentErrors = inspectReleaseMetadata(repositoryRoot, releaseContract).errors;
+assert.deepEqual(currentErrors, [
+  `${releaseContract.liveModelWaiver.record}: waiver does not match the original v0.15.1 release content`,
+  "release contract: Live-model status UNKNOWN is not release-eligible; expected PASS or CORE_VERIFIED",
+  coordinationMissing,
+], "changed development content must reopen both formal gates");
+
+const waiverRoot = mkdtempSync(path.join(tmpdir(), "rd-waiver-"));
+try {
+  const inputs = ["packs", "skills", "plugins", "adapters", "bin", "src", "tools"].map(dir => dir + "/fixture");
+  inputs.push("package.json", "package-lock.json", "waiver.md");
+  for (const file of inputs) {
+    mkdirSync(path.dirname(path.join(waiverRoot, file)), { recursive: true });
+    writeFileSync(path.join(waiverRoot, file), "original");
+  }
+  const digest = () => waiverContentDigest(waiverRoot, "0.15.1", "waiver.md");
+  const original = digest();
+  for (const file of inputs) {
+    writeFileSync(path.join(waiverRoot, file), "updated");
+    assert.notEqual(digest(), original, file + " must invalidate historical authorization");
+    writeFileSync(path.join(waiverRoot, file), "original");
+  }
+  assert.equal(digest(), original);
+} finally {
+  rmSync(waiverRoot, { recursive: true, force: true });
+}
 const stableWaiver = releaseContract.liveModelWaiver;
 for (const overrides of [
   { projectVersion: "0.15.2" },

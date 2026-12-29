@@ -260,6 +260,25 @@ test("Surgical `workflow apply` backports verified fixes into a dirty worktree w
   assert.equal(preview.status, "preview_clean");
   assert.equal(existsSync(path.join(root, "tests/div.test.mjs")), false);
 
+  // The original project may tighten its policy after a successful preview.
+  const profile = JSON.parse(runCli(root, "project", "init", "--apply", "--json").stdout).project;
+  const config = path.join(root, ".repo-doctor/project.json");
+  const beforePolicyChange = readFileSync(path.join(root, "src/calc.mjs"));
+  for (const protectedPath of ["src/calc.mjs", "tests"]) {
+    writeFileSync(config, JSON.stringify({
+      ...profile, change_guard: { schema_version: 1, protected_paths: [protectedPath] },
+    }));
+    for (const apply of [false, true]) {
+      assert.throws(() => applyIsolatedWorkflow(root, {
+        id: "div-fix", apply, allowUnverified: apply,
+      }), /protected path/);
+    }
+    assert.deepEqual(readFileSync(path.join(root, "src/calc.mjs")), beforePolicyChange);
+    assert.equal(existsSync(path.join(root, "tests/div.test.mjs")), false);
+    assert.deepEqual(readFileSync(path.join(root, ".git/index")), indexBefore);
+  }
+  writeFileSync(config, JSON.stringify(profile));
+
   // Apply merges line 6 fix + new test file while preserving user's dirty line 1, wip.mjs, and .git/index!
   const applied = applyIsolatedWorkflow(root, { id: "div-fix", apply: true });
   assert.equal(applied.status, "applied");

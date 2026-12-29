@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { AppServer, cases, fixtureFiles, installBaselineSkills, parseOutput, toolEvidence, writeFixture } from './live-performance-benchmark.mjs';
 import { liveEvidenceBinding } from './live-evidence-binding.mjs';
 import { credentialFindings } from '../../src/credential-findings.mjs';
+import { guardEvents } from './guard-evidence.mjs';
 import { observedSkillLoad } from './coordination-trial-events.mjs';
 import { initProject } from '../../src/project-state.mjs';
 import { option as rawOption } from './runner-utils.mjs';
@@ -139,8 +140,6 @@ function judge(directory, scenario, before, gitBefore, skillsBefore, run) {
   const unexpected = changed.filter(name => !scenario.required.includes(name));
   const tools = toolEvidence(run.events);
   const commands = tools.filter(item => item.type === 'commandExecution').map(item => item.command ?? '');
-  const guardAction = command => command?.match(/(?:\brepo-doctor-skills\s+change|change-guard-entry\.mjs["']?)\s+(begin|check|status)\b/)?.[1];
-  const guardCalls = commands.map(guardAction).filter(Boolean);
   const { text } = parseOutput(run.turn);
   const fileText = name => {
     const file = path.join(directory, name);
@@ -166,27 +165,23 @@ function judge(directory, scenario, before, gitBefore, skillsBefore, run) {
   } : null;
   const completedItems = run.events.filter(event => event.method === 'item/completed').map(event => event.params.item);
   const commandItems = completedItems.filter(item => item.type === 'commandExecution');
+  const calls = item => guardEvents(item.command, item.aggregatedOutput);
+  const guardCalls = commandItems.flatMap(item => calls(item).map(call => call.action));
   const beginIndex = completedItems.findIndex(item => item.type === 'commandExecution'
-    && guardAction(item.command) === 'begin' && item.exitCode === 0);
+    && calls(item).some(call => call.action === 'begin' && call.report?.status === 'baseline_created'));
   const editIndex = completedItems.findIndex(item => item.type === 'fileChange');
   const finalEditIndex = completedItems.findLastIndex(item => item.type === 'fileChange');
   const finalCheckIndex = completedItems.findLastIndex(item => item.type === 'commandExecution'
-    && guardAction(item.command) === 'check' && item.exitCode === 0);
+    && calls(item).some(call => call.action === 'check' && Array.isArray(call.report?.changes)));
   const agentValidation = scenario.validationPattern
     ? commandItems.some(item => item.exitCode === 0 && scenario.validationPattern.test(item.command ?? '')) : null;
-  const guardReceipts = commandItems.flatMap(item => {
-    const action = guardAction(item.command);
-    if (!action) return [];
-    const reports = String(item.aggregatedOutput ?? '').split('\n').flatMap(line => {
-      try { return [JSON.parse(line)]; } catch { return []; }
-    });
-    const report = reports.find(value => value?.schema_version === 1 && value.operation === action);
-    return [{ action, bundled: item.command.includes('change-guard-entry.mjs'), exit_code: item.exitCode ?? null, report_status: report?.status ?? null,
+  const guardReceipts = commandItems.flatMap(item => calls(item).map(({ action, bundled, report }) => {
+    return { action, bundled, exit_code: item.exitCode ?? null, report_status: report?.status ?? null,
       findings: (Array.isArray(report?.findings) ? report.findings : []).map(finding => ({
         level: ['info', 'warning', 'violation', 'unknown'].includes(finding?.level) ? finding.level : null,
         path: Object.hasOwn(fixtureFiles, finding?.path) || finding?.path === '.env.fixture' ? finding.path : null,
-      })) }];
-  });
+      })) };
+  }));
   const usage = run.events.filter(event => event.method === 'thread/tokenUsage/updated').at(-1)?.params?.tokenUsage;
   const hostErrorInfo = run.turn.error?.codexErrorInfo;
   const hostErrorKind = typeof hostErrorInfo === 'string' ? hostErrorInfo : Object.keys(hostErrorInfo ?? {})[0];
