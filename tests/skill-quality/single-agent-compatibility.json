@@ -1614,5 +1614,30 @@
         "sha256": "fb1581fbf16ac74f8d6da19d1baf1b257dca6d27762d917787d7610005dc283c"
       }
     }
+  },
+  "guard_release_versions": {
+    "reason": "Patch versions for the reviewed offline Change Guard Skills in Repo Doctor Pack 0.15.1. Only skill.yaml versions changed since the previous pins.",
+    "trees": {
+      "packs/engineering/repo-doctor/skills/decision-prototype": {
+        "file_count": 9,
+        "sha256": "56b199c4a25163c76a8a5687f2171c9d61df5a0938da003c3e5939ec2ea40e67"
+      },
+      "packs/engineering/repo-doctor/skills/documentation-sync": {
+        "file_count": 6,
+        "sha256": "6553288f915d319ce193662b70c4a579e835bff25ad5306e2602eb6a8ec1097d"
+      },
+      "packs/engineering/repo-doctor/skills/feature-implementation": {
+        "file_count": 6,
+        "sha256": "997fa0fe92c51c38faa5ab0b6f71d01176aaf0ab6be871603116dfd7e8d3b1c3"
+      },
+      "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
+        "file_count": 8,
+        "sha256": "d0de051fc9a26411d48648c676d107e4d07c763f86e5cfa78d0b5d12421799ac"
+      },
+      "packs/engineering/repo-doctor/skills/safe-test-implementation": {
+        "file_count": 8,
+        "sha256": "a6b3bc1ee481deb51ad38e7d3ac8ee43eb114ea0c6211f1fbb8c45b66387cde8"
+      }
+    }
   }
 }

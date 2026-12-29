@@ -250,25 +250,40 @@ assert.deepEqual(
   ["draft", "beta", "stable", "deprecated"],
   "Pack Schema must use the lifecycle status vocabulary",
 );
-assert.equal(releaseContract.projectVersion, "0.15.1");
+assert.equal(releaseContract.projectVersion, "0.15.2");
 assert.equal(releaseContract.releaseChannel, "stable");
-assert.equal(releaseContract.liveModelStatus, "UNKNOWN");
-assert.deepEqual(releaseContract.liveModelWaiver, {
+assert.equal(releaseContract.liveModelWaiver, null);
+assert.equal(releaseContract.coordinationWaiver, null);
+assert.equal(releaseContract.liveModelPublicKey, "tools/live-evidence-public.pem");
+assert.equal(releaseContract.liveModelEvidenceVersion, releaseContract.projectVersion);
+assert.equal(releaseContract.coordinationReport, "tests/reports/coordination-release-0.15.2.json");
+
+const stableWaiver = {
   authorized: true,
   version: "0.15.1",
   scope: "live-model-and-coordination-status-only",
   record: "docs/releases/RELEASE_WAIVER_0.15.1.md",
-});
-assert.equal(releaseContract.liveModelPublicKey, "tools/live-evidence-public.pem");
-assert.equal(releaseContract.liveModelEvidenceVersion, "0.15.1");
-
-const coordinationMissing = `${releaseContract.coordinationReport}: missing`;
-const currentErrors = inspectReleaseMetadata(repositoryRoot, releaseContract).errors;
-assert.deepEqual(currentErrors, [
-  `${releaseContract.liveModelWaiver.record}: waiver does not match the original v0.15.1 release content`,
+};
+const historicalContract = {
+  ...releaseContract,
+  projectVersion: "0.15.1",
+  liveModelStatus: "UNKNOWN",
+  liveModelWaiver: stableWaiver,
+  coordinationReport: "tests/reports/coordination-release-0.15.1.json",
+};
+const coordinationMissing = `${historicalContract.coordinationReport}: missing`;
+const historicalErrors = inspectReleaseMetadata(repositoryRoot, historicalContract).errors;
+for (const error of [
+  `${stableWaiver.record}: waiver does not match the original v0.15.1 release content`,
   "release contract: Live-model status UNKNOWN is not release-eligible; expected PASS or CORE_VERIFIED",
   coordinationMissing,
-], "changed development content must reopen both formal gates");
+]) assert.ok(historicalErrors.includes(error), error);
+
+const unauthorized = inspectReleaseMetadata(repositoryRoot, {
+  ...releaseContract, liveModelStatus: "UNKNOWN",
+  liveModelWaiver: { ...stableWaiver, version: releaseContract.projectVersion },
+});
+assert.ok(unauthorized.errors.some(error => error.includes("cannot waive Live-model validation")));
 
 const waiverRoot = mkdtempSync(path.join(tmpdir(), "rd-waiver-"));
 try {
@@ -289,7 +304,6 @@ try {
 } finally {
   rmSync(waiverRoot, { recursive: true, force: true });
 }
-const stableWaiver = releaseContract.liveModelWaiver;
 for (const overrides of [
   { projectVersion: "0.15.2" },
   {
@@ -301,7 +315,7 @@ for (const overrides of [
   { liveModelWaiver: { ...stableWaiver, scope: "all-release-gates" } },
   { liveModelWaiver: { ...stableWaiver, record: "docs/missing-waiver.md" } },
 ]) {
-  const { errors } = inspectReleaseMetadata(repositoryRoot, { ...releaseContract, ...overrides });
+  const { errors } = inspectReleaseMetadata(repositoryRoot, { ...historicalContract, ...overrides });
   assert.ok(errors.length > 0, `invalid stable waiver override must fail closed: ${JSON.stringify(overrides)}`);
   assert.ok(errors.includes(coordinationMissing), `coordination gate must stay closed when waiver is invalid: ${JSON.stringify(overrides)}`);
 }
@@ -393,7 +407,7 @@ try {
 assert.deepEqual(
   Object.fromEntries(releaseContract.packs.map((pack) => [pack.id, pack.version])),
   {
-    "engineering.repo-doctor": "0.15.0",
+    "engineering.repo-doctor": "0.15.1",
     "productivity.productivity-toolkit": "0.2.0",
     "engineering.skill-maintainer": "0.2.1",
   },
@@ -528,12 +542,12 @@ expectFailure(
 
 const historicalWaiver = {
   authorized: true,
-  version: releaseContract.projectVersion,
+  version: historicalContract.projectVersion,
   scope: "live-model-status-only",
   record: "docs/releases/RELEASE_PREPARATION_0.3.0.md",
 };
 const missingWaiver = inspectReleaseMetadata(repositoryRoot, {
-  ...releaseContract,
+  ...historicalContract,
   releaseChannel: "stable",
   liveModelStatus: "UNKNOWN",
   liveModelWaiver: null,
@@ -543,7 +557,7 @@ assert.ok(
   "stable UNKNOWN Live-model status must require explicit authorization",
 );
 const broadWaiver = inspectReleaseMetadata(repositoryRoot, {
-  ...releaseContract,
+  ...historicalContract,
   releaseChannel: "stable",
   liveModelStatus: "UNKNOWN",
   liveModelWaiver: { ...historicalWaiver, scope: "all-release-gates" },

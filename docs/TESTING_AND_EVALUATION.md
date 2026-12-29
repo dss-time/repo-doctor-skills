@@ -101,6 +101,8 @@ node evals/runners/live-codex-advanced-validation.mjs \
   --output "tests/reports/live-codex-skill-validation-$VERSION.json"
 ```
 
+For `CORE_VERIFIED`, add `--recommended-only` to the plan and both signed stages. Install all 39 Skills for discovery. The runner includes every case that depends on any Recommended Skill, including adjacent routes and complete workflows. A passing subset cannot certify the full suite. Both release paths require the separate coordination trial.
+
 For an incremental run, append `--baseline /path/to/previous-signed-report.json` to all three commands. Keep the candidate report and core output distinct from the baseline. Set the release contract’s `liveModelReport` to the final JSON when declaring `PASS`; then run `npm run release:check`. The gate checks the signature, current source and runtime hashes, and the exact case inventory. The report records fresh and reused counts and the original run version for every reused case.
 
 A change to a Skill, its installed resources, or a consumed shared reference reruns its dependent cases. Routing metadata changes also rerun implicit and adjacent routing cases. An affected workflow reruns from its first step. Evaluator changes invalidate that evidence, and a different model or Codex CLI version requires a full run with no baseline. The signing key attests the maintainer’s run; it does not provide a model-provider signature or attest that the provider’s behavior has stayed fixed. Coordination and the other release gates still run independently.

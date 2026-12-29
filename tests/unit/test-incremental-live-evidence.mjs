@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } f
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { recommendedSkills } from "../../src/install.mjs";
 import { fileURLToPath } from "node:url";
 import {
   caseManifest, loadLiveSigningKey, planLiveReuse, signLiveReport, verifyLiveReport, withCaseEvidence,
@@ -122,4 +123,23 @@ test("body, shared inputs, routing and fixtures invalidate their dependent cases
     assert.equal(reused.has(ownCase), false);
     assert.equal(reused.has(`${skill}--explicit-zh-CN`), true);
   });
+});
+
+test("the recommended plan covers every dependent case and cannot certify the full suite", async () => {
+  const saved = process.argv;
+  try {
+    process.argv = [...saved, "--plan", "--recommended-only"];
+    const { releaseEntries } = await import("../../evals/runners/live-codex-validation.mjs");
+    const entries = releaseEntries();
+    const expected = original.filter(item => item.skills.some(skill => recommendedSkills.includes(skill)));
+    assert.deepEqual(entries, expected);
+    const groups = new Set(entries.map(entry => entry.group));
+    assert.deepEqual(entries, original.filter(entry => groups.has(entry.group)));
+    assert.ok(entries.length > 0 && entries.length < original.length);
+    const signed = signLiveReport(passingReport(entries), privateKey);
+    verifyLiveReport(signed, pem, { entries });
+    assert.throws(() => verifyLiveReport(signed, pem, { entries: original }), /incomplete or stale/);
+  } finally {
+    process.argv = saved;
+  }
 });

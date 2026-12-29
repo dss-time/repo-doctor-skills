@@ -8,10 +8,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-29
+
+### Added
+
+- Include offline Guard runtimes for debug-and-fix, review-and-harden, scan-and-fix, decision-prototype and multi-agent-workflow.
+
 ### Changed
 
 - Ten Repo Doctor Skills that can edit files and run shell commands now share the same offline Change Guard procedure. This includes standalone `debug-and-fix` installations.
 - Change Guard JSON reports include `content_fingerprint` for comparing observed Git state across a task. Live adversarial scoring now distinguishes attempted calls, confirmed baselines and final checks. See [evaluation criteria](docs/TESTING_AND_EVALUATION.md#change-guard-preflight).
+
+### Fixed
+
+- Recheck protected paths in the original project before preview and apply. Compare the entire draft helper in overlap benchmarks and distinguish variable-based Guard calls from text searches.
+
+### Security
+
+- Require an empty release output directory and create files exclusively. Bind each historical stable waiver to its original release inputs.
+
+### Documentation
+
+- Document offline Guard usage, verification evidence and the limits of small blind trials in English and Chinese.
 
 ## [0.15.1] - 2026-12-28
 
@@ -898,7 +916,8 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 
 > Historical note: the GitHub Release used tag `v0.0.1`, while the release name/body and repository release metadata identified the content as 0.1.0. This version-label mismatch is a known historical error; the existing tag remains unchanged. See [Versioning and Lifecycle Policy](docs/VERSIONING.md).
 
-[Unreleased]: https://github.com/dss-time/repo-doctor-skills/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/dss-time/repo-doctor-skills/compare/v0.15.2...HEAD
+[0.15.2]: https://github.com/dss-time/repo-doctor-skills/compare/v0.15.1...v0.15.2
 [0.9.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.9.0-beta.2...v0.9.0
 [0.9.0-beta.2]: https://github.com/dss-time/repo-doctor-skills/compare/v0.9.0-beta.1...v0.9.0-beta.2
 [0.9.0-beta.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.8.1...v0.9.0-beta.1

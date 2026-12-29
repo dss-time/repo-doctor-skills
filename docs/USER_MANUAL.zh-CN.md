@@ -1,6 +1,6 @@
 # Repo Doctor 用户手册
 
-> 当前源码：39 个 Skill / Repo Doctor 32 个。GitHub v0.15.1 提供受控隔离修复工作流、宿主 Hook、PR 验证证明、离线 `skills lint`、GitHub Action、编程式 JS API 与 stdio MCP Server。[样例](guides/delivery-examples.zh-CN.md)。
+> 当前源码：39 个 Skill / Repo Doctor 32 个。GitHub v0.15.2 提供受控隔离修复工作流、宿主 Hook、PR 验证证明、离线 `skills lint`、GitHub Action、编程式 JS API 与 stdio MCP Server。[样例](guides/delivery-examples.zh-CN.md)。
 
 这份手册先给新用户一条最短可用路径。平台打包与维护者细节统一放在[高级用法](ADVANCED_USAGE.zh-CN.md)。
 
@@ -136,7 +136,7 @@ Fast 不代表跳过安全，Audit 也不会用于每一个小问题。只有任
 
 ### 先理解两个版本层级
 
-- **Project Release Version（项目发布版本）**标识一个经过测试的仓库发布快照，例如 GitHub Release `v0.15.1`。
+- **Project Release Version（项目发布版本）**标识一个经过测试的仓库发布快照，例如 GitHub Release `v0.15.2`。
 - **Plugin / Pack Component Version（插件 / Pack 组件版本）**标识单独分发的组件，例如 Repo Doctor `0.15.1` 或 Productivity Toolkit `0.2.0`。
 
 两者描述不同层级，因此不要求相同。一次项目发布可以包含自身契约没有变化的组件。
@@ -146,10 +146,10 @@ Fast 不代表跳过安全，Audit 也不会用于每一个小问题。只有任
 本项目不宣传或保证自动更新能力。
 
 1. 阅读发布说明，选择你信任的准确 release tag。
-2. 刷新或替换已配置的 marketplace source，使它指向该 tag。下面的命令选择公开稳定版 `v0.15.1`。
+2. 刷新或替换已配置的 marketplace source，使它指向该 tag。下面的命令选择公开稳定版 `v0.15.2`。
 
    ```bash
-   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.1
+   codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.2
    ```
 
 3. 使用当前宿主提供的控件重新安装或刷新 **Repo Doctor**。

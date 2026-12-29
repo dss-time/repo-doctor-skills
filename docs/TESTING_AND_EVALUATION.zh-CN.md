@@ -101,6 +101,8 @@ node evals/runners/live-codex-advanced-validation.mjs \
   --output "tests/reports/live-codex-skill-validation-$VERSION.json"
 ```
 
+选择 `CORE_VERIFIED` 时，在查看计划和两阶段签名命令中均追加 `--recommended-only`。仍须安装全部 39 个 Skill 进行发现检查。评测包含依赖任一推荐 Skill 的所有用例，包括相邻路由和完整工作流。核心评测通过不能作为全量通过的证据。两种发布方式都要单独完成协调验收。
+
 增量运行时，给三条命令都加上 `--baseline /path/to/previous-signed-report.json`。核心阶段输出、最终候选报告与基线使用不同路径。发布合同声明 `PASS` 时，将 `liveModelReport` 指向最终 JSON，再运行 `npm run release:check`。门禁检查签名、当前源码与运行时哈希，以及完整用例清单。报告记录本次实跑与复用数量，以及每个复用案例的原始评测版本。
 
 Skill 正文、安装资源或引用的共享文件有变化时，会重跑相关用例。路由元数据改变时还会重跑隐式和相邻路由用例。受影响的工作流从第一步重跑。评测逻辑变化会让旧证据失效，切换模型或 Codex CLI 版本时需移除基线跑全量。签名证明维护者认可这次评测记录，无法证明模型提供方的行为始终一致。协调验收和其他发布门禁继续单独执行。
