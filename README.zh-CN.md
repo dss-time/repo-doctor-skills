@@ -145,9 +145,14 @@ Stop 阶段会在 `.repo-doctor/hooks/` 下生成 PR 验证证明，如实记录
 
 ### 独立使用 Change Guard 与导出 PR 证明
 
+当前源码构建的 10 个 Repo Doctor Skill 已内置 Change Guard，包括 `debug-and-fix`。只要有 Git、Node.js 和写入本地诊断状态的权限，就能离线运行，无需全局安装 CLI。修改已有用户改动、受保护路径或公共契约前应建立基线。只读任务和干净工作区中的低风险修改可以跳过。宿主 Hook 需要单独配置。
+
+手动使用时，为每个任务选择新的小写 ID。多个授权路径分别传入 `--scope`。最后一次修改后用同一 ID 检查，并保留完整 JSON，供[评测核对](docs/TESTING_AND_EVALUATION.zh-CN.md#change-guard-预检)。
+
 ```bash
-# 在不修改 Git 暂存区和工作树的前提下建立/核对变更基线
-npx repo-doctor-skills change begin --id scoped-fix --scope src/parser.ts
+# 基线保存在 .repo-doctor/changes/，不改动暂存区
+npx repo-doctor-skills change begin --id scoped-fix --scope src/parser.ts --json
+# 完成授权范围内的修改后，检查最终状态。
 npx repo-doctor-skills change check --id scoped-fix --json
 npx repo-doctor-skills change status --id scoped-fix
 

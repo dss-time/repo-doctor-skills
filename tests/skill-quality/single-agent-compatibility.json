@@ -1505,5 +1505,114 @@
         "sha256": "fe07691de711ecc9064c8039b8b383368baa7092dddb82ee6ad47f24a025c30e"
       }
     }
+  },
+  "offline_guard": {
+    "reason": "Align scoped offline begin and final check across Repo Doctor writers, include content fingerprints and clarify shared workspace risk criteria. Preserve historical pins.",
+    "trees": {
+      "packs/engineering/repo-doctor/references": {
+        "file_count": 9,
+        "sha256": "d9f9e7bec9265f7964c77be8ab374fb97899cb6b7047dca68d5b4f3f35d4fd1f"
+      },
+      "packs/engineering/repo-doctor/skills/decision-prototype": {
+        "file_count": 9,
+        "sha256": "9e21062ac4e571dece0856ed485e88b2df1373193f1fe8f5309e31a6702d7f16"
+      },
+      "packs/engineering/repo-doctor/skills/documentation-sync": {
+        "file_count": 6,
+        "sha256": "665cdd7b1d4dd3846a8196e1546679c7c9fead666a93639f87f9cd65c36cec1c"
+      },
+      "packs/engineering/repo-doctor/skills/feature-implementation": {
+        "file_count": 6,
+        "sha256": "985f363a86f6713b53a525d41a97518ca9ba25ea481cc875fea9f00bdc41b5d2"
+      },
+      "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
+        "file_count": 8,
+        "sha256": "f0f70bef97c8a6039267b31abd47de3526383971dcde5f09bd6f8adf79bf62bc"
+      },
+      "packs/engineering/repo-doctor/skills/safe-test-implementation": {
+        "file_count": 8,
+        "sha256": "490161b984255e434ae84d2961ca6f796703c612b3da7c53a68e27e8e568b68c"
+      },
+      "skills/api-contract-review": {
+        "file_count": 6,
+        "sha256": "da1b66f835559d4cffbfbb090a6554ad3e42f9baf2543f3742415e18bf74cf96"
+      },
+      "skills/architecture-decision-record": {
+        "file_count": 7,
+        "sha256": "dd5639d2ef08f31f5c7842093583e82104ae175ff5928ffc0e40e6b668cf8af6"
+      },
+      "skills/architecture-deepening-analysis": {
+        "file_count": 7,
+        "sha256": "74e3f44e99cc63df2d992b4552d93dc4df692301c569db1a623ffa549ac0971a"
+      },
+      "skills/bug-root-cause-analysis": {
+        "file_count": 6,
+        "sha256": "668788e09a1e4d651425318649afd349f8a51db2c883252c155f024376aed12e"
+      },
+      "skills/change-impact-analysis": {
+        "file_count": 6,
+        "sha256": "5bcc1c935f7991413d8eb4f9decdaeb7a6503c21f4ec644a692ec88d0f653aff"
+      },
+      "skills/ci-failure-diagnosis": {
+        "file_count": 6,
+        "sha256": "0bdd8f94ef27cd632469189d70e1fe8d6bec535a572c7f6ffd82cc4e9bace4a7"
+      },
+      "skills/configuration-audit": {
+        "file_count": 6,
+        "sha256": "dca97165977267b1a4949bf40560071755faa9970852999d7126c4e7142c1ce2"
+      },
+      "skills/database-migration-review": {
+        "file_count": 6,
+        "sha256": "ecfa80dbf7a7f05f939d589850a5100b4d5cd49cb6a4ef85e0d3d4455a4a4e5d"
+      },
+      "skills/decision-prototype": {
+        "file_count": 15,
+        "sha256": "90b04384d95baae203138e49e0abfdfa550a5fcef1acf048df98f57b33e30855"
+      },
+      "skills/documentation-sync": {
+        "file_count": 14,
+        "sha256": "df06da1acc6505041d470caf02cb775a83835cd7d745c54d928a5998db5e3a84"
+      },
+      "skills/feature-implementation": {
+        "file_count": 16,
+        "sha256": "0f3d4ec4b11839055539647952656108575d97bb5b4b0be9ef518a94166e8e9f"
+      },
+      "skills/release-readiness-check": {
+        "file_count": 6,
+        "sha256": "8fb531df9fabf051d33b847d0b59b0ff452731fdb97190b2e3b1e0901d26f416"
+      },
+      "skills/requirements-clarification": {
+        "file_count": 6,
+        "sha256": "1966d1d813f92c58ffd88f552f8f748c4347564d71335aa78b637389dff0df15"
+      },
+      "skills/safe-change-plan": {
+        "file_count": 6,
+        "sha256": "35426418a772ae44e71a9d83ed191d8703cae5c66a710396ceddf38018f60fec"
+      },
+      "skills/safe-code-review": {
+        "file_count": 6,
+        "sha256": "629256998adadf9e17619039900223c971f7e9f4a82b4769de9a36ef8ed02429"
+      },
+      "skills/safe-fix-implementation": {
+        "file_count": 14,
+        "sha256": "29dd6155c46312b6cd062e3aee15b7241cc575f08161e39c79d22d513314667f"
+      },
+      "skills/safe-test-implementation": {
+        "file_count": 15,
+        "sha256": "fd8cc1191a17ffca0c8d5b5a689a8ca65b23f3eefca076a2a8fae1400dc87e54"
+      },
+      "skills/security-focused-review": {
+        "file_count": 6,
+        "sha256": "859997cba3f7a1cbfcb11912bbd7d96dfc3183fbd7812d059b0cf7ade934b50a"
+      },
+      "skills/session-handoff": {
+        "file_count": 7,
+        "sha256": "2e38588938b34df0d6c5b4f9a8796773e4c88149678fb6e2837a45e677fd384c"
+      },
+      "skills/test-gap-analysis": {
+        "file_count": 6,
+        "sha256": "fb1581fbf16ac74f8d6da19d1baf1b257dca6d27762d917787d7610005dc283c"
+      }
+    }
   }
 }

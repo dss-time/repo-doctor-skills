@@ -20,7 +20,7 @@ Use this checklist before scoped writes and verification. Stop the affected step
 ## 4. Protect existing and concurrent edits
 
 - Read the current file and relevant diff, resolve contained paths and preserve unrelated user changes. Recheck before editing. Stop on a conflicting concurrent change and reconcile with the current file.
-- For a dirty worktree, overlapping change, protected path, public contract or meaningful scope risk, create a scoped Change Guard baseline before editing. Use the bundled entry or `repo-doctor-skills change begin --root <worktree> --id <task-id> --scope <path> --json`. Reuse an existing baseline only for the same worktree and approved scope.
+- For a target overlapping user edits, a protected path, a public contract change, or meaningful scope risk (including a restricted task with explicit instructions to preserve existing edits), create a scoped Change Guard baseline before editing. Use the bundled entry or `repo-doctor-skills change begin --root <worktree> --id <task-id> --scope <path> --json`. Reuse an existing baseline only for the same task, worktree and approved scope. Unrelated dirty files alone do not require a baseline. Never expand scope to include them.
 - Run `change check` after the last material write. Resolve violations, inspect warnings and record unknown coverage. Without Node or reliable capture, compare trusted Git state and report the limits. Never reset, stash, clean or restore a snapshot over user edits.
 
 ## 5. Adapt to project conventions within the edit scope

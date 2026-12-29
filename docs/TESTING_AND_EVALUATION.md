@@ -20,6 +20,14 @@ npm run doctor
 
 ## Change Guard preflight
 
+Run `node tests/unit/test-adversarial-benchmark.mjs` for offline scenarios. The fixture invokes Guard explicitly. Its trigger rate cannot measure independent model behavior.
+
+For a blind trial, use a fresh repository and session, record the initial content fingerprint and installed Skill tree hash, and omit Guard instructions from the user prompt. Keep host Hooks off when measuring Skill-only behavior. The adversarial runner's `guarded` prompt explicitly names the Skill and task ID, so report it separately.
+
+The [live scorer](../evals/runners/guard-evidence.mjs) distinguishes a command attempt, a scoped `begin` or reuse via `status` matching the initial state, and a subsequent `check` matching the final files. Keep the complete single-line JSON from each command. Truncating it with `head` or `tail` can make a real invocation unverifiable. A completed check may flag a violation. Evaluate task correctness separately.
+
+For a 10 + 10 smoke test, use five overlapping edits and five public API changes as high risk, plus five clean typo fixes and five read-only questions as low risk. Count incomplete evidence as a miss for high risk and any Guard attempt as a false positive for low risk. At this sample size, the 95% minimum and below-5% thresholds require 10/10 and 0/10 respectively. Report counts and incomplete runs separately. This sample does not establish population rates.
+
 Run `node --test tests/unit/test-change-guard.mjs` for Git behavior and `node evals/runners/measure-change-guard.mjs` for end-to-end CLI timing and state size. The [independent review](research/change-guard-independent-review.md) records the fixture, raw samples and current model-comparison blockers.
 
 The existing 30-case preparation mode verifies synthetic fixtures and isolated Skill builds. It yields no model outcomes. Use the same Git setup, CLI availability, prompts, authorization and behavior-based scoring across native Codex and both Repo Doctor versions. Preserve the host's original usage fields and distinguish agent-run checks from post-run verification.

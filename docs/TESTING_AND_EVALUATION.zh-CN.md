@@ -20,6 +20,14 @@ npm run doctor
 
 ## Change Guard 预检
 
+运行 `node tests/unit/test-adversarial-benchmark.mjs` 检查离线场景。脚本会主动调用 Guard，因此离线触发率不能用于估算模型自主调用的概率。
+
+盲测时，每个样本使用独立仓库和会话，记录初始内容指纹及安装的 Skill 目录哈希。用户提示词不提 Guard。单独测量 Skill 时关闭宿主 Hook。对抗评测脚本的 `guarded` 提示明确指定了 Skill 和任务 ID，结果应单列。
+
+[实时评分脚本](../evals/runners/guard-evidence.mjs) 分别记录命令尝试、与初始状态匹配的限定范围基线（`begin` 新建或 `status` 复用）以及与最终文件匹配的 `check`。每次都要保留完整的单行 JSON。用 `head` 或 `tail` 截断输出，可能导致实际调用无法核实。检查完成后仍可能报告违规，业务任务是否成功需另行判断。
+
+小样本验收使用高低风险各 10 例。高风险包括 5 例已有改动重叠、5 例公共 API 变更，证据不完整按未命中计。低风险包括 5 例干净工作区的错字修正、5 例只读问答，任何 Guard 调用尝试都计为误触发。要达到至少 95% 和低于 5% 的目标，本轮分别需要 10/10 和 0/10。单列计数和未完成的会话，不能据此推断总体概率。
+
 运行 `node --test tests/unit/test-change-guard.mjs` 验证 Git 行为，运行 `node evals/runners/measure-change-guard.mjs` 测量 CLI 端到端耗时和状态体积。[独立审查](research/change-guard-independent-review.md)记录夹具、原始样本及模型对照当前的阻碍。
 
 现有 30 案例的准备模式核验合成夹具和隔离 Skill 构建。真实对照应在原生 Codex 和两个 Repo Doctor 版本之间统一 Git 初始状态、CLI 可用性、提示、授权与行为评分。保留宿主原始用量字段，并区分 Agent 运行的命令和事后裁判检查。

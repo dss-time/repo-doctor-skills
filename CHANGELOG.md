@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Ten Repo Doctor Skills that can edit files and run shell commands now share the same offline Change Guard procedure. This includes standalone `debug-and-fix` installations.
+- Change Guard JSON reports include `content_fingerprint` for comparing observed Git state across a task. Live adversarial scoring now distinguishes attempted calls, confirmed baselines and final checks. See [evaluation criteria](docs/TESTING_AND_EVALUATION.md#change-guard-preflight).
+
 ## [0.15.1] - 2026-12-28
 
 Patch release targeting Git tag `v0.15.1` and npm `latest`. Full-corpus Live-model validation remains UNKNOWN under the explicit [one-time v0.15.1 maintainer waiver](docs/releases/RELEASE_WAIVER_0.15.1.md) (no Skill instructions changed since v0.15.0). All deterministic tests, static typecheck, schema validation, strict `skills lint` and `skills audit` checks, build integrity, and cross-platform CI gates remain mandatory.

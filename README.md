@@ -133,9 +133,14 @@ Hook installation uses Git and Node.js 18+. Windows invokes Node directly; POSIX
 
 ### Standalone Change Guard & Receipt Export
 
+In this source build, ten Repo Doctor Skills, including `debug-and-fix`, bundle Change Guard. With Git, Node.js and permission to write local diagnostic state, they can run it offline without a global CLI. Use it before touching existing edits, protected paths or public contracts. Read-only tasks and low-risk edits in a clean worktree can skip it. Host Hooks require separate setup.
+
+For manual use, choose a fresh lowercase task ID. Repeat `--scope` for each authorized path. Keep the same ID through the final check and retain the full JSON output for [evaluation](docs/TESTING_AND_EVALUATION.md#change-guard-preflight).
+
 ```bash
-# Track a dirty worktree without touching Git index or files
-npx repo-doctor-skills change begin --id scoped-fix --scope src/parser.ts
+# Store a local baseline under .repo-doctor/changes/ without staging edits
+npx repo-doctor-skills change begin --id scoped-fix --scope src/parser.ts --json
+# Edit the authorized files, then check the final state.
 npx repo-doctor-skills change check --id scoped-fix --json
 npx repo-doctor-skills change status --id scoped-fix
 

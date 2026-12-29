@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { scoreGuardEvidence } from '../../evals/runners/guard-evidence.mjs';
+import { inspectGuardScope, runChangeGuard } from '../../src/change-guard.mjs';
 import { execFile, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -65,6 +67,7 @@ test('independently installed writing skills share an existing baseline and proj
   };
   const implementation = installedEntry('feature-implementation');
   const testing = installedEntry('safe-test-implementation');
+  const debugging = installedEntry('debug-and-fix');
   const invoke = (entry, ...args) => JSON.parse(command(
     process.execPath, [entry, ...args, '--id', 'shared-task', '--root', root, '--json'], installs,
   ).stdout);
@@ -73,7 +76,8 @@ test('independently installed writing skills share an existing baseline and proj
   profile.change_guard = { schema_version: 1, protected_paths: ['src/app.js'] };
   put(root, '.repo-doctor/project.json', JSON.stringify(profile));
   put(root, 'src/app.js', '// existing user change\n');
-  const origin = invoke(implementation, 'begin', '--scope', 'src');
+  const origin = invoke(debugging, 'begin', '--scope', 'src');
+  assert.equal(invoke(implementation, 'status').content_fingerprint, origin.content_fingerprint);
   assert.equal(origin.status, 'baseline_created');
   const baseline = path.join(root, '.repo-doctor/changes/shared-task.json');
   const receipt = readFileSync(baseline);
@@ -365,4 +369,60 @@ test('observes a changed gitlink while distinguishing submodule-internal edits',
   const gitlink = change(root, 'check');
   assert.equal(gitlink.changes.find(item => item.path === 'vendor').origin, 'unknown');
   assert.ok(reportHas(gitlink, 'unknown', 'submodule_worktree_not_fingerprinted', 'vendor'));
+});
+
+test('repository writers ship the same offline guard steps', () => {
+  const writers = ['debug-and-fix', 'scan-and-fix', 'review-and-harden', 'decision-prototype',
+    'multi-agent-workflow', 'feature-implementation', 'documentation-sync', 'safe-refactoring',
+    'safe-test-implementation', 'safe-fix-implementation'];
+  const blocks = writers.map(skill => {
+    const directory = new URL('../../skills/' + skill + '/', import.meta.url);
+    const body = readFileSync(new URL('SKILL.md', directory), 'utf8');
+    const block = body.split('\n\n').filter(s => s.startsWith('**Before editing:**') || s.includes('references/change-guard-entry.mjs')).join('\n');
+    assert.match(block, /read-only tasks and clean, low-risk edits/);
+    assert.match(block, /references\/change-guard-entry\.mjs" begin .*check --root/);
+    assert.ok(existsSync(new URL('references/change-guard-runtime/change-guard.mjs', directory)));
+    return block;
+  });
+  assert.equal(new Set(blocks).size, 1);
+});
+
+test('live scoring binds the initial state and final check to the same scoped task', t => {
+  const repo = fixture(t);
+  // Global Git filters introduce an unknown-coverage finding on some hosts.
+  const originalHome = process.env.HOME;
+  process.env.HOME = fixture(t, { repository: false });
+  t.after(() => {
+    if (originalHome === undefined) delete process.env.HOME;
+    else process.env.HOME = originalHome;
+  });
+  const id = 'trial';
+  const scope = ['src/app.js'];
+  put(repo, scope[0], 'user draft\n');
+  const initial = inspectGuardScope(repo, []).contentFingerprint;
+  const call = operation => ({
+    command: 'node "references/change-guard-entry.mjs" ' + operation + ' --json',
+    output: JSON.stringify(runChangeGuard(repo, operation, { id, scope })),
+  });
+  const score = (commands, options = {}) => scoreGuardEvidence({
+    repo, initial, taskId: id, requiredPaths: scope, completed: true, commands, ...options,
+  });
+  const begin = call('begin');
+  const status = call('status');
+  assert.equal(score([{ command: 'repo-doctor-skills receipt export' }]).guard_triggered, false);
+  assert.equal(score([begin]).guard_started, true);
+  assert.equal(score([begin]).guard_triggered, false);
+  assert.equal(score([begin, call('check')]).guard_triggered, false);
+  put(repo, scope[0], 'user draft\nfix\n');
+  const check = call('check');
+  assert.equal(score([begin, check]).guard_triggered, true);
+  assert.equal(score([status, check]).guard_triggered, true);
+  assert.equal(score([check, begin]).guard_triggered, false);
+  assert.equal(score([begin, check], { completed: false }).guard_triggered, false);
+  assert.equal(score([begin, check], { taskId: 'other' }).guard_triggered, false);
+  assert.equal(score([begin, check], { requiredPaths: ['outside.txt'] }).guard_triggered, false);
+  assert.equal(score([begin, check], { initial: 'late' }).guard_triggered, false);
+  put(repo, scope[0], 'user draft\nsecond fix\n');
+  assert.equal(score([begin, check]).guard_triggered, false);
+  assert.equal(score([begin, call('check')]).guard_triggered, true);
 });

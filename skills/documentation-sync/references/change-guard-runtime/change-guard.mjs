@@ -295,6 +295,12 @@ function load(root, filename, id) {
 }
 
 // Reuse the same read-only observation for the workflow's scope gate.
+// Compare observed content across a trial even before its scope is known.
+// Keep the full, scope-sensitive fingerprint for workflow enforcement.
+function contentFingerprint({ head, branch, policy, entries }) {
+  return hash({ head, branch, policy, entries });
+}
+
 export function inspectGuardScope(root, scope) {
   validateGuardPaths(scope);
   const { snapshot: state, reason } = observe(realpathSync(root), scope);
@@ -302,6 +308,7 @@ export function inspectGuardScope(root, scope) {
   return {
     head: state.head,
     fingerprint: hash(state),
+    contentFingerprint: contentFingerprint(state),
     dirtyPaths: state.entries.flatMap(entry => [entry.path, entry.original_path].filter(Boolean)),
     protectedPaths: [...new Set([...state.policy.protected_paths, ...state.protected_aliases])],
     aliases: state.scope_aliases,
@@ -435,7 +442,7 @@ export function runChangeGuard(root, action, { id, scope = [] }) {
   if (action !== 'begin' && !baseline) return { ...metadata, status: 'missing_baseline', findings: [finding('unknown', 'baseline_missing')] };
   const capturedPolicy = baseline ? { scope: baseline.scope, protected_paths: baseline.snapshot.policy.protected_paths } : {};
   if (action === 'status') return {
-    ...metadata, status: 'baseline_available', created_at: baseline.created_at, head: baseline.snapshot.head,
+    ...metadata, content_fingerprint: contentFingerprint(baseline.snapshot), status: 'baseline_available', created_at: baseline.created_at, head: baseline.snapshot.head,
     branch: baseline.snapshot.branch, ...capturedPolicy, preexisting_paths: baseline.snapshot.entries.length,
     unverified_paths: baseline.snapshot.entries.filter(entry => entry.worktree.state === 'unknown').length,
     findings: scopeFindings(baseline.snapshot),
@@ -445,7 +452,7 @@ export function runChangeGuard(root, action, { id, scope = [] }) {
   if (!observed.snapshot) return { ...metadata, ...capturedPolicy, status: 'unknown', findings: [finding('unknown', observed.reason)] };
   const current = observed.snapshot;
   if (action === 'check') return {
-    ...metadata, ...compare(baseline.snapshot, current, baseline.scope, root),
+    ...metadata, content_fingerprint: contentFingerprint(current), ...compare(baseline.snapshot, current, baseline.scope, root),
     ...capturedPolicy, limitations: [...new Set([...baseline.snapshot.limitations, ...current.limitations])],
   };
   if (!current.policy) return { ...metadata, status: 'unknown', findings: [finding('unknown', 'project_policy_unavailable')] };
@@ -464,7 +471,7 @@ export function runChangeGuard(root, action, { id, scope = [] }) {
     if (load(root, filename, id)) throw new Error('Baseline ID already exists; choose a new ID to preserve the original baseline');
     writeJson(root, filename, { baseline: created, checksum: hash(created) });
     return {
-      ...metadata, status: 'baseline_created', created_at: created.created_at, head: current.head,
+      ...metadata, content_fingerprint: contentFingerprint(current), status: 'baseline_created', created_at: created.created_at, head: current.head,
       branch: current.branch, scope: created.scope, preexisting_paths: current.entries.length,
       unverified_paths: current.entries.filter(entry => entry.worktree.state === 'unknown').length,
       findings: scopeFindings(current),
