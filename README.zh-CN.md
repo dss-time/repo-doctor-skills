@@ -104,7 +104,7 @@ Diagnostics
 | 提 PR 前自检分支并写好 PR 描述 | “帮我检查下分支卫生，顺便写一份结构化 PR 描述” | `pr-preparation` |
 | 拿不准该用哪个 Skill | “`$repo-doctor-router` 这个任务该选哪个 Skill？” | `repo-doctor-router` |
 
-更多场景与全部 39 个 Skill（含 `--preset full` 的专项审查与办公工具）见 [问题 → Skill](docs/guides/problem-to-skill.zh-CN.md) 与 [完整 Skill 目录](docs/SKILL_CATALOG.zh-CN.md)。
+更多工程审查与专项修复场景见 [问题 → Skill](docs/guides/problem-to-skill.zh-CN.md) 与 [完整 Skill 目录](docs/SKILL_CATALOG.zh-CN.md)。
 
 ## 宿主 Hook、Change Guard 与验证证明
 
@@ -228,7 +228,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: dss-time/repo-doctor-skills@v0.15.0
+      - uses: dss-time/repo-doctor-skills@v0.15.1
         with:
           mode: skills-lint   # skills-lint | skills-audit | change-check | receipt-export
           paths: skills
@@ -268,7 +268,7 @@ const safe = isSafeReadOnlyShellCommand("git diff --stat", process.cwd());
 
 ## 完整目录、中文触发与安装清理
 
-安装全部 39 个活跃 Skill（32 个 Repo Doctor 工程 Skill + 5 个通用办公与研究 Skill + 2 个 Skill 维护工具）：
+安装全部 39 个活跃 Skill（核心为 32 个 Repo Doctor 工程技能与 2 个 Skill 维护工具；另有 5 个可选通用文档技能独立存放于 `packs/productivity/productivity-toolkit`）：
 
 ```bash
 npx repo-doctor-skills install --preset full

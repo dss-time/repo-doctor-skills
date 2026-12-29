@@ -90,7 +90,7 @@ You do not need to memorize Skill names or jargon — describe your goal in plai
 | Prepare a clean PR description | "Check my branch hygiene and draft a PR description from the diff." | `pr-preparation` |
 | Not sure which Skill fits | "$repo-doctor-router Which Skill should I use for this task?" | `repo-doctor-router` |
 
-See [Problem → Skill](docs/guides/problem-to-skill.md) and the [Full Skill Catalog](docs/SKILL_CATALOG.md) for all 39 Skills (including `--preset full` specialist reviews and productivity Skills).
+See [Problem → Skill](docs/guides/problem-to-skill.md) and the [Full Skill Catalog](docs/SKILL_CATALOG.md) for all specialist engineering review and repair Skills (`--preset full`).
 
 ## Project Hooks, Change Guard & Receipts
 
@@ -216,7 +216,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: dss-time/repo-doctor-skills@v0.15.0
+      - uses: dss-time/repo-doctor-skills@v0.15.1
         with:
           mode: skills-lint   # skills-lint | skills-audit | change-check | receipt-export
           paths: skills
@@ -256,7 +256,7 @@ const safe = isSafeReadOnlyShellCommand("git diff --stat", process.cwd());
 
 ## Full Catalog, Uninstall & Languages
 
-Install all 39 active Skills (32 Repo Doctor engineering Skills + 5 Productivity Toolkit Skills + 2 Skill Maintainer Skills):
+Install all 39 active Skills (32 Repo Doctor engineering Skills + 2 Skill Maintainer Skills, plus the optional 5-Skill Productivity Toolkit available separately under `packs/productivity/productivity-toolkit`):
 
 ```bash
 npx repo-doctor-skills install --preset full
