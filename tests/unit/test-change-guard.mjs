@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { scoreGuardEvidence } from '../../evals/runners/guard-evidence.mjs';
 import { inspectGuardScope, runChangeGuard } from '../../src/change-guard.mjs';
-import { execFile, spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import childProcess, { execFile, spawnSync } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -388,13 +389,22 @@ test('repository writers ship the same offline guard steps', () => {
 });
 
 test('live scoring binds the initial state and final check to the same scoped task', t => {
-  const repo = fixture(t);
-  // Global Git filters introduce an unknown-coverage finding on some hosts.
-  const originalHome = process.env.HOME;
-  process.env.HOME = fixture(t, { repository: false });
+  const repo = realpathSync(fixture(t));
+  // Hosted runners can configure LFS at system or XDG level. Guard strips
+  // inherited GIT_* overrides, so isolate only this fixture's real Git child
+  // processes at spawn time. Leave repository filters and all output intact.
+  const originalSpawn = childProcess.spawnSync;
+  const emptyConfig = path.join(repo, '.git', 'empty-global-config');
+  writeFileSync(emptyConfig, '');
+  childProcess.spawnSync = (command, args, options) => {
+    if (command !== 'git' || options?.cwd !== repo) return originalSpawn(command, args, options);
+    const env = { ...options.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: emptyConfig };
+    return originalSpawn(command, args, { ...options, env });
+  };
+  syncBuiltinESMExports();
   t.after(() => {
-    if (originalHome === undefined) delete process.env.HOME;
-    else process.env.HOME = originalHome;
+    childProcess.spawnSync = originalSpawn;
+    syncBuiltinESMExports();
   });
   const id = 'trial';
   const scope = ['src/app.js'];
@@ -439,4 +449,8 @@ test('live scoring binds the initial state and final check to the same scoped ta
   put(repo, scope[0], 'user draft\nsecond fix\n');
   assert.equal(score([begin, check]).guard_triggered, false);
   assert.equal(score([begin, call('check')]).guard_triggered, true);
+  git(repo, 'config', 'filter.fixture.clean', 'cat');
+  const limited = call('check');
+  assert.ok(reportHas(JSON.parse(limited.output), 'unknown', 'configured_git_filters_disabled'));
+  assert.equal(score([begin, limited]).guard_triggered, false);
 });

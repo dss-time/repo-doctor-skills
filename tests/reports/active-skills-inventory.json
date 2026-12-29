@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T03:17:29.857Z",
-  "project_version": "0.14.0",
+  "generated_at": "2026-12-29T10:06:59.159Z",
+  "project_version": "0.15.2",
   "packs": [
     {
       "id": "engineering.repo-doctor",
@@ -8,7 +8,7 @@
         "en": "Repo Doctor",
         "zh-CN": "Repo Doctor / 仓库医生"
       },
-      "version": "0.14.0",
+      "version": "0.15.1",
       "status": "beta",
       "path": "packs/engineering/repo-doctor",
       "skills": [
@@ -224,7 +224,7 @@
       "id": "repo.decision-prototype",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/decision-prototype",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "status": "beta",
       "name": {
         "en": "Decision Prototype"
@@ -259,7 +259,7 @@
       "id": "repo.bug-root-cause-analysis",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/bug-root-cause-analysis",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "status": "beta",
       "name": {
         "en": "Bug Root Cause Analysis"
@@ -329,7 +329,7 @@
       "id": "repo.safe-code-review",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/safe-code-review",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "beta",
       "name": {
         "en": "Safe Code Review"
@@ -364,7 +364,7 @@
       "id": "repo.change-impact-analysis",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/change-impact-analysis",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "status": "beta",
       "name": {
         "en": "Change Impact Analysis"
@@ -434,7 +434,7 @@
       "id": "repo.safe-test-implementation",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/safe-test-implementation",
-      "version": "0.4.5",
+      "version": "0.4.6",
       "status": "beta",
       "name": {
         "en": "Safe Test Implementation"
@@ -504,7 +504,7 @@
       "id": "repo.documentation-sync",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/documentation-sync",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "status": "beta",
       "name": {
         "en": "Documentation Sync"
@@ -924,7 +924,7 @@
       "id": "repo.safe-fix-implementation",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/safe-fix-implementation",
-      "version": "0.2.4",
+      "version": "0.2.6",
       "status": "beta",
       "name": {
         "en": "Safe Fix Implementation"
@@ -959,7 +959,7 @@
       "id": "repo.feature-implementation",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/feature-implementation",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "status": "beta",
       "name": {
         "en": "Feature Implementation"
@@ -994,7 +994,7 @@
       "id": "repo.multi-agent-workflow",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/multi-agent-workflow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "beta",
       "name": {
         "en": "Multi-Agent Workflow"
@@ -1029,7 +1029,7 @@
       "id": "repo.scan-and-fix",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/scan-and-fix",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "status": "beta",
       "name": {
         "en": "Scan and Fix"
@@ -1064,7 +1064,7 @@
       "id": "repo.debug-and-fix",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/debug-and-fix",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "status": "beta",
       "name": {
         "en": "Debug and Fix"
@@ -1099,7 +1099,7 @@
       "id": "repo.review-and-harden",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/review-and-harden",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "status": "beta",
       "name": {
         "en": "Review and Harden"
@@ -1169,7 +1169,7 @@
       "id": "repo.safe-refactoring",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/safe-refactoring",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "beta",
       "name": {
         "en": "Safe Refactoring"
