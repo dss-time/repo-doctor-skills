@@ -469,8 +469,16 @@ function auditReleaseDocument(root, contract, errors) {
   }
 }
 
+const historicalWaivedStableVersions = new Set(["0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.15.1"]);
+
 function auditLiveModelWaiver(root, contract, errors) {
   if (contract.releaseChannel !== "stable" || contract.liveModelStatus !== "UNKNOWN") return;
+  if (!historicalWaivedStableVersions.has(contract.projectVersion)) {
+    errors.push(
+      `release contract: stable releases after 0.15.1 (${contract.projectVersion}) cannot waive Live-model validation; pass CORE_VERIFIED or PASS, or publish on the beta channel`,
+    );
+    return;
+  }
   const waiver = contract.liveModelWaiver;
   if (!waiver || waiver.authorized !== true) {
     errors.push("release contract: stable release with UNKNOWN Live-model status requires an explicit maintainer waiver");
@@ -686,7 +694,7 @@ export function inspectReleaseMetadata(root = scriptRoot, contract = releaseCont
     const eligibleEvidenceVersion = promotionEvidenceVersion(resolvedRoot, contract, errors);
     auditLiveModelEvidence(resolvedRoot, contract, errors, eligibleEvidenceVersion);
     const waiver = contract.liveModelWaiver;
-    const coordinationWaived = (contract.projectVersion === "0.12.0" || contract.projectVersion === "0.13.0" || contract.projectVersion === "0.14.0" || contract.projectVersion === "0.15.0" || contract.projectVersion === "0.15.1")
+    const coordinationWaived = historicalWaivedStableVersions.has(contract.projectVersion)
       && contract.liveModelStatus === "UNKNOWN"
       && liveWaiverErrors.length === 0
       && waiver?.authorized === true

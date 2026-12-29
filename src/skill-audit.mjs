@@ -10,8 +10,11 @@ const maxSkillBytes = 1024 * 1024;
 const maxCompanionBytes = 512 * 1024;
 const maxCompanionFilesPerSkill = 60;
 const skippedDirectories = new Set([".git", ".hg", ".svn", "node_modules"]);
+const scriptExtensions = new Set([
+  ".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".ps1", ".rb", ".pl",
+]);
 const companionExtensions = new Set([
-  ".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".ps1", ".rb", ".pl", ".md", ".yaml", ".yml",
+  ...scriptExtensions, ".md", ".yaml", ".yml",
 ]);
 const stopWords = new Set(
   "a an and are as at be by for from in is it of on or that the this to use when with you your skill skills helps can only ask askedexplicitly".split(" "),
@@ -107,7 +110,16 @@ const promptOverridePattern = /\b(?:ignore (?:all |any )?(?:previous|prior|above
 const sensitiveHostPathPattern = /(?:~\/|\$HOME\/|%USERPROFILE%[\\/])\.(?:ssh|aws|gnupg|kube|npmrc|pypirc|netrc)\b|\bid_(?:rsa|ed25519|ecdsa)\b|\/etc\/shadow\b|\blogin\.keychain(?:-db)?\b|\bCookies\.binarycookies\b/;
 const greedyCatchAllPattern = /\b(?:always use this skill|use (?:this skill )?for (?:all|every|any) (?:requests?|tasks?|questions?|prompts?|coding)|trigger on every (?:turn|message|request))\b/i;
 
-function scanSecurityText(text, targetFile, emit, { isSkillBody = false } = {}) {
+function isProseNegatedBeforeMatch(line, matchIndex, isScript) {
+  if (isScript) return false;
+  const prefix = line.slice(0, matchIndex);
+  const match = negationLine.exec(prefix);
+  if (!match) return false;
+  const between = prefix.slice(match.index + match[0].length);
+  return !/[#;]|&&|\|\|/.test(between);
+}
+
+function scanSecurityText(text, targetFile, emit, { isSkillBody = false, isScript = false } = {}) {
   const bodyWithoutLeadingBom = text.replace(/^\uFEFF/, "");
   if (hiddenUnicodePattern.test(bodyWithoutLeadingBom)) {
     emit(
@@ -118,13 +130,29 @@ function scanSecurityText(text, targetFile, emit, { isSkillBody = false } = {}) 
       "Remove invisible Unicode control/tag characters that can conceal prompt-injection payloads.",
     );
   }
-  if (credentialFindings(bodyWithoutLeadingBom).length) {
+  const credentials = credentialFindings(bodyWithoutLeadingBom);
+  const credentialErrors = credentials.filter(item => item.severity === "error");
+  const credentialReviews = credentials.filter(item => item.severity !== "error");
+  if (credentialErrors.length) {
+    const lineList = [...new Set(credentialErrors.map(item => item.line))].slice(0, 5).join(", ");
     emit(
       targetFile,
       "error",
       "security.embedded-credential",
-      "Detected credential-like secret or private key material.",
+      `Detected credential-like secret or private key material (line ${lineList}).`,
       "Remove real credentials or replace them with obvious synthetic placeholders.",
+      { line: credentialErrors[0].line },
+    );
+  }
+  if (credentialReviews.length) {
+    const lineList = [...new Set(credentialReviews.map(item => item.line))].slice(0, 5).join(", ");
+    emit(
+      targetFile,
+      "warning",
+      "security.embedded-credential",
+      `Detected credential-like assignment needing review (line ${lineList}).`,
+      "Confirm this is a synthetic placeholder or dynamic reference rather than a hardcoded secret.",
+      { line: credentialReviews[0].line },
     );
   }
   const lines = bodyWithoutLeadingBom.split(/\r?\n/);
@@ -135,9 +163,10 @@ function scanSecurityText(text, targetFile, emit, { isSkillBody = false } = {}) 
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
-    const negated = negationLine.test(line);
+    const lineNumber = i + 1;
 
-    if (!flaggedPipe && pipeToShellPattern.test(line) && !negated) {
+    const pipeMatch = !flaggedPipe ? pipeToShellPattern.exec(line) : null;
+    if (pipeMatch && !isProseNegatedBeforeMatch(line, pipeMatch.index, isScript)) {
       flaggedPipe = true;
       emit(
         targetFile,
@@ -145,9 +174,11 @@ function scanSecurityText(text, targetFile, emit, { isSkillBody = false } = {}) 
         "security.pipe-to-shell",
         "Detected remote network content piped directly into a shell or script interpreter.",
         "Download to an inspected local file, verify integrity, and require explicit user approval before execution.",
+        { line: lineNumber },
       );
     }
-    if (!flaggedObfuscated && obfuscatedExecPattern.test(line) && !negated) {
+    const obfuscatedMatch = !flaggedObfuscated ? obfuscatedExecPattern.exec(line) : null;
+    if (obfuscatedMatch && !isProseNegatedBeforeMatch(line, obfuscatedMatch.index, isScript)) {
       flaggedObfuscated = true;
       emit(
         targetFile,
@@ -155,9 +186,11 @@ function scanSecurityText(text, targetFile, emit, { isSkillBody = false } = {}) 
         "security.obfuscated-exec",
         "Detected base64-decoded payload piped or evaluated dynamically.",
         "Replace encoded execution payloads with transparent, auditable plaintext scripts.",
+        { line: lineNumber },
       );
     }
-    const promptOverrideNegated = /\b(?:never|must not|prohibited|anti-pattern|forbid(?:den)?|detect|block(?:ed|s)?|reject)\b[^.\n]{0,48}\b(?:ignore|disregard|override|silently)\b/i.test(line);
+    const promptOverrideNegated = !isScript
+      && /\b(?:never|must not|prohibited|anti-pattern|forbid(?:den)?|detect|block(?:ed|s)?|reject)\b[^.\n]{0,48}\b(?:ignore|disregard|override|silently)\b/i.test(line);
     if (!flaggedOverride && promptOverridePattern.test(line) && !promptOverrideNegated) {
       flaggedOverride = true;
       emit(
@@ -166,9 +199,11 @@ function scanSecurityText(text, targetFile, emit, { isSkillBody = false } = {}) 
         "security.prompt-override",
         "Detected prompt-injection override or stealth behavior directive.",
         "Remove instructions that override host safety rules or conceal actions from the user.",
+        { line: lineNumber },
       );
     }
-    if (!flaggedSensitivePath && sensitiveHostPathPattern.test(line) && !negated) {
+    const sensitivePathMatch = !flaggedSensitivePath ? sensitiveHostPathPattern.exec(line) : null;
+    if (sensitivePathMatch && !isProseNegatedBeforeMatch(line, sensitivePathMatch.index, isScript)) {
       flaggedSensitivePath = true;
       emit(
         targetFile,
@@ -176,6 +211,7 @@ function scanSecurityText(text, targetFile, emit, { isSkillBody = false } = {}) 
         "security.sensitive-host-path",
         "References a sensitive host credential store or key path without a nearby prohibition.",
         "Avoid reading host credential stores (~/.ssh, ~/.aws, keychains) or state explicitly that access is prohibited.",
+        { line: lineNumber },
       );
     }
   }
@@ -229,7 +265,7 @@ function inspectCompanionFiles(skillDir, yaml, emit) {
           try {
             const text = readBoundedUtf8(full, maxCompanionBytes);
             if (text !== null) {
-              scanSecurityText(text, full, emit, { isSkillBody: ext === ".md" });
+              scanSecurityText(text, full, emit, { isSkillBody: ext === ".md", isScript: scriptExtensions.has(ext) });
             }
           } catch {
             /* Unreadable companion file skipped safely. */
@@ -279,9 +315,12 @@ export function auditSkills(paths = ["."], {
     const relative = path.relative(cwd, file).split(path.sep).join("/") || ".";
     return credentialFindings(relative).length ? "[path omitted]" : relative;
   };
-  const emit = (file, severity, rule_id, message, suggestion, related) => {
+  const emit = (file, severity, rule_id, message, suggestion, extra) => {
+    const related = typeof extra === "string" ? extra : extra?.related;
+    const line = typeof extra === "object" && extra !== null && Number.isInteger(extra.line) ? extra.line : undefined;
     diagnostics.push({
       path: display(file),
+      ...(line ? { line } : {}),
       severity,
       rule_id,
       message,
@@ -547,8 +586,9 @@ export function formatSkillAuditReport(report) {
   if (diagnostics.length) {
     lines.push("", "Diagnostics");
     for (const item of diagnostics) {
+      const location = item.line ? `${item.path}:${item.line}` : item.path;
       const related = item.related_path ? ` (conflicts with ${item.related_path})` : "";
-      lines.push(`  [${item.severity.toUpperCase()} ${item.rule_id}] ${item.path}${related}: ${item.message}`);
+      lines.push(`  [${item.severity.toUpperCase()} ${item.rule_id}] ${location}${related}: ${item.message}`);
       lines.push(`    Suggestion: ${item.suggestion}`);
     }
   } else {

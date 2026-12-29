@@ -266,6 +266,10 @@ assert.deepEqual(inspectReleaseMetadata(repositoryRoot, releaseContract).errors,
 const stableWaiver = releaseContract.liveModelWaiver;
 for (const overrides of [
   { projectVersion: "0.15.2" },
+  {
+    projectVersion: "0.16.0",
+    liveModelWaiver: { ...stableWaiver, version: "0.16.0" },
+  },
   { liveModelWaiver: null },
   { liveModelWaiver: { ...stableWaiver, authorized: false } },
   { liveModelWaiver: { ...stableWaiver, scope: "all-release-gates" } },

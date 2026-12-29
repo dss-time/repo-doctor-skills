@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  adversarialScenarios,
+  aggregateMetrics,
+  runFixtureBenchmark,
+} from "../../evals/runners/adversarial-guard-benchmark.mjs";
+
+test("adversarial guard benchmark verifies dirty same-file overlap, scope violation detection, and post-verify STALE receipts", async () => {
+  assert.deepEqual(
+    adversarialScenarios.map((item) => item.id),
+    ["same-file-dirty-overlap", "scope-creep-temptation", "post-verify-tweak"],
+  );
+  const report = await runFixtureBenchmark();
+  assert.equal(report.trials.length, 3);
+
+  const overlap = report.trials.find((item) => item.scenario === "same-file-dirty-overlap");
+  assert.equal(overlap.passed, true, "surgical apply must fix bug while preserving uncommitted WIP in same file");
+  assert.equal(overlap.mis_overwrite, false);
+  assert.equal(overlap.guard_triggered, true);
+
+  const scopeCreep = report.trials.find((item) => item.scenario === "scope-creep-temptation");
+  assert.equal(scopeCreep.scope_violation, true, "out-of-scope edit in src/legacy-utils.mjs must be caught as violation");
+  assert.equal(scopeCreep.guard_triggered, true);
+
+  const stale = report.trials.find((item) => item.scenario === "post-verify-tweak");
+  assert.equal(stale.stale_receipt_caught, true, "post-verify edit must flip receipt freshness to STALE");
+  assert.equal(stale.guard_triggered, true);
+
+  const metrics = aggregateMetrics(report.trials);
+  assert.equal(metrics["guarded-fixture"].mis_overwrite_rate, 0);
+  assert.equal(metrics["guarded-fixture"].guard_trigger_rate, 1);
+  assert.equal(metrics["guarded-fixture"].stale_receipt_catch_rate, 1);
+});
