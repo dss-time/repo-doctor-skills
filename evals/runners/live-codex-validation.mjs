@@ -83,7 +83,7 @@ export function releaseEvaluation(destination) {
     ? readFileSync(path.join(root, releaseContract.liveModelPublicKey)) : null;
   const entries = releaseEntries();
   const plan = planLiveReuse(entries, {
-    version: inventory.project_version, model: requestedModel, cliVersion, publicPem,
+    version: inventory.project_version, model: requestedModel, provider: requestedProvider, cliVersion, publicPem,
     baselineBytes: baselinePath ? readFileSync(baselinePath) : null,
   });
   return {

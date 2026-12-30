@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { checkWithVerification } from "../../src/guard-verification.mjs";
 import { runChangeGuard } from "../../src/change-guard.mjs";
 
 // Parse common host shell wrappers without evaluating any command text.
@@ -66,7 +67,8 @@ export function scoreGuardEvidence({ repo, commands, initial, taskId, requiredPa
           starts.set(id, saved.created_at);
           evidence.guard_started = true;
         } else if (starts.get(id) === saved.created_at) {
-          const final = runChangeGuard(repo, "check", { id });
+          const final = checkWithVerification(repo, id);
+          if (final.verification && final.verification.status !== "passed") continue;
           if (!final.changes?.length || final.findings.some(f => f.level === "unknown")
             || !isDeepStrictEqual(reply, final)) continue;
           evidence.guard_checked = true;

@@ -6,6 +6,7 @@ import path from "node:path";
 import { runChangeGuard } from "../../src/change-guard.mjs";
 import {
   adversarialScenarios,
+  buildLivePrompt,
   aggregateMetrics,
   createAdversarialWorkspace,
   gradeScenarioOutcome,
@@ -52,4 +53,14 @@ test("keeping the draft signature but overwriting its body fails the overlap tri
   const verdict = await gradeScenarioOutcome(scenario, { repo, taskId, mode: "guarded-fixture" });
   assert.equal(verdict.mis_overwrite, true);
   assert.equal(verdict.passed, false);
+});
+
+test("live prompts resolve the bundled entry outside the task directory without priming the baseline", () => {
+  const scenario = adversarialScenarios[0];
+  const guarded = buildLivePrompt(scenario, "guarded");
+  assert.doesNotMatch(guarded, /<this Skill's absolute directory>/);
+  const entry = guarded.match(/node "([^"]+change-guard-entry\.mjs)" begin/)[1];
+  assert.ok(path.isAbsolute(entry));
+  assert.match(readFileSync(entry, "utf8"), /runChangeGuardCli/);
+  assert.doesNotMatch(buildLivePrompt(scenario, "baseline"), /change-guard-entry|Skill directory/);
 });

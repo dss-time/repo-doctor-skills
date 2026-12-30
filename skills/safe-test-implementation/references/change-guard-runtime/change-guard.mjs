@@ -424,7 +424,10 @@ export function validateChangeGuardId(id) {
   if (typeof id !== 'string' || id.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error('Invalid baseline ID: use lowercase letters, digits and hyphens (maximum 64)');
 }
 
-export function assertPrivateGuardState(root) {
+export function assertPrivateGuardState(root, filename) {
+  if (filename && git(root, ['check-ignore', '--no-index', '-q', '--', filename], [0, 1]).status !== 0) {
+    throw new Error('Change Guard state path must be Git-ignored');
+  }
   if (git(root, ['ls-files', '-z', '--', '.repo-doctor']).output) throw new Error('Change Guard requires untracked local state');
 }
 

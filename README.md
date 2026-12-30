@@ -135,15 +135,22 @@ Hook installation uses Git and Node.js 18+. Windows invokes Node directly; POSIX
 
 In this source build, ten Repo Doctor Skills, including `debug-and-fix`, bundle Change Guard. With Git, Node.js and permission to write local diagnostic state, they can run it offline without a global CLI. Use it before touching existing edits, protected paths or public contracts. Read-only tasks and low-risk edits in a clean worktree can skip it. Host Hooks require separate setup.
 
-For manual use, choose a fresh lowercase task ID. Repeat `--scope` for each authorized path. Keep the same ID through the final check and retain the full JSON output for [evaluation](docs/TESTING_AND_EVALUATION.md#change-guard-preflight).
+Run this offline example from the target Git worktree root. Set `SKILL_DIR` to the absolute path of a Skill from this source build and replace `npm test` with your approved test command. Choose a fresh lowercase ID for each task and repeat `--scope` for each authorized path.
 
 ```bash
-# Store a local baseline under .repo-doctor/changes/ without staging edits
-npx repo-doctor-skills change begin --id scoped-fix --scope src/parser.ts --json
-# Edit the authorized files, then check the final state.
-npx repo-doctor-skills change check --id scoped-fix --json
-npx repo-doctor-skills change status --id scoped-fix
+SKILL_DIR="/absolute/path/to/debug-and-fix"
+entry="$SKILL_DIR/references/change-guard-entry.mjs"
+node "$entry" begin --id scoped-fix --scope src/parser.ts --json
+# Edit the authorized files, then run the test once and check the final state.
+node "$entry" verify --id scoped-fix --json -- npm test
+node "$entry" check --id scoped-fix --json
+```
 
+`verify` records the exit code and worktree fingerprint. Changes during testing return `workspace_changed`. After a later edit, `check` reports `verification.status=stale` and exits nonzero. The PR receipt shows `STALE`. A scope check alone cannot establish that tests passed. Keep the full JSON for [evaluation](docs/TESTING_AND_EVALUATION.md#change-guard-preflight).
+
+The bundled entry, CLI `change verify` and `workflow verify` share one verification record for the same worktree and task ID. Run the test through just one of them. Use the same ID to export the receipt with the CLI.
+
+```bash
 # Export a sanitized PR Verification Receipt (Markdown or JSON)
 npx repo-doctor-skills receipt export --id scoped-fix
 npx repo-doctor-skills receipt export --id scoped-fix --format json --out receipt.json
@@ -442,12 +449,17 @@ See [Project state and task resumption](docs/PROJECT_STATE.md) for details.
 | `repo-doctor-skills workflow isolate \| verify \| apply` | Isolate a worktree, bind a tree-digest verification exit status, or surgically backport a verified patch into a dirty worktree. |
 | `repo-doctor-skills hooks install \| update \| uninstall` | Manage Codex / Claude Code / Cursor safety Hooks and shell policies. |
 | `repo-doctor-skills change begin \| check \| status` | Capture and inspect Git Change Guard baselines without modifying repository files. |
+| `repo-doctor-skills change verify --id ID -- EXECUTABLE [ARGS...]` | Run an approved command and bind its exit code to the worktree fingerprint. |
 | `repo-doctor-skills receipt export` | Export a sanitized, tamper-evident PR Verification Receipt in Markdown or JSON. |
 | `repo-doctor-skills skills lint [PATH ...] [--strict] [--json]` | Lint `SKILL.md` files offline for schema, budgets, overlaps, and boundary warnings. |
 | `repo-doctor-skills skills audit [PATH ... \| --installed]` | Supply-chain firewall, cross-library routing collision detector, and per-turn context token tax analyzer. |
 | `repo-doctor-skills mcp` | Start the zero-dependency stdio MCP Server. |
 | `repo-doctor-skills project conventions [--root PATH] [--path FILE] [--json]` | Inspect local guidance, candidate validation scripts and nearby code style without writing files. |
 | `repo-doctor-skills project / task ...` | Manage local project profiles and resumable task checkpoints under `.repo-doctor/`. |
+
+## Incremental evaluation for maintainers
+
+Use `--baseline` with a signed, fully passing report from an earlier candidate of the same version. Preview reruns with `--plan` without calling a model. Reuse requires matching provider, model, CLI version and case inputs. A changed workflow step triggers a rerun of the whole group. Releases still require current distribution hashes and a separate coordination check. See [Testing and evaluation](docs/TESTING_AND_EVALUATION.md).
 
 ## Documentation
 

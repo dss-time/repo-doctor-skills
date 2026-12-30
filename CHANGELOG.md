@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Share verification receipts between offline `change verify` and `workflow verify` and reject stale results after edits.
+- Reuse signed same-version results for unchanged cases, including catalog-only recommendations when only Skill bodies change.
 - Include offline Guard runtimes for debug-and-fix, review-and-harden, scan-and-fix, decision-prototype and multi-agent-workflow.
 
 ### Changed

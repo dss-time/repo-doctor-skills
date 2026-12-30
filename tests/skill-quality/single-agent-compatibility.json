@@ -1668,5 +1668,50 @@
         "sha256": "a2324a9273a509c845a66bc3af87115642df56bed4eec9cbf3144243818e34e2"
       }
     }
+  },
+  "offline_verification": {
+    "reason": "Expose the shared offline verify command and stale evidence checks in scoped writing Skills.",
+    "trees": {
+      "packs/engineering/repo-doctor/skills/decision-prototype": {
+        "file_count": 9,
+        "sha256": "d84d2ff7734ac397a936db8d4089ae1ae1fd58988cf1defa9b632eb987f90d88"
+      },
+      "packs/engineering/repo-doctor/skills/documentation-sync": {
+        "file_count": 6,
+        "sha256": "5129e1af5252039f0ae3d7255e6c870551631208107f1ff1085bc44abad15dd2"
+      },
+      "packs/engineering/repo-doctor/skills/feature-implementation": {
+        "file_count": 6,
+        "sha256": "e703519a1cf927f35f16ced6376ddea14d14ff16e1d308526091b4f2214aae7e"
+      },
+      "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
+        "file_count": 8,
+        "sha256": "dd5a6074a80cd1bfda2cd026ac721276e9d449f56a831aa7df029cab83d45740"
+      },
+      "packs/engineering/repo-doctor/skills/safe-test-implementation": {
+        "file_count": 8,
+        "sha256": "ff462d37c714302d840c89c4b03cbdfeb5d9ba8bba23170201faf587cc5a05f6"
+      },
+      "skills/decision-prototype": {
+        "file_count": 16,
+        "sha256": "3366261b035ad38d2dad869dc60ad249a610899a1d0e610d95d2b37bc4ebab62"
+      },
+      "skills/documentation-sync": {
+        "file_count": 15,
+        "sha256": "4dd1b2e9218dfef478fd20c0553c8fcec091f4fcf89f9815299c0b358b763c9a"
+      },
+      "skills/feature-implementation": {
+        "file_count": 17,
+        "sha256": "f6d510850e5a41f6c53c7488ebf62f26e343dd71b852b4c6af107a3b9cfd3591"
+      },
+      "skills/safe-fix-implementation": {
+        "file_count": 15,
+        "sha256": "787af99638cf79649e6af1e80369a16f13385a7f599c61060df6bbee8513b26e"
+      },
+      "skills/safe-test-implementation": {
+        "file_count": 16,
+        "sha256": "e4f2cc9beeeca5bdb02e867d2ee616205a67eac4fbe979de4a7890ab6570e92f"
+      }
+    }
   }
 }

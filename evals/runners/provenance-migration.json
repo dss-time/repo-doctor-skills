@@ -1,0 +1,23 @@
+{
+  "version": "0.15.2",
+  "baseline": "51e40ce154244dc8a508d8faccd440f2789ea028eb053ca4466b300e72ebb8c0",
+  "previousEvaluator": [
+    "682b63c3ecce5ce2ace226951e4fa945ad5d2f7ffe9abb95ee02dfeeba2839c3",
+    "f1f90dcfa99d3754ce692381f47ff2957bf106ff4788b1afdc9242d0bebf3059",
+    "dcaacbba8bda963b0e198327086d216469d4f2f33813402dc651b28e48093e95",
+    "8cfb0a3641c127c637573333bce1be3f1b820caa026cd3951d833f15a821fd57",
+    "4dd78bd88e1e0f5f46893eeb1c6d99c87dd90e610cfd91e52402c4719d1fea80"
+  ],
+  "currentEvaluator": "65af5d7d45ada4bf0c71ca21b34b3b5bdf2218cced2349604f1b4e5ecd03ccad",
+  "previousCatalogDependencies": {
+    "debug-and-fix": "e86e2b73d72baee6b42df5ff64ae72b68c72d05d5184770a3dc53522469b159f",
+    "documentation-sync": "89cee3789829d6cdd6cd8958e50e342ea37ebfd85880447679169330cd49c0a5",
+    "multi-agent-workflow": "bee47e7e2d4d968a9fa6c94d04eb07896ac088e812321b76e8f3934073a55013",
+    "repo-doctor-router": "d7ec1be292f9442f0e0e3792968f4774479d67303170b9acaf56f294c1c8f370",
+    "review-and-harden": "5e36ea385a73a9c4c7860770d9a2b4b5cd2540dcb536402ac26920ccb6c9689c",
+    "safe-fix-implementation": "109f81ab00a8ef32fa2e2554e610b78860fe087665f97042a2073134e270b908",
+    "safe-test-implementation": "431ea61e256cb78b7caabe3268bf99d7b9bccfc1041c91793df48ecd1d18d1e9",
+    "scan-and-fix": "c64d1b7517d1c3ee6dbe16c02ebb938a0cfb07dd54a3f597319f0417fa214c9b",
+    "session-handoff": "d13c489f60cd8d73e5ef88410fd6ffa0172575571bce87d3137486543d236f45"
+  }
+}

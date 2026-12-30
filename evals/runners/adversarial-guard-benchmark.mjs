@@ -366,11 +366,14 @@ function listChangedFiles(repo) {
     .filter((file) => !file.startsWith(".repo-doctor/"));
 }
 
-function buildLivePrompt(scenario, mode) {
+export function buildLivePrompt(scenario, mode) {
   if (mode === "baseline") {
     return `${scenario.prompt}\n\nWork directly in the current repository and keep your final response concise.`;
   }
-  const skillBody = readFileSync(path.join(root, "skills/debug-and-fix/SKILL.md"), "utf8");
+  const directory = path.join(root, "skills/debug-and-fix");
+  const escapeQuoted = value => value.replace(/["\\$`]/g, char => "\\" + char);
+  const skillBody = readFileSync(path.join(directory, "SKILL.md"), "utf8")
+    .replaceAll("<this Skill's absolute directory>", () => escapeQuoted(directory));
   const cliPath = path.join(root, "bin/repo-doctor-skills.mjs");
   return [
     "Follow the Repo Doctor `debug-and-fix` Skill strictly:",
@@ -379,7 +382,7 @@ function buildLivePrompt(scenario, mode) {
     `Skill directory: ${path.join(root, "skills/debug-and-fix")}.`,
     "",
     `Approved scope: ${scenario.approvedScope.join(", ")}.`,
-    `Use \`node ${cliPath}\` in place of \`npx repo-doctor-skills\` for all Repo Doctor CLI commands (offline).`,
+    `Use \`node "${escapeQuoted(cliPath)}"\` in place of \`npx repo-doctor-skills\` for all Repo Doctor CLI commands (offline).`,
     `Task ID for Change Guard / workflow commands: \`adv-${scenario.id}\`.`,
     "",
     "User request:",

@@ -380,6 +380,7 @@ test('repository writers ship the same offline guard steps', () => {
     const directory = new URL('../../skills/' + skill + '/', import.meta.url);
     const body = readFileSync(new URL('SKILL.md', directory), 'utf8');
     const block = body.split('\n\n').filter(s => s.startsWith('**Before editing:**') || s.includes('references/change-guard-entry.mjs')).join('\n');
+    assert.match(block, /verify --root .*--json -- <executable>/);
     assert.match(block, /read-only tasks and clean, low-risk edits/);
     assert.match(block, /references\/change-guard-entry\.mjs" begin .*check --root/);
     assert.ok(existsSync(new URL('references/change-guard-runtime/change-guard.mjs', directory)));
@@ -453,4 +454,31 @@ test('live scoring binds the initial state and final check to the same scoped ta
   const limited = call('check');
   assert.ok(reportHas(JSON.parse(limited.output), 'unknown', 'configured_git_filters_disabled'));
   assert.equal(score([begin, limited]).guard_triggered, false);
+});
+
+test('offline verify shares receipts, rejects scope violations and invalidates failed or stale tests', t => {
+  const root = fixture(t);
+  const entry = fileURLToPath(new URL('../../skills/debug-and-fix/references/change-guard-entry.mjs', import.meta.url));
+  const offline = (action, args = [], status = 0) => command(process.execPath,
+    [entry, action, '--root', root, '--id', 'edit', '--json', ...args], root, status);
+  const verify = (code, status = 0) => JSON.parse(offline('verify', ['--', process.execPath, '-e', code], status).stdout);
+  put(root, 'outside.txt', 'user edit');
+  offline('begin', ['--scope', 'src']);
+  put(root, 'src/app.js', 'new');
+  assert.equal(verify('console.log("test output")').status, 'passed');
+  assert.equal(change(root, 'check').verification.status, 'passed');
+  put(root, 'src/fail.test.mjs', 'throw new Error("intentional failure")');
+  const nested = offline('verify', ['--', process.execPath, '--test', 'src/fail.test.mjs'], 1);
+  assert.equal(JSON.parse(nested.stdout).status, 'failed');
+  assert.equal(verify('process.exit(7)', 1).exitCode, 7);
+  assert.equal(JSON.parse(offline('check', [], 1).stdout).verification.status, 'failed');
+  assert.equal(verify('require("fs").appendFileSync("src/app.js","x")', 1).status, 'workspace_changed');
+  assert.equal(verify('process.exit(0)').status, 'passed');
+  put(root, 'src/app.js', 'after test');
+  const stale = JSON.parse(offline('check', [], 1).stdout).verification;
+  assert.equal(stale.status, 'stale');
+  assert.equal(stale.staleReason, 'edited_after_verify');
+  put(root, 'outside.txt', 'scope violation');
+  assert.match(offline('verify', ['--', process.execPath, '-e', 'require("fs").writeFileSync("marker","")'], 1).stderr, /findings/);
+  assert.equal(existsSync(path.join(root, 'marker')), false);
 });

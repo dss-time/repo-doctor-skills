@@ -65,9 +65,12 @@ Node.js 18+ and Git are required. Run with `npx repo-doctor-skills` (or from a s
 
 ```sh
 node bin/repo-doctor-skills.mjs change begin --root ../example --id export-fix --scope src/export --scope tests/export
+node bin/repo-doctor-skills.mjs change verify --root ../example --id export-fix --json -- node --test tests/export/example.test.mjs
 node bin/repo-doctor-skills.mjs change check --root ../example --id export-fix --json
 node bin/repo-doctor-skills.mjs change status --root ../example --id export-fix
 ```
+
+The bundled entry accepts the same `verify` arguments. Run the reviewed test once, replacing the example command. Verification records the exit code and worktree fingerprint. Changes during testing return `workspace_changed`. Later edits cause `check` to report `verification.status=stale`. Failed or stale verification returns a nonzero exit code. A scope check alone provides no test result.
 
 `begin` creates a private baseline in the target worktree's `.repo-doctor/changes/`. Each ID is immutable and local to the resolved worktree. The state uses the existing permission, path, atomic write and locking helpers. Guard-managed state must be Git-ignored. `check` compares the working tree and index to the saved observation. `status` summarizes the saved baseline without inspecting the current Git status. Project initialization and task checkpoints are optional. A checkpoint and a Change Guard baseline can share an ID for reference, with independent lifecycles.
 

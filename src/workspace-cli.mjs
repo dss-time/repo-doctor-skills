@@ -19,6 +19,7 @@ export const workspaceUsage = [
   "  repo-doctor-skills task save --id ID --input CONTEXT.json --revision N [--root PATH] [--json]",
   "  repo-doctor-skills task resume --id ID [--root PATH] [--json]",
   "  repo-doctor-skills change begin --id ID [--scope PATH ...] [--root PATH] [--json]",
+  "  repo-doctor-skills change verify --id ID [--root PATH] [--json] -- EXECUTABLE [ARGS...]",
   "  repo-doctor-skills change check --id ID [--root PATH] [--json]",
   "  repo-doctor-skills change status --id ID [--root PATH] [--json]",
   "  repo-doctor-skills receipt export --id ID [--root PATH] [--format json|markdown | --json] [--out FILE]",

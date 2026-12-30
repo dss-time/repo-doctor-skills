@@ -159,6 +159,11 @@ test('F: interrupted writes never replay; restored context cannot restore author
   f.host.recoveryChecks.set(recoveryBinding(restored, f.host), { source: 'Fixture inspected all checkpoint effects', originalProjectBindings: { task: digest(realpathSync(f.root)) }, reconciled: true, failureEvidence: [] });
   f.host.reconciled = new Set([reconciliationBinding(restored, 'task', f.host)]); reopen(restored, 'task', f.host, { reason: 'no mutation occurred', source: 'inspection', safeToRetry: true });
   f.host.recoveredExecutionChecks = new Map([[recoveredExecutionBinding(restored,'task',f.host),{source:'Fixture verified no mutation occurred',disposition:'not_executed'}]]);
+  assert.equal(nextAction(restored, f.host).reason, 'recovered_execution_needs_explicit_disposition');
+  f.host.recoveredExecutionChecks.set(recoveredExecutionBinding(restored, 'task', f.host),
+    { source: 'Fixture inspected interrupted attempt and confirmed safe retry', disposition: 'safe_retry' });
+  assert.equal(nextAction(restored, f.host).reason, 'recovered_execution_needs_explicit_disposition');
+  f.host.reconciled.add(reconciliationBinding(restored, 'task', f.host));
   assert.equal(nextAction(restored, f.host).action, 'execute');
   f.host.trustedEvidence.clear(); assert.equal(evidenceValidity(f.task.evidence[0], f.host).status, 'unknown');
   f.host.grants = []; assert.equal(nextAction(restored, f.host).action, 'permission_blocked');

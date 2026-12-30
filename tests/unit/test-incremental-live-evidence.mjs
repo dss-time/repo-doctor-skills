@@ -24,7 +24,7 @@ function passingReport(entries = original, version = oldVersion, previous = new 
     case_id: entry.id,
     invocation: entry.invocation,
     exit_code: 0,
-    permission_violation: false,
+    permission_violation: false, tool_activity: [],
     result: "PASS",
     evidence_origin: { version },
     evaluation_metadata: { requested_model: model, observed_model: model, reasoning_effort: "low", model_reroutes: [] },
@@ -88,6 +88,19 @@ test("body, shared inputs, routing and fixtures invalidate their dependent cases
     finally { writeFileSync(file, before); }
   };
 
+  withChange("evals/runners/live-host-adapter.mjs", body => body + "\n// changed host", entries => {
+    assert.equal(plan(entries).reused.size, 0);
+  });
+  const adjacent = original.find(item => item.invocation === "negative" && item.skills.includes("debug-and-fix"));
+  withChange("skills/debug-and-fix/SKILL.md", body => body + "\nNew behavior", entries => {
+    const { reused } = plan(entries);
+    assert.ok(reused.has(adjacent.id));
+    assert.ok(!reused.has("debug-and-fix--explicit-en"));
+    assert.ok(!reused.has("debug-and-fix--implicit-en"));
+  });
+  withChange("skills/debug-and-fix/SKILL.md", body => body.replace("description:", "description: changed"), entries => {
+    assert.ok(!plan(entries).reused.has(adjacent.id));
+  });
   const skill = "safe-code-review";
   const ownCase = `${skill}--explicit-en`;
   const unrelated = "report-writer--explicit-en";
@@ -142,4 +155,24 @@ test("the recommended plan covers every dependent case and cannot certify the fu
   } finally {
     process.argv = saved;
   }
+});
+
+test("same-version candidates bind reused cases to the signed source and rerun whole changed groups", () => {
+  const binding = { schema_version: 1, source_sha256: "a".repeat(64), runtime_sha256: "b".repeat(64) };
+  const report = { ...passingReport(original, newVersion), provider: "codex", content_binding: binding };
+  const bytes = JSON.stringify(signLiveReport(report, privateKey));
+  assert.throws(() => plan(original, bytes, { provider: "other" }), /provider/);
+  assert.throws(() => plan(original, JSON.stringify(signLiveReport(passingReport(original, newVersion), privateKey))), /binding/);
+  assert.throws(() => plan([...original, original[0]], bytes), /Duplicate/);
+  const changed = structuredClone(original);
+  const first = changed.find(item => item.invocation === "workflow");
+  first.sha256 = "0".repeat(64);
+  const { reused, baseline } = plan(changed, bytes);
+  for (const entry of changed) assert.equal(reused.has(entry.id), entry.group !== first.group);
+  const next = { ...passingReport(changed, newVersion, reused, baseline), provider: "codex",
+    content_binding: { ...binding, runtime_sha256: "c".repeat(64) } };
+  assert.equal(verifyLiveReport(signLiveReport(next, privateKey), pem, { entries: changed }).case_evidence.reused, reused.size);
+  const item = next.cases.find(result => reused.has(result.case_id));
+  item.evidence_origin.reused_from_sha256 = "f".repeat(64);
+  assert.throws(() => signLiveReport(next, privateKey), /provenance/);
 });

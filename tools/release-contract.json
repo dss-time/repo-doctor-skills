@@ -3,7 +3,7 @@
   "stableInstallVersion": "0.15.2",
   "releaseDate": "2026-12-30",
   "releaseChannel": "stable",
-  "liveModelStatus": "UNKNOWN",
+  "liveModelStatus": "CORE_VERIFIED",
   "liveModelWaiver": null,
   "liveModelReport": "tests/reports/live-codex-skill-validation-0.15.2.json",
   "liveModelEvidenceVersion": "0.15.2",
