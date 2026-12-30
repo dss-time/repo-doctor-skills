@@ -1639,5 +1639,34 @@
         "sha256": "a6b3bc1ee481deb51ad38e7d3ac8ee43eb114ea0c6211f1fbb8c45b66387cde8"
       }
     }
+  },
+  "coordination_retries": {
+    "reason": "Bind retry authorization to each reuse, enforce path and claim checks, and ship the reviewed coordinator in Router 0.2.7.",
+    "trees": {
+      "packs/engineering/repo-doctor/references": {
+        "file_count": 9,
+        "sha256": "538b21017edb5324b23619b0306c76b19028ee41ddcb11a21a698432a02c4ef5"
+      },
+      "packs/engineering/repo-doctor/skills/repo-doctor-router": {
+        "file_count": 6,
+        "sha256": "b8dc13c8856d45cffa53da6012fe67c1183a9e237b57595c386ca41f09d5f712"
+      },
+      "skills/repo-doctor-router": {
+        "file_count": 7,
+        "sha256": "7af36ca6ae939e15afd7ddb7b640137d3d8232ff3549d42854d6a42c29625844"
+      },
+      "packs/engineering/repo-doctor/skills/session-handoff": {
+        "file_count": 8,
+        "sha256": "3a9a9fc61c1bfb43e412042a18eb22e9413efb8a65a1c026a80b1403e0b41de2"
+      },
+      "skills/feature-implementation": {
+        "file_count": 16,
+        "sha256": "f0ea18916c175b8ebd731719ac605b1bf772c47d99e38e6ebdfd5ec5f285622d"
+      },
+      "skills/session-handoff": {
+        "file_count": 7,
+        "sha256": "a2324a9273a509c845a66bc3af87115642df56bed4eec9cbf3144243818e34e2"
+      }
+    }
   }
 }

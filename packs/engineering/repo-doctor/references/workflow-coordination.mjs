@@ -12,11 +12,14 @@ export const taskBinding = task => digest({ id: task.id, goal: task.goal, accept
 const copy = value => JSON.parse(JSON.stringify(value));
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
 const recovered = new WeakMap();
-const runtimeTasks = new WeakSet();
+// Reconciliation generations are runtime-only, including for tasks that were never imported.
+const runtimeTasks = new WeakMap();
 const runtimeExecutions = new WeakMap();
 const states = new Set(['pending', 'running', 'completed', 'reused', 'skipped', 'evidence_insufficient', 'permission_blocked', 'validation_failed', 'interrupted']);
 const allowedCapabilities = ['read_files', 'write_files', 'run_shell_commands', 'access_network', 'destructive_actions_allowed'];
-const safePath = p => typeof p === 'string' && p !== '' && !path.isAbsolute(p) && !p.split(/[\\/]/).includes('..');
+const safePath = p => typeof p === 'string' && p !== ''
+  && (path.sep !== '/' || !p.includes('\\'))
+  && !path.isAbsolute(p) && !path.win32.isAbsolute(p) && !/^[A-Za-z]:/.test(p) && !p.split(/[\\/]/).includes('..');
 
 function checkPath(root, relative) {
   assert(safePath(relative), 'Dependency path must be repository-relative');
@@ -44,7 +47,11 @@ export function fingerprint(root, relative) {
   return digest(visit(current));
 }
 
+const validClaims = claims => claims === undefined
+  || (Array.isArray(claims) && Array.from(claims).every(c => typeof c === 'string'));
+
 export function captureEvidence(root, input, environment) {
+  assert(typeof input.id === 'string' && validClaims(input.claims), 'Invalid evidence or claims');
   assert(input.id && input.source && input.summary, 'Evidence needs id, source and summary');
   assert(Array.isArray(input.dependencies) && input.dependencies.length, 'Evidence needs dependency coverage');
   const bindings = Object.fromEntries(input.dependencies.map(p => [p, fingerprint(root, p)]));
@@ -55,6 +62,9 @@ export function captureEvidence(root, input, environment) {
 export function evidenceValidity(evidence, host) {
   if (!evidence || !host.trustedEvidence?.has(digest(evidence))) return { status: 'unknown', reason: 'source_not_attested' };
   if (!['pass', 'fail'].includes(evidence.result)) return { status: 'unknown', reason: 'result_not_observed' };
+  if (evidence.kind === 'review' && (evidence.independent !== true || !host.reviewBinding || evidence.review_basis !== host.reviewBinding)) {
+    return { status: 'stale', reason: 'independent_review_basis_changed' };
+  }
   if (!evidence.project_binding) return { status: 'unknown', reason: 'project_binding_missing' };
   try {
     if (evidence.project_binding !== digest(realpathSync(host.root))) return { status: 'stale', reason: 'project_binding_changed' };
@@ -134,7 +144,7 @@ export function createTask({ id, goal, acceptance, workflow_id = null, skill_id 
     registry_binding: digest(registry), decisions: [], scope: { files: [], modules: [], interfaces: [] },
     risks: [], permission_refs: [], evidence: [], changes: [], unresolved: [], next_actions: [],
     current_stage: null, steps: {}, history: [] };
-  runtimeTasks.add(task);
+  runtimeTasks.set(task, { session: randomUUID(), stageDispositions: new Map() });
   for (const stage of definition(task, registry, inventory).stages) task.steps[stage.id] = { status: 'pending', attempts: 0, evidence_ids: [] };
   return task;
 }
@@ -186,7 +196,8 @@ function writes(stage, host) {
 
 export function reconciliationBinding(task, stageId, host) {
   return digest({ worktree: realpathSync(host.root), intent: taskBinding(task), stage: stageId,
-    step: task.steps[stageId], request: host.requests?.[stageId], recovery: recovered.get(task)?.import_id });
+    step: task.steps[stageId], request: host.requests?.[stageId], session: runtimeTasks.get(task)?.session,
+    revision: runtimeTasks.get(task)?.stageDispositions.get(stageId)?.revision ?? 0 });
 }
 
 export function recoveryBinding(task, host) {
@@ -200,22 +211,27 @@ export function recoveryBinding(task, host) {
 export function recoveredExecutionBinding(task, stageId, host) {
   return digest({ recovery: recoveryBinding(task, host), stage: stageId, attempts: task.steps[stageId]?.attempts,
     execution_nonce: task.steps[stageId]?.execution_nonce, request: host.requests?.[stageId],
-    disposition_revision: recovered.get(task)?.stageDispositions.get(stageId)?.revision ?? 0 });
+    disposition_revision: runtimeTasks.get(task)?.stageDispositions.get(stageId)?.revision ?? 0 });
 }
 
 function invalidateRecoveryDisposition(task, stageId, needsRetry = false) {
-  const stages = recovered.get(task)?.stageDispositions;
+  const stages = runtimeTasks.get(task)?.stageDispositions;
   if (!stages) return;
   const previous = stages.get(stageId);
   stages.set(stageId, { revision: (previous?.revision ?? 0) + 1, needsRetry: needsRetry || previous?.needsRetry === true });
 }
 
+function riskPolicy(host, risk) {
+  const policies = host.registry.coordination?.risk_requirements ?? {};
+  return Object.hasOwn(policies, risk) ? policies[risk] : null;
+}
+
 function requirement(task, requirement, host) {
-  return task.evidence.some(e => e.claims?.includes(requirement.claim)
+  if (requirement.unclassified) return false;
+  return task.evidence.some(e => Array.isArray(e.claims) && e.claims.includes(requirement.claim)
     && e.task_binding === taskBinding(task) && e.operation_binding === operationBinding(host)
     && (!requirement.skill || e.skill === requirement.skill)
     && (!requirement.kind || e.kind === requirement.kind)
-    && (requirement.kind !== 'review' || (e.kind === 'review' && e.independent === true && host.reviewBinding && e.review_basis === host.reviewBinding))
     && evidenceValidity(e, host).status === 'valid');
 }
 
@@ -228,7 +244,7 @@ function stepEvidence(task, stage, host, executionOwner = task) {
   const request = host.requests[stage.id];
   const execution = runtimeExecutions.get(executionOwner)?.get(stage.id);
   const evidence = step.evidence_ids.map(id => task.evidence.find(e => e.id === id));
-  const scoped = evidence.filter(e => e.skill === stage.skill && e.request_binding === digest(request) && e.claims?.includes(`stage:${stage.id}`)
+  const scoped = evidence.filter(e => e.skill === stage.skill && e.request_binding === digest(request) && Array.isArray(e.claims) && e.claims.includes(`stage:${stage.id}`)
     && (explicitReuse || (execution?.nonce === step.execution_nonce && execution?.worktree === realpathSync(host.root)
       && typeof step.execution_nonce === 'string' && e.execution_attempt === step.attempts
       && e.execution_nonce === step.execution_nonce)));
@@ -266,7 +282,7 @@ function reconciledFailureEvidence(task, host, recoveryCheck) {
   const byId = new Map(task.evidence.map(item => [item.id, item]));
   const unconfirmed = new Set(recovered.get(task).outOfIntentFailures);
   for (const failed of recoveryCheck.failureEvidence) {
-    if (typeof failed?.id !== 'string' || !failed.id || failed.kind !== 'test' || failed.result !== 'fail') return null;
+    if (typeof failed?.id !== 'string' || !failed.id || !validClaims(failed.claims) || failed.kind !== 'test' || failed.result !== 'fail') return null;
     const signature = digest(failed);
     if (!host.trustedEvidence?.has(signature)) return null;
     const existing = byId.get(failed.id);
@@ -312,6 +328,14 @@ export function nextAction(task, host) {
   if (inflight) return { stage: inflight.id, skill: inflight.skill, action: 'blocked', reason: 'inflight_operation_needs_reconciliation' };
   const uncertain = workflow.stages.find(stage => task.steps[stage.id].effect_state === 'uncertain');
   if (uncertain) return { stage: uncertain.id, skill: uncertain.skill, action: 'validation_failed', reason: 'failed_operation_needs_reconciliation' };
+  const project = digest(realpathSync(host.root));
+  const pinned = runtimeTasks.get(task).projectBinding;
+  if ((pinned && pinned !== project)
+    || Object.values(recoveryCheck?.originalProjectBindings ?? {}).some(origin => origin !== project)
+    || Object.values(task.steps).some(step =>
+    step.project_binding && step.effect_state !== 'none' && step.project_binding !== project)) {
+    return { action: 'blocked', reason: 'operation_worktree_changed' };
+  }
   const completed = new Set();
   for (const stage of workflow.stages) {
     const step = task.steps[stage.id];
@@ -367,7 +391,7 @@ export function nextAction(task, host) {
         }
         if (recovery) {
           const disposition = host.recoveredExecutionChecks?.get(recoveredExecutionBinding(task, stage.id, host));
-          if (!disposition?.source || disposition.disposition !== 'not_executed' || recovered.get(task).stageDispositions.get(stage.id)?.needsRetry) {
+          if (!disposition?.source || disposition.disposition !== 'not_executed' || runtimeTasks.get(task).stageDispositions.get(stage.id)?.needsRetry) {
             return { ...decision, action: 'blocked', reason: 'recovered_skipped_effect_needs_disposition' };
           }
         }
@@ -393,7 +417,7 @@ export function nextAction(task, host) {
     }
     // Risk checks are additive obligations referencing existing Skills, not new workflows.
     if (potentiallyEffectful(stage, host)) {
-      const gap = (host.risks ?? []).flatMap(r => host.registry.coordination?.risk_requirements?.[r]?.before_write ?? [{ claim: `unclassified-risk:${r}` }])
+      const gap = (host.risks ?? []).flatMap(r => riskPolicy(host, r)?.before_write ?? [{ claim: `unclassified-risk:${r}`, unclassified: true }])
         .find(r => !requirement(task, r, host));
       if (gap) return { ...decision, action: 'risk_check', requirement: gap, reason: 'risk_requires_additional_evidence' };
     }
@@ -424,7 +448,7 @@ export function nextAction(task, host) {
     }
     if (recovery && stage.type === 'skill') {
       const disposition = host.recoveredExecutionChecks?.get(recoveredExecutionBinding(task, stage.id, host));
-      const needsRetry = recovered.get(task).stageDispositions.get(stage.id)?.needsRetry;
+      const needsRetry = runtimeTasks.get(task).stageDispositions.get(stage.id)?.needsRetry;
       if (!disposition?.source || !['not_executed', 'safe_retry'].includes(disposition.disposition)
           || (needsRetry && disposition.disposition !== 'safe_retry')
           || (disposition.disposition === 'safe_retry' && !host.reconciled?.has(reconciliationBinding(task, stage.id, host)))) {
@@ -448,8 +472,8 @@ export function nextAction(task, host) {
     }) ? [{ claim: 'behavior-validation', kind: 'test' }] : []),
     ...(host.deliveryRequirements ?? []),
     ...(host.risks ?? []).flatMap(r => {
-      const rules = host.registry.coordination?.risk_requirements?.[r];
-      return rules ? [...rules.before_write, ...rules.before_delivery] : [{ claim: `unclassified-risk:${r}` }];
+      const rules = riskPolicy(host, r);
+      return rules ? [...rules.before_write, ...rules.before_delivery] : [{ claim: `unclassified-risk:${r}`, unclassified: true }];
     }),
   ];
   const failure = unresolvedFailures(task, host, evidence)[0];
@@ -484,16 +508,25 @@ export function advance(task, host) {
   }
   const action = nextAction(task, host);
   if (['skip', 'approve', 'reuse', 'execute'].includes(action.action)) {
-    const worktree = action.action === 'execute' ? realpathSync(host.root) : null;
+    const worktree = ['execute', 'reuse'].includes(action.action) ? realpathSync(host.root) : null;
     const step = task.steps[action.stage];
     step.status = { skip: 'skipped', approve: 'completed', reuse: 'reused', execute: 'running' }[action.action];
     step.reason = action.reason;
-    if (['execute', 'reuse'].includes(action.action)) step.request_binding = digest(host.requests[action.stage]);
+    if (worktree) {
+      step.request_binding = digest(host.requests[action.stage]);
+      step.project_binding = digest(worktree);
+      if (host.requests[action.stage].capabilities.some(c => c !== 'read_files')) {
+        runtimeTasks.get(task).projectBinding = step.project_binding;
+      }
+      if (!runtimeExecutions.has(task)) runtimeExecutions.set(task, new Map());
+      runtimeExecutions.get(task).set(action.stage, {
+        worktree, effectful: host.requests[action.stage].capabilities.some(c => c !== 'read_files'),
+      });
+    }
     if (action.action === 'execute') {
       step.attempts++;
       step.execution_nonce = randomUUID();
-      if (!runtimeExecutions.has(task)) runtimeExecutions.set(task, new Map());
-      runtimeExecutions.get(task).set(action.stage, { nonce: step.execution_nonce, worktree });
+      runtimeExecutions.get(task).get(action.stage).nonce = step.execution_nonce;
       step.effect_state = host.requests[action.stage].capabilities.some(c => c !== 'read_files') ? 'uncertain' : 'none';
     }
     if (action.action === 'skip') {
@@ -542,29 +575,52 @@ export function finishStep(task, stageId, evidenceIds, host, failureReason = nul
 export function reopen(task, stageId, host, { reason, source, safeToRetry = false } = {}) {
   assert(reason && source, 'Reopen requires a sourced reason');
   const workflow = definition(task, host.registry, host.inventory);
-  assert(task.steps[stageId], 'Unknown stage');
+  assert(Object.hasOwn(task.steps, stageId), 'Unknown stage');
   const affected = new Set([stageId]);
   let changed = true;
   while (changed) { changed = false; for (const stage of workflow.stages) {
     if (!affected.has(stage.id) && stage.prerequisites.some(id => affected.has(id))) { affected.add(stage.id); changed = true; }
   } }
+  // Decide from the previous attempt, independently of the next request.
+  // Imported attempts are ambiguous unless the host verifies their history.
+  const reconcile = new Set();
   for (const id of affected) {
     const stage = workflow.stages.find(s => s.id === id);
-    if (['running', 'interrupted'].includes(task.steps[id].status)
-        || task.steps[id].effect_state === 'uncertain'
-        || ((writes(stage, host) || task.steps[id].effect_state === 'known' || host.requests?.[id]?.capabilities?.some(c => c !== 'read_files')) && ['completed', 'reused', 'validation_failed'].includes(task.steps[id].status))) {
+    const step = task.steps[id];
+    const execution = runtimeExecutions.get(task)?.get(id);
+    const priorAttempt = stage.type === 'skill' && ['completed', 'reused', 'validation_failed'].includes(step.status);
+    if (['running', 'interrupted'].includes(step.status) || step.effect_state === 'uncertain'
+        || (priorAttempt && (execution?.effectful !== false || step.effect_state === 'known'))) {
+      reconcile.add(id);
+      // An imported binding can restrict a retry, never grant one. Prefer the
+      // runtime execution record over mutable checkpoint data when available.
+      const worktree = realpathSync(host.root);
+      const recorded = task.steps[id].project_binding;
+      const project = digest(worktree);
+      const pinned = runtimeTasks.get(task).projectBinding;
+      const historical = host.recoveryChecks?.get(recoveryBinding(task, host));
+      const importedAttempt = recovered.has(task) && !execution;
+      const origin = historical?.originalProjectBindings?.[id];
+      assert((!pinned || pinned === project) && (!execution || execution.worktree === worktree)
+        && (recorded === undefined || recorded === project)
+        && (origin === undefined || origin === project)
+        && (!importedAttempt || (historical?.source && historical.reconciled === true && origin === project)),
+      'Imported attempts must be reconciled in the original worktree');
       assert(safeToRetry && host.reconciled?.has(reconciliationBinding(task, id, host)), 'Unknown side effects must be reconciled before retry');
     }
   }
   for (const id of affected) {
-    const stage = workflow.stages.find(s => s.id === id);
-    const previous = task.steps[id].request_binding;
     const step = task.steps[id];
-    const effectfulCompletion = (writes(stage, host) || step.effect_state === 'known'
-      || host.requests?.[id]?.capabilities?.some(c => c !== 'read_files'))
-      && ['completed', 'reused', 'validation_failed'].includes(step.status);
-    invalidateRecoveryDisposition(task, id, step.effect_state === 'known' || effectfulCompletion);
-    task.steps[id].status = 'pending'; task.steps[id].effect_state = 'reconciled';
+    const previous = step.request_binding;
+    if (reconcile.has(id)) {
+      step.project_binding = digest(realpathSync(host.root));
+      runtimeTasks.get(task).projectBinding = step.project_binding;
+      step.effect_state = 'reconciled';
+    } else if (step.effect_state === 'none') {
+      delete step.project_binding;
+    }
+    invalidateRecoveryDisposition(task, id, reconcile.has(id));
+    step.status = 'pending';
     delete task.steps[id].request_binding;
     event(task, id, 'pending', `${reason} (${source})`);
     if (previous) task.history.at(-1).previous_request_binding = previous;
@@ -582,7 +638,7 @@ export function restoreTask(serialized, registry, inventory) {
   assert(Object.keys(task).every(key => Object.hasOwn(shape, key)) && Object.keys(shape).every(key => Object.hasOwn(task, key)), 'Unexpected or missing Task Context fields');
   for (const name of ['decisions', 'risks', 'permission_refs', 'evidence', 'changes', 'unresolved', 'history', 'next_actions']) assert(Array.isArray(task[name]), `Invalid ${name}`);
   assert(task.scope && Array.isArray(task.scope.files) && Array.isArray(task.scope.modules) && Array.isArray(task.scope.interfaces), 'Invalid scope');
-  runtimeTasks.add(task);
+  runtimeTasks.set(task, { session: randomUUID(), stageDispositions: new Map() });
   const workflow = definition(task, registry, inventory);
   assert(task.steps && Object.keys(task.steps).length === workflow.stages.length, 'Invalid step set');
   const effectStates = new Set(['none', 'uncertain', 'known', 'reconciled']);
@@ -592,6 +648,8 @@ export function restoreTask(serialized, registry, inventory) {
       && (step.effect_state === undefined || effectStates.has(step.effect_state)), 'Invalid step state');
     if (step.status === 'running') step.status = 'interrupted';
   }
+  assert(task.evidence.every(e => e && typeof e.id === 'string' && e.id.length
+    && validClaims(e.claims)), 'Invalid evidence or claims');
   assert(new Set(task.evidence.map(e => e.id)).size === task.evidence.length, 'Duplicate evidence IDs');
   // No grants, trustedEvidence, capabilities, conditions or runtime commands restored.
   task.next_actions = [];
@@ -599,6 +657,6 @@ export function restoreTask(serialized, registry, inventory) {
   const outOfIntentFailures = task.evidence
     .filter(item => item.kind === 'test' && item.result === 'fail' && item.task_binding !== intent)
     .map(digest);
-  recovered.set(task, { checkpoint: digest(task), import_id: randomUUID(), stageDispositions: new Map(), outOfIntentFailures });
+  recovered.set(task, { checkpoint: digest(task), import_id: randomUUID(), outOfIntentFailures });
   return task;
 }

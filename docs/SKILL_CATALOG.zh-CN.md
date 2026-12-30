@@ -29,7 +29,7 @@
 ### `repo-doctor-router` — Repo Doctor Router
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/repo-doctor-router/skill.yaml`
-- **版本 / 状态 / 风险：** `0.2.6` / `beta` / `read_only`
+- **版本 / 状态 / 风险：** `0.2.7` / `beta` / `read_only`
 - **调用标识：** `repo-doctor-router`
 - **执行配置：** 分类=`router`；默认=`fast`；允许隐式调用=否
 - **中文作用：** 根据任务边界推荐合适的 Repo Doctor Skill
@@ -374,7 +374,7 @@
 ### `session-handoff` — Session Handoff
 
 - **Canonical 元数据：** `packs/engineering/repo-doctor/skills/session-handoff/skill.yaml`
-- **版本 / 状态 / 风险：** `0.2.3` / `beta` / `safe_edit`
+- **版本 / 状态 / 风险：** `0.2.4` / `beta` / `safe_edit`
 - **调用标识：** `session-handoff`
 - **执行配置：** 分类=`explicit-only-candidate`；默认=`standard`；允许隐式调用=否
 - **中文作用：** 生成脱敏且可续接的会话交接摘要

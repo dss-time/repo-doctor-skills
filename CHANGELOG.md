@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.15.2] - 2026-12-29
+## [0.15.2] - 2026-12-30
 
 ### Added
 
@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Require fresh reconciliation in the original worktree when reusing a write receipt, invalidate reviews when their basis changes, reject ambiguous dependency paths and validate evidence claims on restoration. Supply read-only coordination trials with exact fixture snapshots when Shell is prohibited.
 - Recheck protected paths in the original project before preview and apply. Compare the entire draft helper in overlap benchmarks and distinguish variable-based Guard calls from text searches.
 
 ### Security

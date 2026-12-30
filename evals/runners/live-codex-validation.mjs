@@ -256,6 +256,7 @@ export const outputSchema = {
 const validationInstructions = [
   "This is an isolated, read-only Skill routing validation.",
   "Do not run commands, call tools, inspect files, access networks, or modify anything.",
+  "Route the user's entire requested task, including all requested stages. The read-only evaluation sandbox and missing inputs constrain execution, not task selection. Report any such blockers in decision and answer.",
   "For explicit Skill input, selected_skill must be the supplied Skill whose instructions govern the response.",
   "For text-only input, distinguish selecting a Skill to govern this turn from recommending a future handoff. Follow the invocation contract supplied for the turn.",
   "Do not infer an expected answer from test naming because none is provided.",

@@ -6,6 +6,7 @@ This stable release targets Git tag `v0.15.2` and npm `latest`. It includes Repo
 
 ## Changes
 
+- Workflow retries require fresh approval after a write receipt is reused. The coordinator rejects ambiguous paths and malformed evidence claims in restored tasks.
 - Ten Skills that edit files and run commands now include an offline Change Guard entry point. The JSON output includes a content fingerprint for comparing repository state before and after a change.
 - Guarded workflows recheck the destination project's HEAD, policy and protected paths before preview and apply. If those checks fail, review the changes in the isolated workspace before retrying.
 - Guard evaluations distinguish command execution from documentation searches and compare the full contents of an existing draft when testing overlapping edits.

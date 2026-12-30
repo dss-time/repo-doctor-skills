@@ -29,7 +29,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 ### `repo-doctor-router` — Repo Doctor Router
 
 - **Canonical metadata:** `packs/engineering/repo-doctor/skills/repo-doctor-router/skill.yaml`
-- **Version / status / risk:** `0.2.6` / `beta` / `read_only`
+- **Version / status / risk:** `0.2.7` / `beta` / `read_only`
 - **Invocation identifier:** `repo-doctor-router`
 - **Execution profile:** classification=`router`; default=`fast`; implicit invocation=no
 - **Canonical purpose and boundary:** Use only when explicitly asked to choose a Repo Doctor Skill or workflow for a repository task. Do NOT use for ordinary questions or requests with a clear Skill already.
@@ -351,7 +351,7 @@ Examples use platform-neutral natural language. See the [User Manual](USER_MANUA
 ### `session-handoff` — Session Handoff
 
 - **Canonical metadata:** `packs/engineering/repo-doctor/skills/session-handoff/skill.yaml`
-- **Version / status / risk:** `0.2.3` / `beta` / `safe_edit`
+- **Version / status / risk:** `0.2.4` / `beta` / `safe_edit`
 - **Invocation identifier:** `session-handoff`
 - **Execution profile:** classification=`explicit-only-candidate`; default=`standard`; implicit invocation=no
 - **Canonical purpose and boundary:** Use only when explicitly asked to prepare a continuation brief for another session or developer. Do NOT use for a PR description or routine progress update.

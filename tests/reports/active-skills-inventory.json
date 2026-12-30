@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T10:06:59.159Z",
+  "generated_at": "2026-12-30T02:08:10.664Z",
   "project_version": "0.15.2",
   "packs": [
     {
@@ -84,7 +84,7 @@
       "id": "repo.repo-doctor-router",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/repo-doctor-router",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "status": "beta",
       "name": {
         "en": "Repo Doctor Router"
@@ -889,7 +889,7 @@
       "id": "repo.session-handoff",
       "pack": "engineering.repo-doctor",
       "path": "packs/engineering/repo-doctor/skills/session-handoff",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "status": "beta",
       "name": {
         "en": "Session Handoff"
