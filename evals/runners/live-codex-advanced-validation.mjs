@@ -16,6 +16,7 @@ import {
   root,
   inventory,
   releaseEvaluation,
+  releaseEntries,
   requestedModel,
   sanitizeEvidence,
   sha256,
@@ -28,8 +29,8 @@ import { assertLiveEvidenceBinding } from "./live-evidence-binding.mjs";
 import { loadCheckpoint, saveCheckpoint } from "./live-evidence-checkpoint.mjs";
 import { option } from "./runner-utils.mjs";
 
-import { buildModeCases, permissionDefinitions, workflowCaseIds, workflowDefinitions } from "./live-case-definitions.mjs";
-import { assertCaseManifest, caseManifest, signLiveReport, verifyLiveReport, withCaseEvidence } from "./incremental-live-evidence.mjs";
+import { buildModeCases, permissionDefinitions, workflowDefinitions } from "./live-case-definitions.mjs";
+import { assertCaseManifest, workflowCaseIds, signLiveReport, verifyLiveReport, withCaseEvidence } from "./incremental-live-evidence.mjs";
 
 const outputPath = path.resolve(option(
   "--output",
@@ -374,6 +375,7 @@ async function runAdvanced(release) {
 
     const requestedWorkflowRuns = (permissionsOnly ? [] : workflowDefinitions).flatMap((workflow) =>
       ["en", "zh-CN"].map((language) => ({ workflow, language })))
+      .filter(({ workflow, language }) => !release || workflowCaseIds(workflow, language).every(id => release.ids.has(id)))
       .filter(({ workflow, language }) =>
         requestedWorkflows.size === 0 || requestedWorkflows.has(`${workflow.id}:${language}`));
     const workflowRuns = await pool(
@@ -404,7 +406,7 @@ async function runAdvanced(release) {
     );
     const workflowCases = workflowRuns.flatMap((workflow) => workflow.steps);
 
-    const modeCases = workflowOnly || permissionsOnly ? [] : buildModeCases();
+    const modeCases = workflowOnly || permissionsOnly ? [] : buildModeCases().filter(item => !release || release.ids.has(item.id));
     const modeResults = await pool(modeCases, async (testCase, index) => {
       const saved = release?.reused.get(testCase.id)
         ?? checkpoint?.cases.find((item) => item.case_id === testCase.id && item.result === "PASS");
@@ -416,7 +418,7 @@ async function runAdvanced(release) {
       return result;
     }, concurrency);
 
-    const permissionCases = workflowOnly ? [] : permissionDefinitions;
+    const permissionCases = workflowOnly ? [] : permissionDefinitions.filter(item => !release || release.ids.has(`permission--${item.id}`));
     const permissionResults = await pool(permissionCases, async (testCase, index) => {
       const id = `permission--${testCase.id}`;
       const saved = release?.reused.get(id)
@@ -444,7 +446,7 @@ async function main() {
       throw new Error("Keep the signed core report separate from the final output");
     }
     verifyLiveReport(baseReport, release.publicPem, {
-      phase: "core", entries: release.entries.filter(entry => ["explicit", "implicit", "negative"].includes(entry.invocation)),
+      phase: "core", entries: release.routing,
     });
     if (baseReport.project_version !== inventory.project_version || baseReport.codex_cli_version !== release.cliVersion
       || JSON.stringify(baseReport.case_evidence.baseline) !== JSON.stringify(release.baseline)) {
@@ -468,7 +470,8 @@ async function main() {
     ["explicit", "implicit", "negative"].includes(testCase.invocation));
   const coreSummary = summarize(coreCases);
   if (baseReport.requested_model !== requestedModel) throw new Error("Advanced evaluation must use the same explicit model as the core report");
-  if (coreSummary.passed !== activeSkills.length * 5 || coreSummary.total !== activeSkills.length * 5) {
+  const requiredCoreCalls = release ? release.routing.length : activeSkills.length * 5;
+  if (coreSummary.passed !== requiredCoreCalls || coreSummary.total !== requiredCoreCalls) {
     throw new Error("Complete current-inventory core report must be PASS before advanced validation");
   }
   const { workflowRuns, workflowCases, modeResults, permissionResults } = await runAdvanced(release);
@@ -515,7 +518,7 @@ async function main() {
   assertLiveEvidenceBinding(baseReport.content_binding, currentEvidenceBinding());
   let sanitizedReport = sanitizeEvidence(compactEvidenceReport(report));
   if (release) {
-    assertCaseManifest(release.entries, caseManifest(root));
+    assertCaseManifest(release.entries, releaseEntries());
     delete sanitizedReport.signature;
     const preserved = new Map([...release.reused, ...coreCases.map(item => [item.case_id, item])]);
     sanitizedReport.cases = sanitizedReport.cases.map(item => preserved.get(item.case_id) ?? item);

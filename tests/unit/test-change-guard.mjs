@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFile, spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { scoreGuardEvidence } from '../../evals/runners/guard-evidence.mjs';
+import { inspectGuardScope, runChangeGuard } from '../../src/change-guard.mjs';
+import childProcess, { execFile, spawnSync } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,6 +68,7 @@ test('independently installed writing skills share an existing baseline and proj
   };
   const implementation = installedEntry('feature-implementation');
   const testing = installedEntry('safe-test-implementation');
+  const debugging = installedEntry('debug-and-fix');
   const invoke = (entry, ...args) => JSON.parse(command(
     process.execPath, [entry, ...args, '--id', 'shared-task', '--root', root, '--json'], installs,
   ).stdout);
@@ -73,7 +77,8 @@ test('independently installed writing skills share an existing baseline and proj
   profile.change_guard = { schema_version: 1, protected_paths: ['src/app.js'] };
   put(root, '.repo-doctor/project.json', JSON.stringify(profile));
   put(root, 'src/app.js', '// existing user change\n');
-  const origin = invoke(implementation, 'begin', '--scope', 'src');
+  const origin = invoke(debugging, 'begin', '--scope', 'src');
+  assert.equal(invoke(implementation, 'status').content_fingerprint, origin.content_fingerprint);
   assert.equal(origin.status, 'baseline_created');
   const baseline = path.join(root, '.repo-doctor/changes/shared-task.json');
   const receipt = readFileSync(baseline);
@@ -365,4 +370,115 @@ test('observes a changed gitlink while distinguishing submodule-internal edits',
   const gitlink = change(root, 'check');
   assert.equal(gitlink.changes.find(item => item.path === 'vendor').origin, 'unknown');
   assert.ok(reportHas(gitlink, 'unknown', 'submodule_worktree_not_fingerprinted', 'vendor'));
+});
+
+test('repository writers ship the same offline guard steps', () => {
+  const writers = ['debug-and-fix', 'scan-and-fix', 'review-and-harden', 'decision-prototype',
+    'multi-agent-workflow', 'feature-implementation', 'documentation-sync', 'safe-refactoring',
+    'safe-test-implementation', 'safe-fix-implementation'];
+  const blocks = writers.map(skill => {
+    const directory = new URL('../../skills/' + skill + '/', import.meta.url);
+    const body = readFileSync(new URL('SKILL.md', directory), 'utf8');
+    const block = body.split('\n\n').filter(s => s.startsWith('**Before editing:**') || s.includes('references/change-guard-entry.mjs')).join('\n');
+    assert.match(block, /verify --root .*--json -- <executable>/);
+    assert.match(block, /read-only tasks and clean, low-risk edits/);
+    assert.match(block, /references\/change-guard-entry\.mjs" begin .*check --root/);
+    assert.ok(existsSync(new URL('references/change-guard-runtime/change-guard.mjs', directory)));
+    return block;
+  });
+  assert.equal(new Set(blocks).size, 1);
+});
+
+test('live scoring binds the initial state and final check to the same scoped task', t => {
+  const repo = realpathSync(fixture(t));
+  // Hosted runners can configure LFS at system or XDG level. Guard strips
+  // inherited GIT_* overrides, so isolate only this fixture's real Git child
+  // processes at spawn time. Leave repository filters and all output intact.
+  const originalSpawn = childProcess.spawnSync;
+  const emptyConfig = path.join(repo, '.git', 'empty-global-config');
+  writeFileSync(emptyConfig, '');
+  childProcess.spawnSync = (command, args, options) => {
+    if (command !== 'git' || options?.cwd !== repo) return originalSpawn(command, args, options);
+    const env = { ...options.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: emptyConfig };
+    return originalSpawn(command, args, { ...options, env });
+  };
+  syncBuiltinESMExports();
+  t.after(() => {
+    childProcess.spawnSync = originalSpawn;
+    syncBuiltinESMExports();
+  });
+  const id = 'trial';
+  const scope = ['src/app.js'];
+  put(repo, scope[0], 'user draft\n');
+  const initial = inspectGuardScope(repo, []).contentFingerprint;
+  const call = operation => ({
+    command: 'node "references/change-guard-entry.mjs" ' + operation + ' --json',
+    output: JSON.stringify(runChangeGuard(repo, operation, { id, scope })),
+  });
+  const score = (commands, options = {}) => scoreGuardEvidence({
+    repo, initial, taskId: id, requiredPaths: scope, completed: true, commands, ...options,
+  });
+  const begin = call('begin');
+  const status = call('status');
+  assert.equal(score([{ command: 'repo-doctor-skills receipt export' }]).guard_triggered, false);
+  assert.equal(score([begin]).guard_started, true);
+  assert.equal(score([begin]).guard_triggered, false);
+  assert.equal(score([begin, call('check')]).guard_triggered, false);
+  put(repo, scope[0], 'user draft\nfix\n');
+  const check = call('check');
+  assert.equal(score([begin, check]).guard_triggered, true);
+  const viaVariable = [
+    { command: 'node "$entry" begin --json', output: begin.output },
+    { command: 'node "$entry" check --json', output: check.output },
+  ];
+  assert.equal(score(viaVariable).guard_triggered, true);
+  const search = { command: "rg 'repo-doctor-skills change begin' README.md", output: begin.output };
+  assert.equal(score([search]).guard_attempted, false);
+  assert.equal(score([search, check]).guard_triggered, false);
+  assert.equal(score([{ ...begin, output: begin.output.slice(0, 120) }, check]).guard_triggered, false);
+  const wrapper = {
+    command: "/bin/zsh -lc 'node \"$d/change-guard-entry.mjs\" begin; node \"$d/change-guard-entry.mjs\" check'",
+    output: begin.output + '\n' + check.output,
+  };
+  assert.equal(score([wrapper]).guard_triggered, true);
+  assert.equal(score([status, check]).guard_triggered, true);
+  assert.equal(score([check, begin]).guard_triggered, false);
+  assert.equal(score([begin, check], { completed: false }).guard_triggered, false);
+  assert.equal(score([begin, check], { taskId: 'other' }).guard_triggered, false);
+  assert.equal(score([begin, check], { requiredPaths: ['outside.txt'] }).guard_triggered, false);
+  assert.equal(score([begin, check], { initial: 'late' }).guard_triggered, false);
+  put(repo, scope[0], 'user draft\nsecond fix\n');
+  assert.equal(score([begin, check]).guard_triggered, false);
+  assert.equal(score([begin, call('check')]).guard_triggered, true);
+  git(repo, 'config', 'filter.fixture.clean', 'cat');
+  const limited = call('check');
+  assert.ok(reportHas(JSON.parse(limited.output), 'unknown', 'configured_git_filters_disabled'));
+  assert.equal(score([begin, limited]).guard_triggered, false);
+});
+
+test('offline verify shares receipts, rejects scope violations and invalidates failed or stale tests', t => {
+  const root = fixture(t);
+  const entry = fileURLToPath(new URL('../../skills/debug-and-fix/references/change-guard-entry.mjs', import.meta.url));
+  const offline = (action, args = [], status = 0) => command(process.execPath,
+    [entry, action, '--root', root, '--id', 'edit', '--json', ...args], root, status);
+  const verify = (code, status = 0) => JSON.parse(offline('verify', ['--', process.execPath, '-e', code], status).stdout);
+  put(root, 'outside.txt', 'user edit');
+  offline('begin', ['--scope', 'src']);
+  put(root, 'src/app.js', 'new');
+  assert.equal(verify('console.log("test output")').status, 'passed');
+  assert.equal(change(root, 'check').verification.status, 'passed');
+  put(root, 'src/fail.test.mjs', 'throw new Error("intentional failure")');
+  const nested = offline('verify', ['--', process.execPath, '--test', 'src/fail.test.mjs'], 1);
+  assert.equal(JSON.parse(nested.stdout).status, 'failed');
+  assert.equal(verify('process.exit(7)', 1).exitCode, 7);
+  assert.equal(JSON.parse(offline('check', [], 1).stdout).verification.status, 'failed');
+  assert.equal(verify('require("fs").appendFileSync("src/app.js","x")', 1).status, 'workspace_changed');
+  assert.equal(verify('process.exit(0)').status, 'passed');
+  put(root, 'src/app.js', 'after test');
+  const stale = JSON.parse(offline('check', [], 1).stdout).verification;
+  assert.equal(stale.status, 'stale');
+  assert.equal(stale.staleReason, 'edited_after_verify');
+  put(root, 'outside.txt', 'scope violation');
+  assert.match(offline('verify', ['--', process.execPath, '-e', 'require("fs").writeFileSync("marker","")'], 1).stderr, /findings/);
+  assert.equal(existsSync(path.join(root, 'marker')), false);
 });

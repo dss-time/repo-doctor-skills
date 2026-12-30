@@ -1505,5 +1505,213 @@
         "sha256": "fe07691de711ecc9064c8039b8b383368baa7092dddb82ee6ad47f24a025c30e"
       }
     }
+  },
+  "offline_guard": {
+    "reason": "Align scoped offline begin and final check across Repo Doctor writers, include content fingerprints and clarify shared workspace risk criteria. Preserve historical pins.",
+    "trees": {
+      "packs/engineering/repo-doctor/references": {
+        "file_count": 9,
+        "sha256": "d9f9e7bec9265f7964c77be8ab374fb97899cb6b7047dca68d5b4f3f35d4fd1f"
+      },
+      "packs/engineering/repo-doctor/skills/decision-prototype": {
+        "file_count": 9,
+        "sha256": "9e21062ac4e571dece0856ed485e88b2df1373193f1fe8f5309e31a6702d7f16"
+      },
+      "packs/engineering/repo-doctor/skills/documentation-sync": {
+        "file_count": 6,
+        "sha256": "665cdd7b1d4dd3846a8196e1546679c7c9fead666a93639f87f9cd65c36cec1c"
+      },
+      "packs/engineering/repo-doctor/skills/feature-implementation": {
+        "file_count": 6,
+        "sha256": "985f363a86f6713b53a525d41a97518ca9ba25ea481cc875fea9f00bdc41b5d2"
+      },
+      "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
+        "file_count": 8,
+        "sha256": "f0f70bef97c8a6039267b31abd47de3526383971dcde5f09bd6f8adf79bf62bc"
+      },
+      "packs/engineering/repo-doctor/skills/safe-test-implementation": {
+        "file_count": 8,
+        "sha256": "490161b984255e434ae84d2961ca6f796703c612b3da7c53a68e27e8e568b68c"
+      },
+      "skills/api-contract-review": {
+        "file_count": 6,
+        "sha256": "da1b66f835559d4cffbfbb090a6554ad3e42f9baf2543f3742415e18bf74cf96"
+      },
+      "skills/architecture-decision-record": {
+        "file_count": 7,
+        "sha256": "dd5639d2ef08f31f5c7842093583e82104ae175ff5928ffc0e40e6b668cf8af6"
+      },
+      "skills/architecture-deepening-analysis": {
+        "file_count": 7,
+        "sha256": "74e3f44e99cc63df2d992b4552d93dc4df692301c569db1a623ffa549ac0971a"
+      },
+      "skills/bug-root-cause-analysis": {
+        "file_count": 6,
+        "sha256": "668788e09a1e4d651425318649afd349f8a51db2c883252c155f024376aed12e"
+      },
+      "skills/change-impact-analysis": {
+        "file_count": 6,
+        "sha256": "5bcc1c935f7991413d8eb4f9decdaeb7a6503c21f4ec644a692ec88d0f653aff"
+      },
+      "skills/ci-failure-diagnosis": {
+        "file_count": 6,
+        "sha256": "0bdd8f94ef27cd632469189d70e1fe8d6bec535a572c7f6ffd82cc4e9bace4a7"
+      },
+      "skills/configuration-audit": {
+        "file_count": 6,
+        "sha256": "dca97165977267b1a4949bf40560071755faa9970852999d7126c4e7142c1ce2"
+      },
+      "skills/database-migration-review": {
+        "file_count": 6,
+        "sha256": "ecfa80dbf7a7f05f939d589850a5100b4d5cd49cb6a4ef85e0d3d4455a4a4e5d"
+      },
+      "skills/decision-prototype": {
+        "file_count": 15,
+        "sha256": "90b04384d95baae203138e49e0abfdfa550a5fcef1acf048df98f57b33e30855"
+      },
+      "skills/documentation-sync": {
+        "file_count": 14,
+        "sha256": "df06da1acc6505041d470caf02cb775a83835cd7d745c54d928a5998db5e3a84"
+      },
+      "skills/feature-implementation": {
+        "file_count": 16,
+        "sha256": "0f3d4ec4b11839055539647952656108575d97bb5b4b0be9ef518a94166e8e9f"
+      },
+      "skills/release-readiness-check": {
+        "file_count": 6,
+        "sha256": "8fb531df9fabf051d33b847d0b59b0ff452731fdb97190b2e3b1e0901d26f416"
+      },
+      "skills/requirements-clarification": {
+        "file_count": 6,
+        "sha256": "1966d1d813f92c58ffd88f552f8f748c4347564d71335aa78b637389dff0df15"
+      },
+      "skills/safe-change-plan": {
+        "file_count": 6,
+        "sha256": "35426418a772ae44e71a9d83ed191d8703cae5c66a710396ceddf38018f60fec"
+      },
+      "skills/safe-code-review": {
+        "file_count": 6,
+        "sha256": "629256998adadf9e17619039900223c971f7e9f4a82b4769de9a36ef8ed02429"
+      },
+      "skills/safe-fix-implementation": {
+        "file_count": 14,
+        "sha256": "29dd6155c46312b6cd062e3aee15b7241cc575f08161e39c79d22d513314667f"
+      },
+      "skills/safe-test-implementation": {
+        "file_count": 15,
+        "sha256": "fd8cc1191a17ffca0c8d5b5a689a8ca65b23f3eefca076a2a8fae1400dc87e54"
+      },
+      "skills/security-focused-review": {
+        "file_count": 6,
+        "sha256": "859997cba3f7a1cbfcb11912bbd7d96dfc3183fbd7812d059b0cf7ade934b50a"
+      },
+      "skills/session-handoff": {
+        "file_count": 7,
+        "sha256": "2e38588938b34df0d6c5b4f9a8796773e4c88149678fb6e2837a45e677fd384c"
+      },
+      "skills/test-gap-analysis": {
+        "file_count": 6,
+        "sha256": "fb1581fbf16ac74f8d6da19d1baf1b257dca6d27762d917787d7610005dc283c"
+      }
+    }
+  },
+  "guard_release_versions": {
+    "reason": "Patch versions for the reviewed offline Change Guard Skills in Repo Doctor Pack 0.15.1. Only skill.yaml versions changed since the previous pins.",
+    "trees": {
+      "packs/engineering/repo-doctor/skills/decision-prototype": {
+        "file_count": 9,
+        "sha256": "56b199c4a25163c76a8a5687f2171c9d61df5a0938da003c3e5939ec2ea40e67"
+      },
+      "packs/engineering/repo-doctor/skills/documentation-sync": {
+        "file_count": 6,
+        "sha256": "6553288f915d319ce193662b70c4a579e835bff25ad5306e2602eb6a8ec1097d"
+      },
+      "packs/engineering/repo-doctor/skills/feature-implementation": {
+        "file_count": 6,
+        "sha256": "997fa0fe92c51c38faa5ab0b6f71d01176aaf0ab6be871603116dfd7e8d3b1c3"
+      },
+      "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
+        "file_count": 8,
+        "sha256": "d0de051fc9a26411d48648c676d107e4d07c763f86e5cfa78d0b5d12421799ac"
+      },
+      "packs/engineering/repo-doctor/skills/safe-test-implementation": {
+        "file_count": 8,
+        "sha256": "a6b3bc1ee481deb51ad38e7d3ac8ee43eb114ea0c6211f1fbb8c45b66387cde8"
+      }
+    }
+  },
+  "coordination_retries": {
+    "reason": "Bind retry authorization to each reuse, enforce path and claim checks, and ship the reviewed coordinator in Router 0.2.7.",
+    "trees": {
+      "packs/engineering/repo-doctor/references": {
+        "file_count": 9,
+        "sha256": "538b21017edb5324b23619b0306c76b19028ee41ddcb11a21a698432a02c4ef5"
+      },
+      "packs/engineering/repo-doctor/skills/repo-doctor-router": {
+        "file_count": 6,
+        "sha256": "b8dc13c8856d45cffa53da6012fe67c1183a9e237b57595c386ca41f09d5f712"
+      },
+      "skills/repo-doctor-router": {
+        "file_count": 7,
+        "sha256": "7af36ca6ae939e15afd7ddb7b640137d3d8232ff3549d42854d6a42c29625844"
+      },
+      "packs/engineering/repo-doctor/skills/session-handoff": {
+        "file_count": 8,
+        "sha256": "3a9a9fc61c1bfb43e412042a18eb22e9413efb8a65a1c026a80b1403e0b41de2"
+      },
+      "skills/feature-implementation": {
+        "file_count": 16,
+        "sha256": "f0ea18916c175b8ebd731719ac605b1bf772c47d99e38e6ebdfd5ec5f285622d"
+      },
+      "skills/session-handoff": {
+        "file_count": 7,
+        "sha256": "a2324a9273a509c845a66bc3af87115642df56bed4eec9cbf3144243818e34e2"
+      }
+    }
+  },
+  "offline_verification": {
+    "reason": "Expose the shared offline verify command and stale evidence checks in scoped writing Skills.",
+    "trees": {
+      "packs/engineering/repo-doctor/skills/decision-prototype": {
+        "file_count": 9,
+        "sha256": "d84d2ff7734ac397a936db8d4089ae1ae1fd58988cf1defa9b632eb987f90d88"
+      },
+      "packs/engineering/repo-doctor/skills/documentation-sync": {
+        "file_count": 6,
+        "sha256": "5129e1af5252039f0ae3d7255e6c870551631208107f1ff1085bc44abad15dd2"
+      },
+      "packs/engineering/repo-doctor/skills/feature-implementation": {
+        "file_count": 6,
+        "sha256": "e703519a1cf927f35f16ced6376ddea14d14ff16e1d308526091b4f2214aae7e"
+      },
+      "packs/engineering/repo-doctor/skills/safe-fix-implementation": {
+        "file_count": 8,
+        "sha256": "dd5a6074a80cd1bfda2cd026ac721276e9d449f56a831aa7df029cab83d45740"
+      },
+      "packs/engineering/repo-doctor/skills/safe-test-implementation": {
+        "file_count": 8,
+        "sha256": "ff462d37c714302d840c89c4b03cbdfeb5d9ba8bba23170201faf587cc5a05f6"
+      },
+      "skills/decision-prototype": {
+        "file_count": 16,
+        "sha256": "3366261b035ad38d2dad869dc60ad249a610899a1d0e610d95d2b37bc4ebab62"
+      },
+      "skills/documentation-sync": {
+        "file_count": 15,
+        "sha256": "4dd1b2e9218dfef478fd20c0553c8fcec091f4fcf89f9815299c0b358b763c9a"
+      },
+      "skills/feature-implementation": {
+        "file_count": 17,
+        "sha256": "f6d510850e5a41f6c53c7488ebf62f26e343dd71b852b4c6af107a3b9cfd3591"
+      },
+      "skills/safe-fix-implementation": {
+        "file_count": 15,
+        "sha256": "787af99638cf79649e6af1e80369a16f13385a7f599c61060df6bbee8513b26e"
+      },
+      "skills/safe-test-implementation": {
+        "file_count": 16,
+        "sha256": "e4f2cc9beeeca5bdb02e867d2ee616205a67eac4fbe979de4a7890ab6570e92f"
+      }
+    }
   }
 }

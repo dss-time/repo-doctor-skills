@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync, symlinkSync, cpSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync, symlinkSync, cpSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -156,9 +156,14 @@ test('F: interrupted writes never replay; restored context cannot restore author
   assert.equal(restored.steps.task.status, 'interrupted');
   assert.equal(nextAction(restored, f.host).reason, 'recovered_execution_state_needs_reconciliation');
   assert.throws(() => reopen(restored, 'task', f.host, { reason: 'resume', source: 'host' }), /reconciled/);
-  f.host.recoveryChecks.set(recoveryBinding(restored, f.host), { source: 'Fixture inspected all checkpoint effects', reconciled: true, failureEvidence: [] });
+  f.host.recoveryChecks.set(recoveryBinding(restored, f.host), { source: 'Fixture inspected all checkpoint effects', originalProjectBindings: { task: digest(realpathSync(f.root)) }, reconciled: true, failureEvidence: [] });
   f.host.reconciled = new Set([reconciliationBinding(restored, 'task', f.host)]); reopen(restored, 'task', f.host, { reason: 'no mutation occurred', source: 'inspection', safeToRetry: true });
   f.host.recoveredExecutionChecks = new Map([[recoveredExecutionBinding(restored,'task',f.host),{source:'Fixture verified no mutation occurred',disposition:'not_executed'}]]);
+  assert.equal(nextAction(restored, f.host).reason, 'recovered_execution_needs_explicit_disposition');
+  f.host.recoveredExecutionChecks.set(recoveredExecutionBinding(restored, 'task', f.host),
+    { source: 'Fixture inspected interrupted attempt and confirmed safe retry', disposition: 'safe_retry' });
+  assert.equal(nextAction(restored, f.host).reason, 'recovered_execution_needs_explicit_disposition');
+  f.host.reconciled.add(reconciliationBinding(restored, 'task', f.host));
   assert.equal(nextAction(restored, f.host).action, 'execute');
   f.host.trustedEvidence.clear(); assert.equal(evidenceValidity(f.task.evidence[0], f.host).status, 'unknown');
   f.host.grants = []; assert.equal(nextAction(restored, f.host).action, 'permission_blocked');
@@ -747,6 +752,10 @@ test('Retry reconciliation for an interrupted write cannot reopen another import
   f.host.reconciled = new Set([reconciliationBinding(first, 'task', f.host)]);
   assert.throws(() => reopen(second, 'task', f.host, retry), /reconciled/);
   assert.equal(second.steps.task.status, 'interrupted');
+  f.host.recoveryChecks.set(recoveryBinding(first, f.host), {
+    source: 'Host verified original attempt', reconciled: true, failureEvidence: [],
+    originalProjectBindings: { task: digest(realpathSync(f.root)) },
+  });
   reopen(first, 'task', f.host, retry);
   assert.equal(first.steps.task.status, 'pending');
 });
@@ -864,7 +873,7 @@ test('Imported completed stages reject old receipts and require explicit histori
   const tampered = JSON.parse(encodeTask(f.task));
   tampered.steps.task.evidence_ids=[old.id];
   const restored = restoreTask(JSON.stringify(tampered),registry,inventory);
-  f.host.recoveryChecks.set(recoveryBinding(restored,f.host),{source:'Host checked recovered effects',reconciled:true, failureEvidence: []});
+  f.host.recoveryChecks.set(recoveryBinding(restored,f.host),{source:'Host checked recovered effects', originalProjectBindings: { task: digest(realpathSync(f.root)) },reconciled:true, failureEvidence: []});
   assert.notEqual(nextAction(restored,f.host).action,'complete');
   f.host.reconciled = new Set([reconciliationBinding(restored,'task',f.host)]);
   reopen(restored,'task',f.host,{reason:'Explicitly reuse historical verified result',source:'host',safeToRetry:true});
@@ -1121,7 +1130,7 @@ test('reopening a restored completed write stage with omitted effect_state still
   const omittedPayload = JSON.parse(encodeTask(f.task));
   delete omittedPayload.steps.task.effect_state;
   const restored = restoreTask(JSON.stringify(omittedPayload), registry, inventory);
-  f.host.recoveryChecks.set(recoveryBinding(restored, f.host), { source: 'Host reconciled restored write', reconciled: true, failureEvidence: [] });
+  f.host.recoveryChecks.set(recoveryBinding(restored, f.host), { source: 'Host reconciled restored write', originalProjectBindings: { task: digest(realpathSync(f.root)) }, reconciled: true, failureEvidence: [] });
   f.host.reconciled = new Set([reconciliationBinding(restored, 'task', f.host)]);
   reopen(restored, 'task', f.host, { reason: 'Retry write', source: 'User', safeToRetry: true });
   f.host.recoveryChecks.set(recoveryBinding(restored, f.host), {
@@ -1140,4 +1149,206 @@ test('read_only workflow stage explicitly rejects destructive_actions_allowed', 
   const action = nextAction(f.task, f.host);
   assert.equal(action.action, 'permission_blocked');
   assert.equal(action.reason, 'read_only_stage');
+});
+
+for (const restored of [false, true]) test(`reusing the same write receipt needs fresh reconciliation (restored=${restored})`, t => {
+  const { task: original, host, complete } = setup(t);
+  const old = complete(advance(original, host), { claims: ['stage:task', 'acceptance:behavior'] });
+  const task = restored ? restoreTask(encodeTask(original), registry, inventory) : original;
+  if (restored) host.recoveryChecks.set(recoveryBinding(task, host), {
+    source: 'Host inspected historical write', originalProjectBindings: { task: digest(realpathSync(host.root)) }, reconciled: true, failureEvidence: [],
+  });
+  host.reuse.task = [old.id];
+  const retry = { reason: 'Reinspect historical effect', source: 'host', safeToRetry: true };
+  host.reconciled = new Set([reconciliationBinding(task, 'task', host)]);
+  reopen(task, 'task', host, retry);
+  assert.equal(advance(task, host).action, 'reuse');
+  host.reconciled.add(reconciliationBinding(task, 'task', host));
+  reopen(task, 'task', host, retry);
+  assert.equal(advance(task, host).action, 'reuse');
+  assert.throws(() => reopen(task, 'task', host, retry), /reconciled/);
+  host.reconciled.add(reconciliationBinding(task, 'task', host));
+  reopen(task, 'task', host, retry);
+});
+
+test('POSIX literal backslashes cannot alias nested dependencies or grants', {skip: path.sep !== '/'}, t => {
+  const { root, host, task } = setup(t);
+  const literal = 'src\\main.mjs';
+  symlinkSync('other.txt', path.join(root, literal));
+  assert.throws(() => fingerprint(root, literal), /repository-relative|Symlink/);
+  host.requests.task.paths = [literal];
+  host.grants.forEach(grant => grant.paths = [literal]);
+  host.skillChecks.task.request_binding = digest(host.requests.task);
+  assert.equal(nextAction(task, host).action, 'permission_blocked');
+});
+
+test('restoration rejects malformed evidence claims before lookup', t => {
+  const { task } = setup(t);
+  for (const claims of [{}, 'stage:task', [1], null]) {
+    task.evidence[0].claims = claims;
+    assert.throws(() => restoreTask(encodeTask(task), registry, inventory), /Invalid evidence/);
+  }
+});
+
+for (const state of ['running', 'validation_failed', 'completed', 'interrupted']) {
+  test(`a write in state ${state} cannot be reconciled in a different worktree`, t => {
+    const f = setup(t);
+    const action = advance(f.task, f.host);
+    if (state === 'validation_failed') finishStep(f.task, 'task', [], f.host, 'partial write');
+    if (state === 'completed') f.complete(action);
+    const task = state === 'interrupted' ? restoreTask(encodeTask(f.task), registry, inventory) : f.task;
+    if (state === 'interrupted') f.host.recoveryChecks.set(recoveryBinding(task, f.host), {
+      source: 'Host verified original attempt', reconciled: true, failureEvidence: [],
+      originalProjectBindings: { task: digest(realpathSync(f.root)) },
+    });
+    const retry = { reason: 'Verify worktree', source: 'host', safeToRetry: true };
+    f.host.root = setup(t).root;
+    f.host.reconciled = new Set([reconciliationBinding(task, 'task', f.host)]);
+    assert.throws(() => reopen(task, 'task', f.host, retry), /worktree/);
+    assert.equal(task.steps.task.status, state);
+    f.host.root = f.root;
+    f.host.reconciled.add(reconciliationBinding(task, 'task', f.host));
+    reopen(task, 'task', f.host, retry);
+    assert.equal(task.steps.task.status, 'pending');
+  });
+}
+
+test('a superseded independent review cannot supply a generic acceptance claim', t => {
+  const f = setup(t, { skill_id: 'safe-code-review' });
+  const review = { kind: 'review', independent: true, review_basis: f.host.reviewBinding };
+  f.complete(advance(f.task, f.host), { ...review, claims: ['stage:task', 'acceptance:behavior'] });
+  assert.equal(nextAction(f.task, f.host).action, 'complete');
+  f.host.reviewBinding = 'different-baseline';
+  f.complete(advance(f.task, f.host), { ...review, review_basis: f.host.reviewBinding });
+  assert.equal(nextAction(f.task, f.host).reason, 'delivery_not_proven');
+});
+
+test('reopening a write cannot transfer the retry to another worktree', t => {
+  const { task, host, complete } = setup(t);
+  complete(advance(task, host));
+  host.reconciled = new Set([reconciliationBinding(task, 'task', host)]);
+  reopen(task, 'task', host, { reason: 'retry', source: 'host', safeToRetry: true });
+  host.root = setup(t).root;
+  assert.equal(advance(task, host).reason, 'operation_worktree_changed');
+  assert.equal(task.steps.task.status, 'pending');
+});
+
+test('a legacy interrupted write needs trusted original worktree evidence', t => {
+  const { task, host, root } = setup(t);
+  advance(task, host);
+  delete task.steps.task.project_binding;
+  const restored = restoreTask(encodeTask(task), registry, inventory);
+  const retry = { reason: 'legacy retry', source: 'host', safeToRetry: true };
+  const check = { source: 'trusted execution ledger', reconciled: true, failureEvidence: [],
+    originalProjectBindings: { task: digest(realpathSync(root)) } };
+  host.root = setup(t).root;
+  host.reconciled = new Set([reconciliationBinding(restored, 'task', host)]);
+  assert.throws(() => reopen(restored, 'task', host, retry), /worktree/);
+  host.recoveryChecks.set(recoveryBinding(restored, host), check);
+  assert.throws(() => reopen(restored, 'task', host, retry), /worktree/);
+  host.root = root;
+  host.recoveryChecks.set(recoveryBinding(restored, host), check);
+  host.reconciled.add(reconciliationBinding(restored, 'task', host));
+  reopen(restored, 'task', host, retry);
+  assert.equal(restored.steps.task.status, 'pending');
+});
+
+test('an unregistered risk cannot be waived by a matching generic claim', t => {
+  const f = setup(t);
+  f.evidence('claim', ['unclassified-risk:unknown']);
+  f.host.risks = ['unknown'];
+  assert.equal(nextAction(f.task, f.host).action, 'risk_check');
+  f.host.risks = [];
+  f.complete(advance(f.task, f.host), { claims: ['stage:task', 'acceptance:behavior'] });
+  f.host.risks = ['unknown'];
+  assert.equal(nextAction(f.task, f.host).reason, 'delivery_not_proven');
+});
+
+test('invalid claims are rejected at capture before entering the ledger', t => {
+  const f = setup(t);
+  assert.throws(() => f.evidence('invalid', [], { claims: 'invalid' }), /Invalid evidence/);
+  assert.doesNotThrow(() => restoreTask(encodeTask(f.task), registry, inventory));
+});
+
+test('a changed imported project binding cannot override trusted worktree history', t => {
+  const f = setup(t);
+  advance(f.task, f.host);
+  f.host.root = setup(t).root;
+  f.task.steps.task.project_binding = digest(realpathSync(f.host.root));
+  const task = restoreTask(encodeTask(f.task), registry, inventory);
+  const retry = { reason: 'retry', source: 'host', safeToRetry: true };
+  f.host.reconciled = new Set([reconciliationBinding(task, 'task', f.host)]);
+  f.host.recoveryChecks.set(recoveryBinding(task, f.host), {
+    source: 'original attempt', reconciled: true, failureEvidence: [],
+    originalProjectBindings: { task: digest(realpathSync(f.root)) },
+  });
+  assert.throws(() => reopen(task, 'task', f.host, retry), /worktree/);
+  assert.equal(task.steps.task.status, 'interrupted');
+});
+
+test('a completed read-only step can be reopened for a newly authorized worktree', t => {
+  const f = setup(t, { skill_id: 'test-gap-analysis' });
+  f.complete(advance(f.task, f.host));
+  f.host.root = setup(t).root;
+  reopen(f.task, 'task', f.host, { reason: 'new read', source: 'host' });
+  assert.equal(advance(f.task, f.host).action, 'execute');
+});
+
+test('sparse evidence claims are rejected before JSON serialization', t => {
+  const f = setup(t);
+  assert.throws(() => f.evidence('sparse', [], { claims: Array(1) }), /Invalid evidence/);
+});
+
+test('narrowing a request cannot erase ambiguous imported effects', t => {
+  const f = setup(t);
+  f.complete(advance(f.task, f.host));
+  delete f.task.steps.task.effect_state;
+  const task = restoreTask(encodeTask(f.task), registry, inventory);
+  const before = encodeTask(task);
+  f.host.requests.task.capabilities = ['read_files'];
+  const retry = { source: 'host', reason: 'inspect prior write', safeToRetry: true };
+  f.host.reconciled = new Set([reconciliationBinding(task, 'task', f.host)]);
+  const history = { source: 'host', reconciled: true, failureEvidence: [] };
+  f.host.recoveryChecks.set(recoveryBinding(task, f.host), history);
+  for (const origin of [undefined, 'another project']) {
+    history.originalProjectBindings = { task: origin };
+    assert.throws(() => reopen(task, 'task', f.host, retry), /worktree/);
+    assert.equal(encodeTask(task), before);
+  }
+  history.originalProjectBindings.task = digest(realpathSync(f.root));
+  reopen(task, 'task', f.host, retry);
+  assert.equal(task.steps.task.status, 'pending');
+});
+
+test('a completed read can transition to a new write only with a current grant', t => {
+  const f = setup(t);
+  const request = f.host.requests.task;
+  request.capabilities = ['read_files'];
+  f.host.skillChecks.task.request_binding = digest(request);
+  f.complete(advance(f.task, f.host));
+  f.host.root = setup(t).root;
+  request.capabilities.push('write_files');
+  f.host.skillChecks.task.request_binding = digest(request);
+  reopen(f.task, 'task', f.host, { reason: 'new scope', source: 'host' });
+  const grants = f.host.grants;
+  f.host.grants = grants.filter(g => g.capability !== 'write_files');
+  assert.equal(nextAction(f.task, f.host).action, 'permission_blocked');
+  f.host.grants = grants;
+  assert.equal(advance(f.task, f.host).action, 'execute');
+});
+
+test('recovery refuses malformed historical failures before merging them', t => {
+  const f = setup(t);
+  const task = restoreTask(encodeTask(f.task), registry, inventory);
+  const failure = f.evidence('failure', [], { kind: 'test', result: 'fail' });
+  for (const claims of ['invalid', {}]) {
+    const record = { ...failure, claims };
+    f.host.trustedEvidence.add(digest(record));
+    f.host.recoveryChecks.set(recoveryBinding(task, f.host), {
+      source: 'legacy', reconciled: true, failureEvidence: [record],
+    });
+    assert.equal(advance(task, f.host).reason, 'recovered_failure_history_unverified');
+    assert.equal(task.evidence.some(e => e.id === record.id), false);
+    assert.doesNotThrow(() => restoreTask(encodeTask(task), registry, inventory));
+  }
 });

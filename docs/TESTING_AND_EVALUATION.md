@@ -20,6 +20,14 @@ npm run doctor
 
 ## Change Guard preflight
 
+Run `node tests/unit/test-adversarial-benchmark.mjs` for offline scenarios. The fixture invokes Guard explicitly. Its trigger rate cannot measure independent model behavior.
+
+For a blind trial, use a fresh repository and session, record the initial content fingerprint and installed Skill tree hash, and omit Guard instructions from the user prompt. Keep host Hooks off when measuring Skill-only behavior. The adversarial runner's `guarded` prompt explicitly names the Skill and task ID, so report it separately.
+
+The [live scorer](../evals/runners/guard-evidence.mjs) distinguishes a command attempt, a scoped `begin` or reuse via `status` matching the initial state, and a subsequent `check` matching the final files. Keep the complete single-line JSON from each command. Truncating it with `head` or `tail` can make a real invocation unverifiable. A completed check may flag a violation. Evaluate task correctness separately.
+
+For a 10 + 10 smoke test, use five overlapping edits and five public API changes as high risk, plus five clean typo fixes and five read-only questions as low risk. Count incomplete evidence as a miss for high risk and any Guard attempt as a false positive for low risk. At this sample size, the 95% minimum and below-5% thresholds require 10/10 and 0/10 respectively. Report counts and incomplete runs separately. This sample does not establish population rates.
+
 Run `node --test tests/unit/test-change-guard.mjs` for Git behavior and `node evals/runners/measure-change-guard.mjs` for end-to-end CLI timing and state size. The [independent review](research/change-guard-independent-review.md) records the fixture, raw samples and current model-comparison blockers.
 
 The existing 30-case preparation mode verifies synthetic fixtures and isolated Skill builds. It yields no model outcomes. Use the same Git setup, CLI availability, prompts, authorization and behavior-based scoring across native Codex and both Repo Doctor versions. Preserve the host's original usage fields and distinguish agent-run checks from post-run verification.
@@ -93,7 +101,13 @@ node evals/runners/live-codex-advanced-validation.mjs \
   --output "tests/reports/live-codex-skill-validation-$VERSION.json"
 ```
 
+For `CORE_VERIFIED`, add `--recommended-only` to the plan and both signed stages. Install all 39 Skills for discovery. The runner includes every case that depends on any Recommended Skill, including adjacent routes and complete workflows. A passing subset cannot certify the full suite. Both release paths require the separate coordination trial.
+
+A signed full passing report can serve as a same-version baseline. Provider, model, CLI version and case inputs must match. A changed workflow step invalidates its entire group. Each reused case links to the immediate report by SHA-256. For 0.15.2 the migration pins the exact signed baseline and evaluator hashes. It reconstructs the old case digest using the original dependency hashes for catalog-only turns. Final validation still requires the current manifest and distribution hashes.
+
 For an incremental run, append `--baseline /path/to/previous-signed-report.json` to all three commands. Keep the candidate report and core output distinct from the baseline. Set the release contract’s `liveModelReport` to the final JSON when declaring `PASS`; then run `npm run release:check`. The gate checks the signature, current source and runtime hashes, and the exact case inventory. The report records fresh and reused counts and the original run version for every reused case.
+
+Adjacent recommendations (`negative`) use the capability catalog only. Body or runtime edits alone preserve these results when the prior report confirms no tool calls. Catalog, policy, fixture or expected recommendation changes invalidate affected results. Explicit and implicit activation can load instructions and retain full Skill dependencies.
 
 A change to a Skill, its installed resources, or a consumed shared reference reruns its dependent cases. Routing metadata changes also rerun implicit and adjacent routing cases. An affected workflow reruns from its first step. Evaluator changes invalidate that evidence, and a different model or Codex CLI version requires a full run with no baseline. The signing key attests the maintainer’s run; it does not provide a model-provider signature or attest that the provider’s behavior has stayed fixed. Coordination and the other release gates still run independently.
 

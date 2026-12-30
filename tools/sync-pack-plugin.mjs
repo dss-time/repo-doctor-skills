@@ -23,7 +23,7 @@ export function readSkillMetadata(skillDir) {
 const activeSkillStatuses = new Set(["draft", "beta", "stable"]);
 const knownSkillStatuses = new Set([...activeSkillStatuses, "deprecated"]);
 export const changeGuardModules = Object.freeze([
-  "change-guard-cli.mjs", "change-guard.mjs", "credential-findings.mjs", "local-state-files.mjs",
+  "change-guard-cli.mjs", "guard-verification.mjs", "change-guard.mjs", "credential-findings.mjs", "local-state-files.mjs",
   "project-state.mjs", "state-cli-options.mjs", "workspace-runtime.mjs",
 ]);
 

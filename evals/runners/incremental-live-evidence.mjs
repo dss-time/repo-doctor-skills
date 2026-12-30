@@ -16,6 +16,11 @@ const evaluatorFiles = [
   "incremental-live-evidence.mjs",
 ];
 
+// Only the provenance reader changed in this migration. Keep compatibility
+// out of the signed manifest and never apply it to the final release check.
+const previousEntries = new WeakMap();
+const migration = JSON.parse(readFileSync(new URL("./provenance-migration.json", import.meta.url)));
+
 function canonical(value) {
   if (value == null || typeof value !== "object") return JSON.stringify(value) ?? "null";
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
@@ -88,14 +93,28 @@ export function caseManifest(root, inventory = liveInventory(root)) {
   }
 
   const evaluator = evaluatorFiles.map(name => fileDigest(path.join(root, "evals/runners", name)));
+  const compatible = digest(canonical(evaluator)) === migration.currentEvaluator;
   const entries = [];
   const add = (id, invocation, definition, dependencies, group = id, routes = false) => {
     const inputs = [...new Set(dependencies.filter(Boolean))].sort(compareNames).map(slug => {
       if (!skillHashes.has(slug)) throw new Error(`${id}: unknown Skill dependency ${slug}`);
       return [slug, skillHashes.get(slug)];
     });
-    entries.push({ id, invocation, group, skills: inputs.map(([slug]) => slug),
-      sha256: digest(canonical([evaluator, names, definition, inputs, routes ? routing : null])) });
+    // Negative turns recommend from the catalog, without activating a body.
+    // Implicit turns can activate one, and explicit turns supply it directly.
+    const catalogOnly = invocation === "negative";
+    const hashInputs = (files, dependencies) =>
+      digest(canonical([files, names, definition, dependencies, routes ? routing : null]));
+    const entry = { id, invocation, group, skills: inputs.map(([slug]) => slug), sha256: hashInputs(evaluator, catalogOnly ? [] : inputs) };
+    if (compatible) {
+      // Recompute the legacy digest against the original signed distribution.
+      // Any catalog, fixture or dependency-list change still breaks the match.
+      const legacy = catalogOnly ? inputs.map(([slug, hash]) =>
+        [slug, migration.previousCatalogDependencies[slug] ?? hash]) : inputs;
+      previousEntries.set(entry, { current: canonical(entry),
+        previous: canonical({ ...entry, sha256: hashInputs(migration.previousEvaluator, legacy) }) });
+    }
+    entries.push(entry);
   };
 
   for (const item of coreCaseDefinitions(root, inventory)) {
@@ -132,13 +151,20 @@ export function loadLiveSigningKey(privatePem, publicPem) {
   return key;
 }
 
+function validBinding(binding) {
+  return binding?.schema_version === 1 && digestPattern.test(binding.source_sha256)
+    && digestPattern.test(binding.runtime_sha256);
+}
+
 function validateCoverage(report) {
   const { entries, phase, baseline } = report.case_evidence;
   if (!["core", "full"].includes(phase) || !entries.length || entries.length !== report.cases.length
     || new Set(entries.map(entry => entry.id)).size !== entries.length) {
     throw new Error("Live evidence must cover every required case exactly once");
   }
-  if (baseline && (!baseline.version || baseline.version === report.project_version
+  if (baseline && (!baseline.version
+    || (baseline.version === report.project_version && (!validBinding(baseline.content_binding)
+      || !validBinding(report.content_binding) || !report.provider || baseline.provider !== report.provider))
     || !digestPattern.test(baseline.sha256))) {
     throw new Error("Invalid incremental Live-model baseline provenance");
   }
@@ -154,12 +180,17 @@ function validateCoverage(report) {
       || metadata.model_reroutes.length !== 0 || !result.evidence_origin?.version) {
       throw new Error(`${entry.id}: missing or invalid passing model evidence`);
     }
-    const origin = result.evidence_origin.version;
+    const { version, reused_from_sha256: source } = result.evidence_origin;
+    if ((source !== undefined && (!baseline || source !== baseline.sha256))
+      || (baseline?.version === report.project_version && version !== report.project_version && !source)) {
+      throw new Error("Invalid incremental case provenance");
+    }
+    const origin = canonical([version, source]);
     if (groupOrigins.has(entry.group) && groupOrigins.get(entry.group) !== origin) {
       throw new Error(`${entry.group}: workflow steps must share one evaluation origin`);
     }
     groupOrigins.set(entry.group, origin);
-    if (origin !== report.project_version) reused += 1;
+    if (source || version !== report.project_version) reused += 1;
   }
   if (report.result !== "PASS" || report.summary?.total !== entries.length || report.summary?.passed !== entries.length
     || report.summary?.failed !== 0 || report.summary?.blocked !== 0
@@ -193,10 +224,15 @@ export function verifyLiveReport(report, pem, { entries, phase = "full" } = {}) 
   return payload;
 }
 
-export function planLiveReuse(entries, { version, model, cliVersion, baselineBytes, publicPem }) {
+export function planLiveReuse(entries, { version, model, provider = "codex", cliVersion, baselineBytes, publicPem }) {
   if (!baselineBytes) return { reused: new Map(), baseline: null };
   const prior = verifyLiveReport(JSON.parse(baselineBytes), publicPem);
-  if (prior.project_version === version) throw new Error("Incremental baseline must belong to a different release");
+  const sameVersion = prior.project_version === version;
+  if ((sameVersion && (!validBinding(prior.content_binding) || !prior.provider))
+    || (prior.provider && prior.provider !== provider)) throw new Error("Baseline provider or content binding mismatch");
+  const sha256 = digest(baselineBytes);
+  const allowMigration = sameVersion && version === migration.version && sha256 === migration.baseline;
+  if (new Set(entries.map(entry => entry.id)).size !== entries.length) throw new Error("Duplicate candidate IDs");
   if (prior.requested_model !== model || prior.codex_cli_version !== cliVersion) {
     throw new Error("Baseline model or Codex CLI version changed; run the full suite without --baseline");
   }
@@ -204,16 +240,26 @@ export function planLiveReuse(entries, { version, model, cliVersion, baselineByt
     [item.id, { entry: item, result: prior.cases[index] }]));
   const dirtyGroups = new Set();
   for (const entry of entries) {
-    if (canonical(previous.get(entry.id)?.entry) !== canonical(entry)) dirtyGroups.add(entry.group);
+    const old = canonical(previous.get(entry.id)?.entry);
+    const current = canonical(entry);
+    const pair = allowMigration && previousEntries.get(entry);
+    const priorCase = previous.get(entry.id)?.result;
+    if (entry.invocation === "negative" && (!Array.isArray(priorCase?.tool_activity)
+      || priorCase.tool_activity.length)) dirtyGroups.add(entry.group);
+    if (old !== current && !(pair && pair.current === current && old === pair.previous)) dirtyGroups.add(entry.group);
   }
   const reused = new Map(entries.filter(entry => !dirtyGroups.has(entry.group))
-    .map(entry => [entry.id, previous.get(entry.id).result]));
-  return { reused, baseline: { version: prior.project_version, sha256: digest(baselineBytes) } };
+    .map(entry => {
+      const result = previous.get(entry.id).result;
+      return [entry.id, { ...result, evidence_origin: { ...result.evidence_origin, reused_from_sha256: sha256 } }];
+    }));
+  return { reused, baseline: { version: prior.project_version, sha256,
+    ...(sameVersion ? { provider, content_binding: prior.content_binding } : {}) } };
 }
 
 export function withCaseEvidence(report, entries, phase, baseline) {
   const reused = report.cases.filter(item => item.evidence_origin
-    && item.evidence_origin.version !== report.project_version).length;
+    && (item.evidence_origin.reused_from_sha256 || item.evidence_origin.version !== report.project_version)).length;
   return { ...report, case_evidence: { format: signedCaseFormat, phase, entries, baseline,
     fresh: report.cases.length - reused, reused } };
 }

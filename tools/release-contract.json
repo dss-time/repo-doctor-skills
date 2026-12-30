@@ -1,17 +1,12 @@
 {
-  "projectVersion": "0.15.1",
-  "stableInstallVersion": "0.15.1",
-  "releaseDate": "2026-12-28",
+  "projectVersion": "0.15.2",
+  "stableInstallVersion": "0.15.2",
+  "releaseDate": "2026-12-30",
   "releaseChannel": "stable",
-  "liveModelStatus": "UNKNOWN",
-  "liveModelWaiver": {
-    "authorized": true,
-    "version": "0.15.1",
-    "scope": "live-model-and-coordination-status-only",
-    "record": "docs/releases/RELEASE_WAIVER_0.15.1.md"
-  },
-  "liveModelReport": "tests/reports/live-codex-skill-validation-0.15.1.json",
-  "liveModelEvidenceVersion": "0.15.1",
+  "liveModelStatus": "CORE_VERIFIED",
+  "liveModelWaiver": null,
+  "liveModelReport": "tests/reports/live-codex-skill-validation-0.15.2.json",
+  "liveModelEvidenceVersion": "0.15.2",
   "liveModelPublicKey": "tools/live-evidence-public.pem",
   "historicalProjectVersion": "0.1.0",
   "historicalReleaseDate": "2026-07-09",
@@ -20,11 +15,11 @@
     {
       "id": "engineering.repo-doctor",
       "path": "engineering/repo-doctor",
-      "version": "0.15.0",
+      "version": "0.15.1",
       "activeSkillCount": 32,
       "plugin": {
         "name": "repo-doctor",
-        "version": "0.15.0"
+        "version": "0.15.1"
       }
     },
     {
@@ -68,9 +63,9 @@
     "skillCount": 1
   },
   "changelogPath": "CHANGELOG.md",
-  "releaseDocument": "docs/RELEASE_NOTES_0.15.1.md",
+  "releaseDocument": "docs/RELEASE_NOTES_0.15.2.md",
   "promotionRecord": null,
-  "coordinationReport": "tests/reports/coordination-release-0.15.1.json",
+  "coordinationReport": "tests/reports/coordination-release-0.15.2.json",
   "coordinationWaiver": null,
   "marketplacePath": ".agents/plugins/marketplace.json"
 }

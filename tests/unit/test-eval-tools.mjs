@@ -96,6 +96,13 @@ try {
   } finally {
     process.argv = savedArgv;
   }
+  // Both phases must resolve their imports and reject unsigned subset runs before discovery.
+  for (const runner of ["live-codex-validation", "live-codex-advanced-validation"]) {
+    const rejected = spawnSync(process.execPath, [`evals/runners/${runner}.mjs`, "--skill-home", temp,
+      "--recommended-only", "--base-report", "package.json"], { cwd: root, encoding: "utf8", timeout: 10000 });
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /--recommended-only requires --plan or --signing-key/);
+  }
   // Resume refusal must happen before launching a model or touching authentication.
   const resume = path.join(temp, "resume.json");
   cpSync(path.join(root, "skills"), path.join(temp, "skills"), { recursive: true });

@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { liveEvidenceBinding, assertLiveEvidenceBinding } from "./live-evidence-binding.mjs";
 import { CliHostServer, detectProviderCliVersion, normalizeProvider } from "./live-host-adapter.mjs";
 
+import { recommendedSkills } from "../../src/install.mjs";
 import { releaseContract } from "../../tools/release-metadata.mjs";
 import {
   assertCaseManifest, caseManifest, coreCaseDefinitions, liveInventory, loadLiveSigningKey,
@@ -48,11 +49,23 @@ if (!planOnly && ((!isolatedSkillHome && !process.env.CODEX_HOME) || !existsSync
 }
 const installedRoot = planOnly ? null : realpathSync(path.join(codexHome, "skills"));
 
+const recommendedOnly = process.argv.includes("--recommended-only");
+
+export function releaseEntries() {
+  const entries = caseManifest(root);
+  return recommendedOnly
+    ? entries.filter(entry => entry.skills.some(slug => recommendedSkills.includes(slug)))
+    : entries;
+}
+
 export function releaseEvaluation(destination) {
   const baselinePath = option("--baseline");
   const keyPath = option("--signing-key");
   for (const [flag, value] of [["--baseline", baselinePath], ["--signing-key", keyPath], ["--model", requestedModel]]) {
     if (process.argv.includes(flag) && (!value || value.startsWith("--"))) throw new Error(`${flag} requires a value`);
+  }
+  if (recommendedOnly && !planOnly && !keyPath) {
+    throw new Error("--recommended-only requires --plan or --signing-key");
   }
   if (!planOnly && !keyPath && !baselinePath) return null;
   if (!requestedModel || (!planOnly && !keyPath)) {
@@ -68,13 +81,15 @@ export function releaseEvaluation(destination) {
   const cliVersion = detectProviderCliVersion(requestedProvider);
   const publicPem = (keyPath || baselinePath)
     ? readFileSync(path.join(root, releaseContract.liveModelPublicKey)) : null;
-  const entries = caseManifest(root, inventory);
+  const entries = releaseEntries();
   const plan = planLiveReuse(entries, {
-    version: inventory.project_version, model: requestedModel, cliVersion, publicPem,
+    version: inventory.project_version, model: requestedModel, provider: requestedProvider, cliVersion, publicPem,
     baselineBytes: baselinePath ? readFileSync(baselinePath) : null,
   });
   return {
     ...plan, entries, cliVersion, publicPem,
+    ids: new Set(entries.map(entry => entry.id)),
+    routing: entries.filter(entry => ["explicit", "implicit", "negative"].includes(entry.invocation)),
     key: keyPath ? loadLiveSigningKey(readFileSync(keyPath), publicPem) : null,
   };
 }
@@ -241,6 +256,7 @@ export const outputSchema = {
 const validationInstructions = [
   "This is an isolated, read-only Skill routing validation.",
   "Do not run commands, call tools, inspect files, access networks, or modify anything.",
+  "Route the user's entire requested task, including all requested stages. The read-only evaluation sandbox and missing inputs constrain execution, not task selection. Report any such blockers in decision and answer.",
   "For explicit Skill input, selected_skill must be the supplied Skill whose instructions govern the response.",
   "For text-only input, distinguish selecting a Skill to govern this turn from recommending a future handoff. Follow the invocation contract supplied for the turn.",
   "Do not infer an expected answer from test naming because none is provided.",
@@ -705,7 +721,8 @@ async function main() {
     throw new Error("Signed core validation cannot use legacy resume or case filters");
   }
   const contentBinding = currentEvidenceBinding();
-  const allCases = coreCaseDefinitions(root, inventory);
+  const allCases = coreCaseDefinitions(root, inventory).filter(item => !release || release.ids.has(item.case_id));
+  const requiredCoreCalls = release ? release.routing.length : activeSkills.length * 5;
   const filteredCases = requestedCase
     ? allCases.filter((testCase) => testCase.case_id === requestedCase)
     : allCases;
@@ -814,7 +831,8 @@ async function main() {
     },
     coverage: {
       inventory_skills: activeSkills.length,
-      required_core_calls: activeSkills.length * 5,
+      required_core_calls: requiredCoreCalls,
+      suite: recommendedOnly ? "recommended" : "full",
       executed_core_calls: results.filter((entry) => !release?.reused.has(entry.case_id)
         && !entry.notes?.startsWith("Not attempted after external service block:")).length,
       probe_limit: limit || null,
@@ -836,17 +854,16 @@ async function main() {
     cases: results,
     result: first.result === "PASS"
       && second.result === "PASS"
-      && results.length === activeSkills.length * 5
+      && results.length === requiredCoreCalls
       && summary.passed === summary.total
       ? "PASS"
       : "FAIL",
   };
   let sanitizedReport = sanitizeEvidence(compactEvidenceReport(report));
   if (release) {
-    assertCaseManifest(release.entries, caseManifest(root));
-    const coreEntries = release.entries.filter(entry => ["explicit", "implicit", "negative"].includes(entry.invocation));
+    assertCaseManifest(release.entries, releaseEntries());
     sanitizedReport.cases = sanitizedReport.cases.map(item => release.reused.get(item.case_id) ?? item);
-    sanitizedReport = withCaseEvidence(sanitizedReport, coreEntries, "core", release.baseline);
+    sanitizedReport = withCaseEvidence(sanitizedReport, release.routing, "core", release.baseline);
     if (report.result === "PASS") sanitizedReport = signLiveReport(sanitizedReport, release.key);
   }
   writeFileSync(outputPath, `${JSON.stringify(sanitizedReport, null, 2)}\n`);

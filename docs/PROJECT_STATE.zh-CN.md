@@ -65,9 +65,12 @@ node bin/repo-doctor-skills.mjs task save --root . --id export-fix --input check
 
 ```sh
 node bin/repo-doctor-skills.mjs change begin --root ../example --id export-fix --scope src/export --scope tests/export
+node bin/repo-doctor-skills.mjs change verify --root ../example --id export-fix --json -- node --test tests/export/example.test.mjs
 node bin/repo-doctor-skills.mjs change check --root ../example --id export-fix --json
 node bin/repo-doctor-skills.mjs change status --root ../example --id export-fix
 ```
+
+离线入口也支持同样的 `verify` 参数，无需重复运行测试。请将示例换成已审核的测试命令。验证会记录退出码和工作树指纹。测试期间发生变化会返回 `workspace_changed`，测后编辑会使 `check` 返回 `verification.status=stale`。验证失败或过期时命令以非零状态退出。未记录验证时，范围检查不代表测试通过。
 
 `begin` 在目标工作树的 `.repo-doctor/changes/` 写入私有基线。每个 ID 只写入一次，绑定解析后的工作树。状态复用现有的权限、路径、原子写入和锁机制，存储位置必须由 Git 忽略。`check` 将当前工作树和索引与基线比较。`status` 只读取已保存的基线摘要。项目初始化和任务检查点都是可选的。同一任务的检查点和基线可以使用相同 ID，彼此独立。
 

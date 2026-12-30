@@ -13,7 +13,7 @@ import { discoverPackRoots } from "./sync-pack-plugin.mjs";
 import { parseYamlSubset } from "./validate-yaml-schemas.mjs";
 import { posixRelative, sameNames } from "./shared-utils.mjs";
 import { inspectCoordinationRelease } from './check-coordination-release.mjs';
-import { liveEvidenceBinding, assertLiveEvidenceBinding } from "../evals/runners/live-evidence-binding.mjs";
+import { liveEvidenceBinding, assertLiveEvidenceBinding, treeHash } from "../evals/runners/live-evidence-binding.mjs";
 import { recommendedSkills } from "../src/install.mjs";
 
 import { caseManifest, verifyLiveReport } from "../evals/runners/incremental-live-evidence.mjs";
@@ -469,7 +469,30 @@ function auditReleaseDocument(root, contract, errors) {
   }
 }
 
-const historicalWaivedStableVersions = new Set(["0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.15.1"]);
+// Hash the published inputs, independent of Git history or tag availability in CI.
+export function waiverContentDigest(root, version, record) {
+  const directories = ["packs", "skills", "plugins", "adapters", "bin",
+    ...(version === "0.12.0" ? ["scripts"] : ["src", "tools"])];
+  const digest = createHash("sha256");
+  for (const directory of directories) {
+    digest.update(JSON.stringify([directory, treeHash(path.join(root, directory))]));
+  }
+  for (const file of ["package.json", "package-lock.json", record]) {
+    const bytes = readFileSync(path.join(root, file));
+    digest.update(JSON.stringify([file, createHash("sha256").update(bytes).digest("hex")]));
+  }
+  return digest.digest("hex");
+}
+
+// Computed from the corresponding published v<version> Git archives only.
+// Never refresh these pins from a development checkout.
+const historicalWaivedStableVersions = new Map([
+  ["0.12.0", "e9022484b976c6cd868ad8ed6ea65d0733f351da5b36c058592a8661946fdc91"],
+  ["0.13.0", "b734993c356ccd870650af47bdcfbfb3e6e4d515cfac57d4aae67a720abe43ee"],
+  ["0.14.0", "a37b35e9a225d4655299120ede63eb216b1eaa81e70e8b7e87e5096c2e1f9a32"],
+  ["0.15.0", "d6125cb960b1b628649587f5fabc2bbfc85bb3371e00b38d073ab1b63177769b"],
+  ["0.15.1", "704474dd45852ffbeaa8cc9eab01d5b5c859316ca7523e2a9c8f447a7fbd2431"],
+]);
 
 function auditLiveModelWaiver(root, contract, errors) {
   if (contract.releaseChannel !== "stable" || contract.liveModelStatus !== "UNKNOWN") return;
@@ -513,6 +536,14 @@ function auditLiveModelWaiver(root, contract, errors) {
   }
   if (!/(?:must not|does not|不得|不能).{0,80}(?:schema|test|security|permission|build)/is.test(content)) {
     errors.push(`${waiver.record}: waiver must explicitly preserve non-Live-model release gates`);
+  }
+  try {
+    const digest = waiverContentDigest(root, contract.projectVersion, waiver.record);
+    if (digest !== historicalWaivedStableVersions.get(contract.projectVersion)) {
+      errors.push(`${waiver.record}: waiver does not match the original v${contract.projectVersion} release content`);
+    }
+  } catch (error) {
+    errors.push(`${waiver.record}: cannot verify historical release content: ${error.message}`);
   }
 }
 
@@ -588,15 +619,10 @@ export function promotionEvidenceVersion(root, contract, errors) {
   return version;
 }
 
-function auditLiveModelEvidence(root, contract, errors, eligibleEvidenceVersion) {
+function auditLiveModelEvidence(root, contract, errors, eligibleEvidenceVersion, waived) {
   const releaseEligibleLiveStatuses = new Set(["PASS", "CORE_VERIFIED"]);
   if (contract.releaseChannel !== "stable" && !releaseEligibleLiveStatuses.has(contract.liveModelStatus)) return;
-  // Explicit maintainer exception for this version only; future releases require PASS or CORE_VERIFIED.
-  if (contract.liveModelStatus === "UNKNOWN") {
-    const waiverErrors = [];
-    auditLiveModelWaiver(root, contract, waiverErrors);
-    if (waiverErrors.length === 0) return;
-  }
+  if (waived) return;
   if (!releaseEligibleLiveStatuses.has(contract.liveModelStatus)) {
     errors.push(
       `release contract: Live-model status ${contract.liveModelStatus} is not release-eligible; expected PASS or CORE_VERIFIED`,
@@ -692,14 +718,11 @@ export function inspectReleaseMetadata(root = scriptRoot, contract = releaseCont
     auditLiveModelWaiver(resolvedRoot, contract, liveWaiverErrors);
     errors.push(...liveWaiverErrors);
     const eligibleEvidenceVersion = promotionEvidenceVersion(resolvedRoot, contract, errors);
-    auditLiveModelEvidence(resolvedRoot, contract, errors, eligibleEvidenceVersion);
+    const waived = contract.releaseChannel === "stable" && contract.liveModelStatus === "UNKNOWN"
+      && liveWaiverErrors.length === 0;
+    auditLiveModelEvidence(resolvedRoot, contract, errors, eligibleEvidenceVersion, waived);
     const waiver = contract.liveModelWaiver;
-    const coordinationWaived = historicalWaivedStableVersions.has(contract.projectVersion)
-      && contract.liveModelStatus === "UNKNOWN"
-      && liveWaiverErrors.length === 0
-      && waiver?.authorized === true
-      && waiver.version === contract.projectVersion
-      && waiver.scope === "live-model-and-coordination-status-only";
+    const coordinationWaived = waived && waiver?.scope === "live-model-and-coordination-status-only";
     const betaCoordinationWaived = auditBetaCoordinationWaiver(resolvedRoot, contract, errors);
     if (contract.coordinationReport && !coordinationWaived && !betaCoordinationWaived) {
       const report = readJson(resolvedRoot, contract.coordinationReport, errors);

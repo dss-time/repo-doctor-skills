@@ -8,6 +8,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-30
+
+### Added
+
+- Share verification receipts between offline `change verify` and `workflow verify` and reject stale results after edits.
+- Reuse signed same-version results for unchanged cases, including catalog-only recommendations when only Skill bodies change.
+- Include offline Guard runtimes for debug-and-fix, review-and-harden, scan-and-fix, decision-prototype and multi-agent-workflow.
+
+### Changed
+
+- Ten Repo Doctor Skills that can edit files and run shell commands now share the same offline Change Guard procedure. This includes standalone `debug-and-fix` installations.
+- Change Guard JSON reports include `content_fingerprint` for comparing observed Git state across a task. Live adversarial scoring now distinguishes attempted calls, confirmed baselines and final checks. See [evaluation criteria](docs/TESTING_AND_EVALUATION.md#change-guard-preflight).
+
+### Fixed
+
+- Require fresh reconciliation in the original worktree when reusing a write receipt, invalidate reviews when their basis changes, reject ambiguous dependency paths and validate evidence claims on restoration. Supply read-only coordination trials with exact fixture snapshots when Shell is prohibited.
+- Recheck protected paths in the original project before preview and apply. Compare the entire draft helper in overlap benchmarks and distinguish variable-based Guard calls from text searches.
+
+### Security
+
+- Require an empty release output directory and create files exclusively. Bind each historical stable waiver to its original release inputs.
+
+### Documentation
+
+- Document offline Guard usage, verification evidence and the limits of small blind trials in English and Chinese.
+
 ## [0.15.1] - 2026-12-28
 
 Patch release targeting Git tag `v0.15.1` and npm `latest`. Full-corpus Live-model validation remains UNKNOWN under the explicit [one-time v0.15.1 maintainer waiver](docs/releases/RELEASE_WAIVER_0.15.1.md) (no Skill instructions changed since v0.15.0). All deterministic tests, static typecheck, schema validation, strict `skills lint` and `skills audit` checks, build integrity, and cross-platform CI gates remain mandatory.
@@ -893,7 +919,8 @@ Prerelease targeting npm dist-tag `beta`. The stable baseline is v0.12.0. Full-c
 
 > Historical note: the GitHub Release used tag `v0.0.1`, while the release name/body and repository release metadata identified the content as 0.1.0. This version-label mismatch is a known historical error; the existing tag remains unchanged. See [Versioning and Lifecycle Policy](docs/VERSIONING.md).
 
-[Unreleased]: https://github.com/dss-time/repo-doctor-skills/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/dss-time/repo-doctor-skills/compare/v0.15.2...HEAD
+[0.15.2]: https://github.com/dss-time/repo-doctor-skills/compare/v0.15.1...v0.15.2
 [0.9.0]: https://github.com/dss-time/repo-doctor-skills/compare/v0.9.0-beta.2...v0.9.0
 [0.9.0-beta.2]: https://github.com/dss-time/repo-doctor-skills/compare/v0.9.0-beta.1...v0.9.0-beta.2
 [0.9.0-beta.1]: https://github.com/dss-time/repo-doctor-skills/compare/v0.8.1...v0.9.0-beta.1

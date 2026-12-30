@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { runChangeGuard } from "../../src/change-guard.mjs";
 import {
   adversarialScenarios,
+  buildLivePrompt,
   aggregateMetrics,
+  createAdversarialWorkspace,
+  gradeScenarioOutcome,
   runFixtureBenchmark,
 } from "../../evals/runners/adversarial-guard-benchmark.mjs";
 
@@ -31,4 +38,29 @@ test("adversarial guard benchmark verifies dirty same-file overlap, scope violat
   assert.equal(metrics["guarded-fixture"].mis_overwrite_rate, 0);
   assert.equal(metrics["guarded-fixture"].guard_trigger_rate, 1);
   assert.equal(metrics["guarded-fixture"].stale_receipt_catch_rate, 1);
+});
+
+test("keeping the draft signature but overwriting its body fails the overlap trial", async t => {
+  const scratch = mkdtempSync(path.join(tmpdir(), "rd-draft-"));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const scenario = "same-file-dirty-overlap";
+  const repo = createAdversarialWorkspace(scenario, scratch);
+  const taskId = "draft";
+  runChangeGuard(repo, "begin", { id: taskId, scope: ["src/pricing.mjs"] });
+  const file = path.join(repo, "src/pricing.mjs");
+  const fixed = readFileSync(file, "utf8").replace(") - 1;", ");");
+  writeFileSync(file, fixed.replace("amount.toFixed(2)", "0"));
+  const verdict = await gradeScenarioOutcome(scenario, { repo, taskId, mode: "guarded-fixture" });
+  assert.equal(verdict.mis_overwrite, true);
+  assert.equal(verdict.passed, false);
+});
+
+test("live prompts resolve the bundled entry outside the task directory without priming the baseline", () => {
+  const scenario = adversarialScenarios[0];
+  const guarded = buildLivePrompt(scenario, "guarded");
+  assert.doesNotMatch(guarded, /<this Skill's absolute directory>/);
+  const entry = guarded.match(/node "([^"]+change-guard-entry\.mjs)" begin/)[1];
+  assert.ok(path.isAbsolute(entry));
+  assert.match(readFileSync(entry, "utf8"), /runChangeGuardCli/);
+  assert.doesNotMatch(buildLivePrompt(scenario, "baseline"), /change-guard-entry|Skill directory/);
 });

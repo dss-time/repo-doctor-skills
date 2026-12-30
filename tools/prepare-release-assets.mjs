@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,7 +20,9 @@ function parseArgs(argv) {
       options.tag = argv[i + 1] ?? "";
       i += 1;
     } else if (argv[i] === "--out-dir") {
-      options.outDir = path.resolve(root, argv[i + 1] ?? "");
+      const value = argv[i + 1];
+      if (!value?.trim() || value.startsWith("-")) throw new Error("--out-dir requires a directory path");
+      options.outDir = path.resolve(root, value);
       i += 1;
     } else {
       throw new Error(`Unknown argument: ${argv[i]}`);
@@ -44,9 +46,6 @@ function main() {
     throw new Error(`Release notes not found: docs/RELEASE_NOTES_${version}.md`);
   }
 
-  rmSync(outDir, { recursive: true, force: true });
-  mkdirSync(outDir, { recursive: true });
-
   const sourceZips = readdirSync(zipSourceDir)
     .filter((name) => name.endsWith(".zip"))
     .sort();
@@ -54,12 +53,18 @@ function main() {
     throw new Error("No Skill ZIPs found under dist/chatgpt-skills.");
   }
 
+  // Never delete caller-provided paths. Publish only into an empty directory
+  // and use exclusive creation even if another process races the check.
+  mkdirSync(outDir, { recursive: true });
+  if (!lstatSync(outDir).isDirectory() || readdirSync(outDir).length !== 0) {
+    throw new Error("Choose a new or empty output directory with --out-dir");
+  }
   const checksumLines = [];
   for (const zipName of sourceZips) {
     const base = zipName.replace(/\.zip$/, "");
     const versionedName = `${base}-${tag}.zip`;
     const dst = path.join(outDir, versionedName);
-    copyFileSync(path.join(zipSourceDir, zipName), dst);
+    copyFileSync(path.join(zipSourceDir, zipName), dst, constants.COPYFILE_EXCL);
     checksumLines.push(`${sha256File(dst)}  ${versionedName}`);
   }
 
@@ -67,13 +72,13 @@ function main() {
   const manifestName = `Repo-Doctor-Skills-${tag}-RELEASE_MANIFEST.txt`;
   const notesName = `Repo-Doctor-Skills-${tag}-RELEASE_NOTES.md`;
 
-  writeFileSync(path.join(outDir, checksumName), `${checksumLines.join("\n")}\n`, "utf8");
+  writeFileSync(path.join(outDir, checksumName), `${checksumLines.join("\n")}\n`, { flag: "wx" });
   writeFileSync(
     path.join(outDir, manifestName),
     `Version: ${version}\nTag: ${tag}\n\nAssets:\n${checksumLines.map((line) => `  ${line}`).join("\n")}\n`,
-    "utf8",
+    { flag: "wx" },
   );
-  copyFileSync(notesSource, path.join(outDir, notesName));
+  copyFileSync(notesSource, path.join(outDir, notesName), constants.COPYFILE_EXCL);
 
   console.log(`Prepared ${sourceZips.length + 3} release assets for ${tag} in ${path.relative(root, outDir)}`);
 }

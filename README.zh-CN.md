@@ -145,12 +145,24 @@ Stop 阶段会在 `.repo-doctor/hooks/` 下生成 PR 验证证明，如实记录
 
 ### 独立使用 Change Guard 与导出 PR 证明
 
-```bash
-# 在不修改 Git 暂存区和工作树的前提下建立/核对变更基线
-npx repo-doctor-skills change begin --id scoped-fix --scope src/parser.ts
-npx repo-doctor-skills change check --id scoped-fix --json
-npx repo-doctor-skills change status --id scoped-fix
+当前源码构建的 10 个 Repo Doctor Skill 已内置 Change Guard，包括 `debug-and-fix`。只要有 Git、Node.js 和写入本地诊断状态的权限，就能离线运行，无需全局安装 CLI。修改已有用户改动、受保护路径或公共契约前应建立基线。只读任务和干净工作区中的低风险修改可以跳过。宿主 Hook 需要单独配置。
 
+从目标 Git 工作树根目录运行下面的离线示例。将 `SKILL_DIR` 换成当前源码构建的 Skill 绝对路径，将 `npm test` 换成已审核的测试命令。每个任务使用新的小写 ID，每个授权路径各传一次 `--scope`。
+
+```bash
+SKILL_DIR="/absolute/path/to/debug-and-fix"
+entry="$SKILL_DIR/references/change-guard-entry.mjs"
+node "$entry" begin --id scoped-fix --scope src/parser.ts --json
+# 完成授权范围内的修改后，运行一次测试并检查最终状态。
+node "$entry" verify --id scoped-fix --json -- npm test
+node "$entry" check --id scoped-fix --json
+```
+
+`verify` 记录退出码和工作树指纹。测试期间发生改动会返回 `workspace_changed`。测后再修改，`check` 会报告 `verification.status=stale` 并以非零状态退出，PR 验证证明也会标记为 `STALE`。单独执行 `check` 只能核对变更，不能证明测试通过。请保留完整 JSON 供[评测核对](docs/TESTING_AND_EVALUATION.zh-CN.md#change-guard-预检)。
+
+使用同一工作树和任务 ID 时，内置入口与 CLI 的 `change verify`、`workflow verify` 共享验证记录。选一个入口执行即可。使用 CLI 导出证明时也沿用该 ID。
+
+```bash
 # 导出脱敏 PR 验证证明（支持 Markdown 或 JSON）
 npx repo-doctor-skills receipt export --id scoped-fix
 npx repo-doctor-skills receipt export --id scoped-fix --format json --out receipt.json
@@ -228,7 +240,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: dss-time/repo-doctor-skills@v0.15.1
+      - uses: dss-time/repo-doctor-skills@v0.15.2
         with:
           mode: skills-lint   # skills-lint | skills-audit | change-check | receipt-export
           paths: skills
@@ -446,6 +458,7 @@ npx repo-doctor-skills project refresh --revision 1 --apply
 | `repo-doctor-skills workflow isolate \| verify \| apply` | 创建隔离工作树、绑定文件树摘要验证结果，或将已验证补丁无损回填至原脏工作区。 |
 | `repo-doctor-skills hooks install \| update \| uninstall` | 管理 Codex / Claude Code / Cursor 安全 Hook 与 Shell 策略。 |
 | `repo-doctor-skills change begin \| check \| status` | 建立与核对 Git Change Guard 基线，不修改仓库文件。 |
+| `repo-doctor-skills change verify --id ID -- EXECUTABLE [ARGS...]` | 执行已审核的命令，记录退出码并绑定工作树指纹。 |
 | `repo-doctor-skills receipt export` | 导出脱敏、防篡改的 PR 验证证明（Markdown / JSON）。 |
 | `repo-doctor-skills skills lint [PATH ...] [--strict] [--json]` | 离线校验 `SKILL.md` 的格式、预算、路由重叠与边界告警。 |
 | `repo-doctor-skills skills audit [PATH ... \| --installed]` | 离线扫描第三方/已安装 Skills 的供应链安全风险、跨库路由抢占与每轮上下文 Token 税。 |
@@ -507,6 +520,10 @@ npx repo-doctor-skills project refresh --revision 1 --apply
 </details>
 <!-- SKILL_CATALOG_ZH_END -->
 
+## 维护者指南：增量评测
+
+同一版本的候选构建可通过 `--baseline` 复用已签名且全部通过的完整报告。先用 `--plan` 查看哪些用例需要重跑，无需调用模型。仅当提供方、模型、CLI 版本和用例输入匹配时才能复用。工作流中任一步有变化，整组都要重跑。正式发布仍需核对当前产物指纹并独立完成协调验收。详见[测试与评测](docs/TESTING_AND_EVALUATION.zh-CN.md)。
+
 ## 完整文档
 
-[用户手册](docs/USER_MANUAL.zh-CN.md) · [快速上手](docs/QUICK_START.zh-CN.md) · [Skill 目录](docs/SKILL_CATALOG.zh-CN.md) · [高级用法](docs/ADVANCED_USAGE.zh-CN.md) · [工作流手册](docs/WORKFLOW_COOKBOOK.zh-CN.md) · [按问题选择](docs/guides/problem-to-skill.zh-CN.md) · [安全模型](docs/SECURITY_MODEL.md) · [发布说明](docs/RELEASE_NOTES_0.15.1.zh-CN.md) · [参与贡献](CONTRIBUTING.md)
+[用户手册](docs/USER_MANUAL.zh-CN.md) · [快速上手](docs/QUICK_START.zh-CN.md) · [Skill 目录](docs/SKILL_CATALOG.zh-CN.md) · [高级用法](docs/ADVANCED_USAGE.zh-CN.md) · [工作流手册](docs/WORKFLOW_COOKBOOK.zh-CN.md) · [按问题选择](docs/guides/problem-to-skill.zh-CN.md) · [安全模型](docs/SECURITY_MODEL.md) · [发布说明](docs/RELEASE_NOTES_0.15.2.zh-CN.md) · [参与贡献](CONTRIBUTING.md)

@@ -46,14 +46,14 @@ Use `--skill '*'` for all Skills, `--skill <slug>` for one Skill and `-g` for a 
 
 Add the stable source:
 
-Install the current public stable release v0.15.1 with the command below.
+Install the current public stable release v0.15.2 with the command below.
 
 ```bash
-codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.1
+codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.2
 codex plugin add repo-doctor@repo-doctor-marketplace
 ```
 
-For stable installs, use `--ref v0.15.1` to install the current stable release. Omit `--ref` to use the marketplace's current default branch. Start a new task after installation. This repository distributes three plugins:
+For stable installs, use `--ref v0.15.2` to install the current stable release. Omit `--ref` to use the marketplace's current default branch. Start a new task after installation. This repository distributes three plugins:
 
 - **Repo Doctor** for repository engineering;
 - **Productivity Toolkit** for reports, research, meetings, presentations, and content consistency;

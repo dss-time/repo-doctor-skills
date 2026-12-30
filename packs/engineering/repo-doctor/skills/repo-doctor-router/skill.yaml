@@ -3,7 +3,7 @@ name:
   en: "Repo Doctor Router"
 category: engineering
 visibility: public
-version: 0.2.6
+version: 0.2.7
 status: beta
 default_locale: en
 supported_locales:

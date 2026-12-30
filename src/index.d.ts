@@ -17,6 +17,7 @@ export interface ChangeGuardFinding {
 export interface ChangeGuardReport {
   schema_version: number;
   operation: ChangeGuardAction;
+  content_fingerprint?: string;
   id: string;
   source: string;
   status: string;

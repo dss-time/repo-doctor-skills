@@ -46,14 +46,14 @@ npx skills@latest add dss-time/repo-doctor-skills -a cursor
 
 添加稳定版 source：
 
-使用以下命令安装当前公开稳定版 v0.15.1。
+使用以下命令安装当前公开稳定版 v0.15.2。
 
 ```bash
-codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.1
+codex plugin marketplace add dss-time/repo-doctor-skills --ref v0.15.2
 codex plugin add repo-doctor@repo-doctor-marketplace
 ```
 
-安装稳定版时，使用 `--ref v0.15.1` 安装当前稳定版。省略 `--ref` 可使用 marketplace 当前默认分支；安装后新建任务。本仓库分发三个插件：
+安装稳定版时，使用 `--ref v0.15.2` 安装当前稳定版。省略 `--ref` 可使用 marketplace 当前默认分支；安装后新建任务。本仓库分发三个插件：
 
 - **Repo Doctor**：仓库工程任务；
 - **Productivity Toolkit**：报告、研究、会议、演示和内容一致性检查；
